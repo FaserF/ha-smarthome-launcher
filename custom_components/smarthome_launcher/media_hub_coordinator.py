@@ -16,7 +16,9 @@ from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 try:
-    from homeassistant.helpers.update_coordinator import UpdateFailedUnreachable
+    from homeassistant.helpers.update_coordinator import (  # type: ignore[attr-defined,no-redef]
+        UpdateFailedUnreachable,
+    )
 except ImportError:  # pragma: no cover - HA < 2026.12 fallback
     UpdateFailedUnreachable = UpdateFailed  # type: ignore[misc,assignment]
 

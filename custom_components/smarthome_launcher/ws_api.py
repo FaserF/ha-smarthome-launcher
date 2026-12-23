@@ -26,6 +26,7 @@ from .const import (
     WS_PROTOCOL_VERSION,
 )
 from .ws_api_handlers import (
+    _ws,
     ws_ambient_config,
     ws_ambient_payload,
     ws_briefing_context,
@@ -82,7 +83,7 @@ def async_register_ws_commands(hass: HomeAssistant) -> None:
 
 
 def _register_for_prefix(hass: HomeAssistant, prefix: str) -> None:
-    @websocket_api.websocket_command(
+    @_ws(
         {
             vol.Required("type"): f"{prefix}/connect",
             vol.Required("device_id"): vol.All(str, vol.Length(min=1, max=64)),
@@ -128,7 +129,7 @@ def _register_for_prefix(hass: HomeAssistant, prefix: str) -> None:
             },
         )
 
-    @websocket_api.websocket_command(
+    @_ws(
         {
             vol.Required("type"): f"{prefix}/status",
             vol.Required("device_id"): str,
@@ -159,7 +160,7 @@ def _register_for_prefix(hass: HomeAssistant, prefix: str) -> None:
         coord.apply_ws_status(msg)
         connection.send_result(msg["id"], {"ok": True})
 
-    @websocket_api.websocket_command(
+    @_ws(
         {
             vol.Required("type"): f"{prefix}/result",
             vol.Required("device_id"): str,
@@ -183,7 +184,7 @@ def _register_for_prefix(hass: HomeAssistant, prefix: str) -> None:
             return
         connection.send_result(msg["id"], {"ok": True})
 
-    @websocket_api.websocket_command(
+    @_ws(
         {
             vol.Required("type"): f"{prefix}/notification_action",
             vol.Required("device_id"): str,
@@ -218,7 +219,7 @@ def _register_for_prefix(hass: HomeAssistant, prefix: str) -> None:
             hass.bus.async_fire(LEGACY_EVENT_NOTIFICATION_ACTION, payload)
         connection.send_result(msg["id"], {"ok": True})
 
-    @websocket_api.websocket_command(
+    @_ws(
         {
             vol.Required("type"): f"{prefix}/home_text",
             vol.Required("device_id"): str,
@@ -267,7 +268,7 @@ def _register_for_prefix(hass: HomeAssistant, prefix: str) -> None:
 
 
 def _register_v2_sync_commands(hass: HomeAssistant) -> None:
-    @websocket_api.websocket_command(
+    @_ws(
         {
             vol.Required("type"): f"{DOMAIN}/updates_snapshot",
             vol.Required("device_id"): str,
@@ -292,7 +293,7 @@ def _register_v2_sync_commands(hass: HomeAssistant) -> None:
             msg["id"], {"ok": True, "count": len(coord.data.updates)}
         )
 
-    @websocket_api.websocket_command(
+    @_ws(
         {
             vol.Required("type"): f"{DOMAIN}/update_progress",
             vol.Required("device_id"): str,
@@ -319,7 +320,7 @@ def _register_v2_sync_commands(hass: HomeAssistant) -> None:
         coord.apply_update_progress(msg)
         connection.send_result(msg["id"], {"ok": True})
 
-    @websocket_api.websocket_command(
+    @_ws(
         {
             vol.Required("type"): f"{DOMAIN}/ambilight_palette",
             vol.Required("device_id"): str,
@@ -350,7 +351,7 @@ def _register_v2_sync_commands(hass: HomeAssistant) -> None:
         coord.async_set_updated_data(coord.data)
         connection.send_result(msg["id"], result)
 
-    @websocket_api.websocket_command(
+    @_ws(
         {
             vol.Required("type"): f"{DOMAIN}/sync_delta",
             vol.Required("device_id"): str,
@@ -388,7 +389,7 @@ def _register_v2_sync_commands(hass: HomeAssistant) -> None:
                 )
         connection.send_result(msg["id"], {"ok": True, "states": states})
 
-    @websocket_api.websocket_command(
+    @_ws(
         {
             vol.Required("type"): f"{DOMAIN}/settings_sync",
             vol.Required("device_id"): str,
@@ -416,7 +417,7 @@ def _register_v2_sync_commands(hass: HomeAssistant) -> None:
             all_settings = await async_get_synced_settings(hass)
             connection.send_result(msg["id"], {"ok": True, "devices": all_settings})
 
-    @websocket_api.websocket_command(
+    @_ws(
         {
             vol.Required("type"): f"{DOMAIN}/backup_sync",
             vol.Required("device_id"): str,

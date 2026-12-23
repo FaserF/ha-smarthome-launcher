@@ -8,12 +8,17 @@ import voluptuous as vol
 from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
 
+
+def _ws(schema: dict[Any, Any]) -> Any:
+    return websocket_api.websocket_command(schema)
+
+
 from .briefing import build_briefing_context
 from .const import DATA_COORDINATOR_MAP, DOMAIN
 from .ws_sync import async_load_ambient_settings, async_save_ambient_settings
 
 
-@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/devices_snapshot"})
+@_ws({vol.Required("type"): f"{DOMAIN}/devices_snapshot"})
 @callback
 def ws_devices_snapshot(
     hass: HomeAssistant,
@@ -69,7 +74,7 @@ def ws_devices_snapshot(
     connection.send_result(msg["id"], {"ok": True, "devices": devices})
 
 
-@websocket_api.websocket_command(
+@_ws(
     {
         vol.Required("type"): f"{DOMAIN}/ambient_config",
         vol.Optional("settings"): dict,
@@ -90,7 +95,7 @@ async def ws_ambient_config(
         connection.send_result(msg["id"], {"ok": True, "settings": current})
 
 
-@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/ambient_payload"})
+@_ws({vol.Required("type"): f"{DOMAIN}/ambient_payload"})
 @websocket_api.async_response
 async def ws_ambient_payload(
     hass: HomeAssistant,
@@ -107,7 +112,7 @@ async def ws_ambient_payload(
     )
 
 
-@websocket_api.websocket_command(
+@_ws(
     {
         vol.Required("type"): f"{DOMAIN}/briefing_context",
         vol.Optional("entry_id"): str,
@@ -132,7 +137,7 @@ def ws_briefing_context(
     )
 
 
-@websocket_api.websocket_command(
+@_ws(
     {
         vol.Required("type"): f"{DOMAIN}/device_action",
         vol.Required("entry_id"): str,
