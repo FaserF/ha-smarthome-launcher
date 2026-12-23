@@ -6,8 +6,7 @@
     "hassio"
   ],
   "categories": [
-    "media_player",
-    "remote_control"
+    "media_entertainment.tv_streaming"
   ],
   "codeowners": [
     "@FaserF"
