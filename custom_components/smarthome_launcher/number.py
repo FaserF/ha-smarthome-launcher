@@ -10,7 +10,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN
-from .media_hub_coordinator import MediaHubCoordinator, MediaHubRuntimeData
+from .media_hub_coordinator import MediaHubCoordinator
 
 
 async def async_setup_entry(
@@ -19,9 +19,10 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Set up Media Hub number entities (no-op for launcher device entries)."""
-    if not isinstance(entry.runtime_data, MediaHubRuntimeData):
+    mh_coord = entry.runtime_data.media_hub_coordinator
+    if mh_coord is None:
         return
-    async_add_entities([MediaHubCrossfadeNumber(entry.runtime_data.coordinator, entry)])
+    async_add_entities([MediaHubCrossfadeNumber(mh_coord, entry)])
 
 
 class MediaHubCrossfadeNumber(CoordinatorEntity[MediaHubCoordinator], NumberEntity):
