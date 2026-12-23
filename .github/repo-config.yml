@@ -1,0 +1,24 @@
+type: ha-integration
+profile: full
+ha_integration:
+  domain: smarthome_launcher
+readme:
+  managed: true
+  title: Smart Home Launcher
+  tagline: Native Home Assistant integration replacing Android TV ADB & Remote with Update Store entities, zero-copy auth, and bidirectional sync.
+  quick_links: true
+pages:
+  enabled: true
+frontend:
+  enabled: true
+  mode: ha-panel
+  panel:
+    show_in_sidebar: true
+    icon: mdi:television-box
+issue_templates:
+  enabled: true
+renovate:
+  enabled: true
+sponsors:
+  enabled: true
+  github: FaserF

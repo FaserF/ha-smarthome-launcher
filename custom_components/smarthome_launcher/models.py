@@ -1,0 +1,164 @@
+"""Typed data models for Smart Home Launcher."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import TYPE_CHECKING, Any
+
+from .const import (
+    DEFAULT_AMBILIGHT_MODE,
+    DEFAULT_SCREENSAVER_SCENARIO,
+    DEVICE_CLASS_ANDROID_TV,
+    EXCLUDED_UPDATE_SOURCES,
+)
+
+if TYPE_CHECKING:
+    from .ambilight_sync import AmbilightSyncCoordinator
+    from .coordinator import SmartHomeLauncherCoordinator
+    from .transport_hub import TransportHub
+
+
+@dataclass(slots=True)
+class UpdateStoreItem:
+    """Represents a single managed updater from a device's Update Store."""
+
+    item_id: str
+    name: str
+    source: str = "builtin"
+    installed_version: str | None = None
+    latest_version: str | None = None
+    update_available: bool = False
+    in_progress: bool = False
+    progress: int | None = None
+    release_summary: str | None = None
+    release_url: str | None = None
+    package_name: str | None = None
+    installed: bool = True
+    enabled: bool = True
+
+    @classmethod
+    def from_dict(cls, raw: dict[str, Any]) -> UpdateStoreItem | None:
+        """Parse an UpdateStoreItem from Companion/WS JSON, excluding HA fleet mirrors."""
+        item_id = str(raw.get("id") or raw.get("item_id") or "").strip()
+        if not item_id:
+            return None
+        source = str(raw.get("source") or raw.get("provider") or "builtin").strip().lower()
+        if source in EXCLUDED_UPDATE_SOURCES or item_id.startswith("ha_fleet:"):
+            return None
+        installed = bool(raw.get("installed", True))
+        enabled = bool(raw.get("enabled", True))
+        if not installed or not enabled:
+            return None
+        inst_ver = _opt_str(raw.get("installed_version") or raw.get("current_version"))
+        lat_ver = _opt_str(raw.get("latest_version") or raw.get("available_version"))
+        raw_progress = raw.get("progress") or raw.get("percent")
+        progress = int(raw_progress) if isinstance(raw_progress, (int, float)) else None
+        if progress is not None:
+            progress = max(0, min(100, progress))
+        avail = bool(raw.get("update_available", False))
+        if not avail and inst_ver and lat_ver and inst_ver != lat_ver:
+            avail = True
+        return cls(
+            item_id=item_id,
+            name=str(raw.get("name") or raw.get("title") or item_id),
+            source=source,
+            installed_version=inst_ver,
+            latest_version=lat_ver,
+            update_available=avail,
+            in_progress=bool(raw.get("in_progress", False)),
+            progress=progress,
+            release_summary=_opt_str(raw.get("release_notes") or raw.get("summary")),
+            release_url=_opt_str(raw.get("release_url")),
+            package_name=_opt_str(raw.get("package_name") or raw.get("package")),
+            installed=installed,
+            enabled=enabled,
+        )
+
+
+@dataclass(slots=True)
+class ProfileInfo:
+    """Summary of a launcher user profile (no PIN/salt fields)."""
+
+    profile_id: str
+    name: str
+    child: bool = False
+
+
+@dataclass(slots=True)
+class MediaState:
+    """Current media playback state."""
+
+    state: str = "idle"
+    title: str | None = None
+    artist: str | None = None
+    album: str | None = None
+    artwork_url: str | None = None
+    app_id: str | None = None
+    app_name: str | None = None
+    duration: int | None = None
+    position: int | None = None
+    volume_level: float | None = None
+    is_volume_muted: bool | None = None
+
+
+@dataclass(slots=True)
+class DeviceVitals:
+    """Live device telemetry reported over Companion /ws or polling."""
+
+    cpu_percent: float | None = None
+    ram_percent: float | None = None
+    storage_free_percent: float | None = None
+    net_rx_kbps: float | None = None
+    net_tx_kbps: float | None = None
+    error_count: int = 0
+    screen_on: bool | None = None
+    local_adb_ready: bool = False
+    accessibility_ready: bool = False
+    ambilight_active: bool = False
+
+
+@dataclass(slots=True)
+class LauncherState:
+    """Unified state snapshot held by SmartHomeLauncherCoordinator."""
+
+    online: bool = False
+    device_id: str = ""
+    device_name: str = ""
+    device_class: str = DEVICE_CLASS_ANDROID_TV
+    launcher_version: str | None = None
+    active_transport: str | None = None
+    native_ha_connected: bool = False
+    foreground_app: str | None = None
+    foreground_app_name: str | None = None
+    installed_apps: dict[str, str] = field(default_factory=dict)
+    profiles: list[ProfileInfo] = field(default_factory=list)
+    active_profile_id: str | None = None
+    themes: list[str] = field(default_factory=list)
+    active_theme: str | None = None
+    home_banner_text: str = ""
+    screensaver_active: bool = False
+    screensaver_scenario: str = DEFAULT_SCREENSAVER_SCENARIO
+    ambilight_enabled: bool = False
+    ambilight_mode: str = DEFAULT_AMBILIGHT_MODE
+    private_dns_enabled: bool = False
+    media: MediaState = field(default_factory=MediaState)
+    vitals: DeviceVitals = field(default_factory=DeviceVitals)
+    updates: dict[str, UpdateStoreItem] = field(default_factory=dict)
+    capabilities: list[str] = field(default_factory=list)
+    last_backup_at: str | None = None
+
+
+@dataclass(slots=True)
+class LauncherRuntimeData:
+    """Runtime data stored on ConfigEntry.runtime_data."""
+
+    coordinator: SmartHomeLauncherCoordinator
+    hub: TransportHub
+    ambilight: AmbilightSyncCoordinator
+
+
+def _opt_str(value: Any) -> str | None:
+    if value is None:
+        return None
+    text = str(value).strip()
+    return text or None

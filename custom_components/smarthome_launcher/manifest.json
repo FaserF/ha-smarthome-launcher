@@ -1,0 +1,46 @@
+{
+  "domain": "smarthome_launcher",
+  "name": "Smart Home Launcher",
+  "after_dependencies": [
+    "ha_sentinel"
+  ],
+  "categories": [
+    "media_player",
+    "remote_control"
+  ],
+  "codeowners": [
+    "@FaserF"
+  ],
+  "config_flow": true,
+  "connectivity": [
+    "network"
+  ],
+  "dependencies": [
+    "http",
+    "panel_custom",
+    "zeroconf"
+  ],
+  "documentation": "https://faserf.github.io/ha-smarthome-launcher/",
+  "integration_type": "device",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/FaserF/ha-smarthome-launcher/issues",
+  "loggers": [
+    "adb_shell",
+    "adb_shell_wifi",
+    "androidtvremote2"
+  ],
+  "quality_scale": "platinum",
+  "requirements": [
+    "adb-shell>=0.4.4",
+    "adb-shell-wifi[wifi]>=0.5.0",
+    "aiohttp>=3.9.0",
+    "androidtvremote2>=0.2.3",
+    "spake2-cffi>=1.0.0"
+  ],
+  "version": "0.1.0",
+  "zeroconf": [
+    "_androidtvremote2._tcp.local.",
+    "_faserf-launcher._tcp.local.",
+    "_faserf-tv._tcp.local."
+  ]
+}

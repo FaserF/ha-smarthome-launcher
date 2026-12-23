@@ -1,0 +1,241 @@
+adb_command:
+  name: ADB command
+  description: Run a raw shell command via loopback ADB (preferred) or direct ADB fallback. Requires privileged actions enabled.
+  fields:
+    entry_id:
+      name: Device entry ID
+      selector:
+        text:
+    command:
+      name: Command
+      required: true
+      selector:
+        text:
+launch_app:
+  name: Launch app
+  description: Launch an installed application by package name.
+  fields:
+    entry_id:
+      name: Device entry ID
+      selector:
+        text:
+    package:
+      name: Package name
+      required: true
+      selector:
+        text:
+stop_process:
+  name: Stop process
+  description: Force-stop a running application via Companion.
+  fields:
+    entry_id:
+      name: Device entry ID
+      selector:
+        text:
+    package:
+      name: Package name
+      required: true
+      selector:
+        text:
+install_apk:
+  name: Install APK
+  description: Install an APK or split-APK bundle from a path/URL. Requires privileged actions enabled.
+  fields:
+    entry_id:
+      name: Device entry ID
+      selector:
+        text:
+    path:
+      name: Path or URL
+      required: true
+      selector:
+        text:
+uninstall_app:
+  name: Uninstall app
+  description: Uninstall an app package. Requires privileged actions enabled.
+  fields:
+    entry_id:
+      name: Device entry ID
+      selector:
+        text:
+    package:
+      name: Package name
+      required: true
+      selector:
+        text:
+set_tweak:
+  name: Set tweak
+  description: Apply a supported Companion tweak (private_dns, animation_scale, clear_caches).
+  fields:
+    entry_id:
+      name: Device entry ID
+      selector:
+        text:
+    key:
+      name: Tweak key
+      required: true
+      selector:
+        text:
+    value:
+      name: Value
+      required: true
+      selector:
+        object:
+debloat_package:
+  name: Debloat package
+  description: Disable or re-enable a package via safe debloat. Requires privileged actions enabled.
+  fields:
+    entry_id:
+      name: Device entry ID
+      selector:
+        text:
+    package:
+      name: Package name
+      required: true
+      selector:
+        text:
+    undo:
+      name: Undo (re-enable)
+      default: false
+      selector:
+        boolean:
+open_camera:
+  name: Open camera
+  description: Open a Home Assistant camera overlay on the launcher screen.
+  fields:
+    entry_id:
+      name: Device entry ID
+      selector:
+        text:
+    camera_entity_id:
+      name: Camera entity
+      required: true
+      selector:
+        entity:
+          domain: camera
+    title:
+      name: Title
+      selector:
+        text:
+send_notification:
+  name: Send notification
+  description: Send a rich floating overlay notification to the launcher.
+  fields:
+    entry_id:
+      name: Device entry ID
+      selector:
+        text:
+    title:
+      name: Title
+      selector:
+        text:
+    message:
+      name: Message
+      required: true
+      selector:
+        text:
+    image:
+      name: Image URL
+      selector:
+        text:
+    timeout:
+      name: Timeout (seconds)
+      selector:
+        number:
+          min: 0
+          max: 120
+    persistent:
+      name: Persistent
+      default: false
+      selector:
+        boolean:
+    actions:
+      name: Actions
+      selector:
+        object:
+send_text:
+  name: Send text
+  description: Inject text into the focused input field.
+  fields:
+    entry_id:
+      name: Device entry ID
+      selector:
+        text:
+    text:
+      name: Text
+      required: true
+      selector:
+        text:
+send_pointer:
+  name: Send pointer
+  description: Send a pointer tap or swipe event via Companion.
+  fields:
+    entry_id:
+      name: Device entry ID
+      selector:
+        text:
+    payload:
+      name: Payload
+      required: true
+      selector:
+        object:
+push_wallpapers:
+  name: Push wallpapers
+  description: Push a list of wallpaper image URLs to the launcher.
+  fields:
+    entry_id:
+      name: Device entry ID
+      selector:
+        text:
+    photos:
+      name: Photo URLs
+      required: true
+      selector:
+        object:
+    replace:
+      name: Replace existing list
+      default: true
+      selector:
+        boolean:
+sync_settings:
+  name: Sync settings
+  description: Persist and push a secret-redacted settings patch to the launcher.
+  fields:
+    entry_id:
+      name: Device entry ID
+      selector:
+        text:
+    patch:
+      name: Settings patch
+      required: true
+      selector:
+        object:
+backup_config:
+  name: Backup configuration
+  description: Trigger a local configuration backup export.
+  fields:
+    entry_id:
+      name: Device entry ID
+      selector:
+        text:
+restore_config:
+  name: Restore configuration
+  description: Trigger a configuration backup restore.
+  fields:
+    entry_id:
+      name: Device entry ID
+      selector:
+        text:
+    payload:
+      name: Restore payload
+      required: true
+      selector:
+        object:
+get_briefing_context:
+  name: Get briefing context
+  description: Build a generic HA-native briefing context from configured entities.
+  fields:
+    entry_id:
+      name: Device entry ID
+      selector:
+        text:

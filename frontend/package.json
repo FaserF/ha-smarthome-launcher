@@ -1,0 +1,20 @@
+{
+  "name": "ha-smarthome-launcher-frontend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "lint": "tsc --noEmit",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "vite build -c vite.dashboard.config.ts && vite build -c vite.panel.config.ts",
+    "build:release": "npm run build && npm run size",
+    "size": "node scripts/check-size.mjs"
+  },
+  "dependencies": {
+    "@faserf/ha-ui": "^8.2.1"
+  },
+  "devDependencies": {
+    "@faserf/toolchain": "^8.2.1"
+  }
+}

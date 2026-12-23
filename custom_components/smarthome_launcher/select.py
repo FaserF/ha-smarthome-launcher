@@ -1,0 +1,134 @@
+"""Select entities: Profile, Theme, Screensaver Scenario, Ambilight Mode."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from homeassistant.components.select import SelectEntity
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers.entity_platform import AddEntitiesCallback
+
+from .const import AMBILIGHT_MODES, SCREENSAVER_SCENARIOS
+from .entity import SmartHomeLauncherEntity
+from .ws_api import async_send_device_command
+
+
+async def async_setup_entry(
+    hass: HomeAssistant,
+    entry: ConfigEntry,
+    async_add_entities: AddEntitiesCallback,
+) -> None:
+    """Set up select entities."""
+    coord = entry.runtime_data.coordinator
+    async_add_entities(
+        [
+            ProfileSelectEntity(coord),
+            ThemeSelectEntity(coord),
+            ScreensaverScenarioSelectEntity(coord),
+            AmbilightModeSelectEntity(coord),
+        ]
+    )
+
+
+class ProfileSelectEntity(SmartHomeLauncherEntity, SelectEntity):
+    """Active launcher user profile selector."""
+
+    _attr_translation_key = "profile"
+
+    def __init__(self, coordinator: Any) -> None:
+        super().__init__(coordinator, "profile")
+
+    @property
+    def options(self) -> list[str]:
+        return [p.name for p in self.coordinator.data.profiles] or ["Default"]
+
+    @property
+    def current_option(self) -> str | None:
+        active_id = self.coordinator.data.active_profile_id
+        for p in self.coordinator.data.profiles:
+            if p.profile_id == active_id:
+                return p.name
+        return self.options[0] if self.options else None
+
+    async def async_select_option(self, option: str) -> None:
+        target_id = next(
+            (p.profile_id for p in self.coordinator.data.profiles if p.name == option),
+            option,
+        )
+        async_send_device_command(
+            self.hass,
+            self.coordinator.data.device_id,
+            "select_profile",
+            {"id": target_id},
+        )
+
+
+class ThemeSelectEntity(SmartHomeLauncherEntity, SelectEntity):
+    """Active launcher theme selector."""
+
+    _attr_translation_key = "theme"
+
+    def __init__(self, coordinator: Any) -> None:
+        super().__init__(coordinator, "theme")
+
+    @property
+    def options(self) -> list[str]:
+        return list(self.coordinator.data.themes) or ["default"]
+
+    @property
+    def current_option(self) -> str | None:
+        return self.coordinator.data.active_theme or self.options[0]
+
+    async def async_select_option(self, option: str) -> None:
+        async_send_device_command(
+            self.hass,
+            self.coordinator.data.device_id,
+            "set_theme",
+            {"theme": option},
+        )
+
+
+class ScreensaverScenarioSelectEntity(SmartHomeLauncherEntity, SelectEntity):
+    """Ambient screensaver scenario selector."""
+
+    _attr_translation_key = "screensaver_scenario"
+
+    def __init__(self, coordinator: Any) -> None:
+        super().__init__(coordinator, "screensaver_scenario")
+
+    @property
+    def options(self) -> list[str]:
+        return list(SCREENSAVER_SCENARIOS)
+
+    @property
+    def current_option(self) -> str:
+        return self.coordinator.data.screensaver_scenario
+
+    async def async_select_option(self, option: str) -> None:
+        self.coordinator.data.screensaver_scenario = option
+        self.coordinator.async_set_updated_data(self.coordinator.data)
+
+
+class AmbilightModeSelectEntity(SmartHomeLauncherEntity, SelectEntity):
+    """Ambilight / wallpaper sync mode selector."""
+
+    _attr_translation_key = "ambilight_mode"
+
+    def __init__(self, coordinator: Any) -> None:
+        super().__init__(coordinator, "ambilight_mode")
+
+    @property
+    def options(self) -> list[str]:
+        return list(AMBILIGHT_MODES)
+
+    @property
+    def current_option(self) -> str:
+        return self.coordinator.data.ambilight_mode
+
+    async def async_select_option(self, option: str) -> None:
+        self.coordinator.data.ambilight_mode = option
+        self.coordinator.data.ambilight_enabled = option != "off"
+        if option == "off":
+            await self.coordinator.config_entry.runtime_data.ambilight.async_restore_lights()
+        self.coordinator.async_set_updated_data(self.coordinator.data)

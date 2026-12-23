@@ -1,0 +1,323 @@
+"""Service registration for Smart Home Launcher."""
+
+from __future__ import annotations
+
+import logging
+from typing import Any
+
+import voluptuous as vol
+from homeassistant.core import (
+    HomeAssistant,
+    ServiceCall,
+    ServiceResponse,
+    SupportsResponse,
+)
+from homeassistant.helpers import config_validation as cv
+
+from .briefing import build_briefing_context
+from .const import (
+    CONF_ALLOW_PRIVILEGED_ACTIONS,
+    DATA_COORDINATOR_MAP,
+    DATA_SERVICES_REGISTERED,
+    DOMAIN,
+    SERVICE_ADB_COMMAND,
+    SERVICE_BACKUP_CONFIG,
+    SERVICE_DEBLOAT_PACKAGE,
+    SERVICE_GET_BRIEFING_CONTEXT,
+    SERVICE_INSTALL_APK,
+    SERVICE_LAUNCH_APP,
+    SERVICE_OPEN_CAMERA,
+    SERVICE_PUSH_WALLPAPERS,
+    SERVICE_RESTORE_CONFIG,
+    SERVICE_SEND_NOTIFICATION,
+    SERVICE_SEND_POINTER,
+    SERVICE_SEND_TEXT,
+    SERVICE_SET_TWEAK,
+    SERVICE_STOP_PROCESS,
+    SERVICE_SYNC_SETTINGS,
+    SERVICE_UNINSTALL_APP,
+)
+from .exceptions import CannotConnect, PrivilegedActionDisabled
+from .ws_api import async_send_device_command
+from .ws_sync import async_save_synced_settings
+
+_LOGGER = logging.getLogger(__name__)
+
+
+def _resolve_coordinator(hass: HomeAssistant, entry_id: str | None) -> Any:
+    coordinators = hass.data.get(DATA_COORDINATOR_MAP, {})
+    if entry_id and entry_id in coordinators:
+        return coordinators[entry_id]
+    if coordinators:
+        return next(iter(coordinators.values()))
+    raise CannotConnect("No Smart Home Launcher device configured")
+
+
+def _require_privileged(coord: Any, action: str) -> None:
+    if not bool(coord.config_entry.options.get(CONF_ALLOW_PRIVILEGED_ACTIONS, False)):
+        raise PrivilegedActionDisabled(
+            f"Action '{action}' requires 'Allow privileged ADB/device management' in options"
+        )
+
+
+def async_register_services(hass: HomeAssistant) -> None:
+    """Register Smart Home Launcher services once per HA instance."""
+    if hass.data.get(DATA_SERVICES_REGISTERED):
+        return
+
+    async def _handle_adb_command(call: ServiceCall) -> ServiceResponse:
+        coord = _resolve_coordinator(hass, call.data.get("entry_id"))
+        _require_privileged(coord, SERVICE_ADB_COMMAND)
+        output = await coord.config_entry.runtime_data.hub.async_shell(
+            call.data["command"]
+        )
+        return {"output": output}
+
+    async def _handle_launch_app(call: ServiceCall) -> None:
+        coord = _resolve_coordinator(hass, call.data.get("entry_id"))
+        await coord.config_entry.runtime_data.hub.async_launch_app(
+            call.data["package"]
+        )
+
+    async def _handle_stop_process(call: ServiceCall) -> None:
+        coord = _resolve_coordinator(hass, call.data.get("entry_id"))
+        hub = coord.config_entry.runtime_data.hub
+        if hub.companion is None:
+            raise CannotConnect("Companion transport required to stop processes")
+        await hub.companion.async_stop_process(call.data["package"])
+
+    async def _handle_install_apk(call: ServiceCall) -> None:
+        coord = _resolve_coordinator(hass, call.data.get("entry_id"))
+        _require_privileged(coord, SERVICE_INSTALL_APK)
+        hub = coord.config_entry.runtime_data.hub
+        if hub.companion is None:
+            raise CannotConnect("Companion transport required to install APKs")
+        await hub.companion.async_install_apk_from_url(call.data["path"])
+
+    async def _handle_uninstall_app(call: ServiceCall) -> None:
+        coord = _resolve_coordinator(hass, call.data.get("entry_id"))
+        _require_privileged(coord, SERVICE_UNINSTALL_APP)
+        hub = coord.config_entry.runtime_data.hub
+        if hub.companion is None:
+            raise CannotConnect("Companion transport required to uninstall apps")
+        await hub.companion.async_uninstall_app(call.data["package"])
+
+    async def _handle_set_tweak(call: ServiceCall) -> None:
+        coord = _resolve_coordinator(hass, call.data.get("entry_id"))
+        hub = coord.config_entry.runtime_data.hub
+        if hub.companion is None:
+            raise CannotConnect("Companion transport required to apply tweaks")
+        await hub.companion.async_set_tweak(call.data["key"], call.data["value"])
+
+    async def _handle_debloat(call: ServiceCall) -> None:
+        coord = _resolve_coordinator(hass, call.data.get("entry_id"))
+        _require_privileged(coord, SERVICE_DEBLOAT_PACKAGE)
+        hub = coord.config_entry.runtime_data.hub
+        if hub.companion is None:
+            raise CannotConnect("Companion transport required for debloat")
+        await hub.companion.async_debloat_package(
+            call.data["package"], undo=bool(call.data.get("undo", False))
+        )
+
+    async def _handle_open_camera(call: ServiceCall) -> None:
+        coord = _resolve_coordinator(hass, call.data.get("entry_id"))
+        async_send_device_command(
+            hass,
+            coord.data.device_id,
+            "open_camera",
+            {
+                "camera_entity_id": call.data["camera_entity_id"],
+                "title": call.data.get("title", ""),
+            },
+        )
+
+    async def _handle_send_notification(call: ServiceCall) -> None:
+        coord = _resolve_coordinator(hass, call.data.get("entry_id"))
+        payload = {
+            k: v
+            for k, v in call.data.items()
+            if k != "entry_id" and v is not None
+        }
+        async_send_device_command(hass, coord.data.device_id, "notify", payload)
+
+    async def _handle_send_text(call: ServiceCall) -> None:
+        coord = _resolve_coordinator(hass, call.data.get("entry_id"))
+        await coord.config_entry.runtime_data.hub.async_send_text(call.data["text"])
+
+    async def _handle_send_pointer(call: ServiceCall) -> None:
+        coord = _resolve_coordinator(hass, call.data.get("entry_id"))
+        hub = coord.config_entry.runtime_data.hub
+        if hub.companion is None:
+            raise CannotConnect("Companion transport required for pointer events")
+        await hub.companion.async_send_pointer(dict(call.data.get("payload", {})))
+
+    async def _handle_push_wallpapers(call: ServiceCall) -> None:
+        coord = _resolve_coordinator(hass, call.data.get("entry_id"))
+        async_send_device_command(
+            hass,
+            coord.data.device_id,
+            "set_wallpapers",
+            {
+                "photos": list(call.data["photos"]),
+                "replace": bool(call.data.get("replace", True)),
+            },
+        )
+
+    async def _handle_sync_settings(call: ServiceCall) -> None:
+        coord = _resolve_coordinator(hass, call.data.get("entry_id"))
+        patch = dict(call.data.get("patch", {}))
+        await async_save_synced_settings(hass, coord.data.device_id, patch)
+        hub = coord.config_entry.runtime_data.hub
+        if hub.companion is not None and patch:
+            await hub.companion.async_apply_settings_patch(patch)
+
+    async def _handle_backup_config(call: ServiceCall) -> ServiceResponse:
+        coord = _resolve_coordinator(hass, call.data.get("entry_id"))
+        hub = coord.config_entry.runtime_data.hub
+        if hub.companion is None:
+            raise CannotConnect("Companion transport required for backup export")
+        return await hub.companion.async_export_backup()
+
+    async def _handle_restore_config(call: ServiceCall) -> None:
+        coord = _resolve_coordinator(hass, call.data.get("entry_id"))
+        hub = coord.config_entry.runtime_data.hub
+        if hub.companion is None:
+            raise CannotConnect("Companion transport required for backup restore")
+        await hub.companion.async_restore_backup(dict(call.data.get("payload", {})))
+
+    async def _handle_get_briefing_context(call: ServiceCall) -> ServiceResponse:
+        coordinators = hass.data.get(DATA_COORDINATOR_MAP, {})
+        entry_id = call.data.get("entry_id")
+        coord = coordinators.get(entry_id) if entry_id else next(iter(coordinators.values()), None)
+        opts = dict(coord.config_entry.options) if coord is not None else {}
+        return build_briefing_context(hass, opts)
+
+    base = {vol.Optional("entry_id"): cv.string}
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_ADB_COMMAND,
+        _handle_adb_command,
+        schema=vol.Schema({**base, vol.Required("command"): cv.string}),
+        supports_response=SupportsResponse.OPTIONAL,
+    )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_LAUNCH_APP,
+        _handle_launch_app,
+        schema=vol.Schema({**base, vol.Required("package"): cv.string}),
+    )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_STOP_PROCESS,
+        _handle_stop_process,
+        schema=vol.Schema({**base, vol.Required("package"): cv.string}),
+    )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_INSTALL_APK,
+        _handle_install_apk,
+        schema=vol.Schema({**base, vol.Required("path"): cv.string}),
+    )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_UNINSTALL_APP,
+        _handle_uninstall_app,
+        schema=vol.Schema({**base, vol.Required("package"): cv.string}),
+    )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_SET_TWEAK,
+        _handle_set_tweak,
+        schema=vol.Schema({**base, vol.Required("key"): cv.string, vol.Required("value"): object}),
+    )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_DEBLOAT_PACKAGE,
+        _handle_debloat,
+        schema=vol.Schema(
+            {
+                **base,
+                vol.Required("package"): cv.string,
+                vol.Optional("undo", default=False): cv.boolean,
+            }
+        ),
+    )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_OPEN_CAMERA,
+        _handle_open_camera,
+        schema=vol.Schema(
+            {
+                **base,
+                vol.Required("camera_entity_id"): cv.entity_id,
+                vol.Optional("title"): cv.string,
+            }
+        ),
+    )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_SEND_NOTIFICATION,
+        _handle_send_notification,
+        schema=vol.Schema(
+            {
+                **base,
+                vol.Optional("title"): cv.string,
+                vol.Required("message"): cv.string,
+                vol.Optional("image"): cv.string,
+                vol.Optional("timeout"): vol.All(int, vol.Range(min=0, max=120)),
+                vol.Optional("persistent", default=False): cv.boolean,
+                vol.Optional("actions"): list,
+            }
+        ),
+    )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_SEND_TEXT,
+        _handle_send_text,
+        schema=vol.Schema({**base, vol.Required("text"): cv.string}),
+    )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_SEND_POINTER,
+        _handle_send_pointer,
+        schema=vol.Schema({**base, vol.Required("payload"): dict}),
+    )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_PUSH_WALLPAPERS,
+        _handle_push_wallpapers,
+        schema=vol.Schema(
+            {
+                **base,
+                vol.Required("photos"): list,
+                vol.Optional("replace", default=True): cv.boolean,
+            }
+        ),
+    )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_SYNC_SETTINGS,
+        _handle_sync_settings,
+        schema=vol.Schema({**base, vol.Required("patch"): dict}),
+    )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_BACKUP_CONFIG,
+        _handle_backup_config,
+        schema=vol.Schema(base),
+        supports_response=SupportsResponse.OPTIONAL,
+    )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_RESTORE_CONFIG,
+        _handle_restore_config,
+        schema=vol.Schema({**base, vol.Required("payload"): dict}),
+    )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_GET_BRIEFING_CONTEXT,
+        _handle_get_briefing_context,
+        schema=vol.Schema(base),
+        supports_response=SupportsResponse.ONLY,
+    )
+    hass.data[DATA_SERVICES_REGISTERED] = True

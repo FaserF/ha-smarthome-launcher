@@ -1,0 +1,51 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "online": { "default": "mdi:television-box" },
+      "screen_on": { "default": "mdi:monitor" },
+      "media_playing": { "default": "mdi:play-circle" },
+      "local_adb_ready": { "default": "mdi:console-line" },
+      "accessibility_ready": { "default": "mdi:human" },
+      "ambilight_active": { "default": "mdi:led-strip-variant" },
+      "update_available": { "default": "mdi:package-up" }
+    },
+    "button": {
+      "check_updates": { "default": "mdi:update" },
+      "start_screensaver": { "default": "mdi:wallpaper" },
+      "next_wallpaper": { "default": "mdi:image-move" },
+      "clear_caches": { "default": "mdi:broom" },
+      "sync_backup": { "default": "mdi:cloud-upload" },
+      "restore_backup": { "default": "mdi:cloud-download" },
+      "wake": { "default": "mdi:power-on" },
+      "sleep": { "default": "mdi:power-sleep" },
+      "reboot": { "default": "mdi:restart" }
+    },
+    "select": {
+      "profile": { "default": "mdi:account-switch" },
+      "theme": { "default": "mdi:palette" },
+      "screensaver_scenario": { "default": "mdi:view-dashboard-variant" },
+      "ambilight_mode": { "default": "mdi:led-strip-variant" }
+    },
+    "sensor": {
+      "foreground_app": { "default": "mdi:application" },
+      "active_profile": { "default": "mdi:account" },
+      "active_transport": { "default": "mdi:lan-connect" },
+      "device_class": { "default": "mdi:devices" },
+      "cpu_percent": { "default": "mdi:cpu-64-bit" },
+      "ram_percent": { "default": "mdi:memory" },
+      "storage_free_percent": { "default": "mdi:harddisk" },
+      "net_rx_kbps": { "default": "mdi:download-network" },
+      "net_tx_kbps": { "default": "mdi:upload-network" },
+      "pending_updates": { "default": "mdi:package-variant" },
+      "error_count": { "default": "mdi:alert-circle-outline" }
+    },
+    "switch": {
+      "ambilight": { "default": "mdi:led-strip-variant" },
+      "screensaver": { "default": "mdi:television-ambient-light" },
+      "private_dns": { "default": "mdi:dns" }
+    },
+    "text": {
+      "home_banner": { "default": "mdi:message-text-outline" }
+    }
+  }
+}

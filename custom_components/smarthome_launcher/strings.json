@@ -1,0 +1,166 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add Smart Home Launcher or Android TV",
+        "description": "Choose a pairing method.",
+        "menu_options": {
+          "companion": "Smart Home Launcher Companion (:8765 PIN & zero-copy HA auth)",
+          "androidtv_remote": "Stock Android TV Remote v2 (PIN pairing)",
+          "adb": "ADB TCP or Wireless Debugging"
+        }
+      },
+      "companion": {
+        "title": "Pair Smart Home Launcher Companion",
+        "description": "Enter the host and 6-digit pairing PIN displayed on the device.",
+        "data": {
+          "host": "Host or IP address",
+          "port": "Companion port",
+          "pin": "Pairing PIN",
+          "device_name": "Device name"
+        }
+      },
+      "androidtv_remote": {
+        "title": "Connect Android TV Remote v2",
+        "data": {
+          "host": "Host or IP address",
+          "device_name": "Device name"
+        }
+      },
+      "androidtv_remote_pair": {
+        "title": "Enter Android TV PIN",
+        "data": {
+          "pin": "PIN shown on TV"
+        }
+      },
+      "adb": {
+        "title": "Connect via ADB",
+        "data": {
+          "host": "Host or IP address",
+          "adb_port": "ADB port",
+          "device_name": "Device name",
+          "adb_pair_port": "Wireless debugging pairing port (optional)",
+          "adb_pair_code": "Wireless debugging pairing code (optional)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Re-pair Companion",
+        "data": {
+          "pin": "New pairing PIN"
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure device connection",
+        "data": {
+          "host": "Host or IP address",
+          "port": "Companion port"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not connect to the device.",
+      "pairing_failed": "Pairing failed. Verify the PIN and try again."
+    },
+    "abort": {
+      "already_configured": "This device is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Smart Home Launcher Options",
+        "data": {
+          "allow_privileged_actions": "Allow privileged ADB/device management (shell, screenshot, sideload, debloat)",
+          "parent_pin": "Parent PIN (masked, optional)",
+          "panel_enabled": "Show sidebar panel",
+          "scan_interval": "Refresh interval (seconds)",
+          "ambilight_enabled": "Enable native Ambilight & wallpaper light sync",
+          "ambilight_mode": "Default Ambilight mode",
+          "ambilight_lights": "Whole-room target lights",
+          "ambilight_segments": "Segment target lights",
+          "ambilight_fallback_light": "Fallback whole-strip light",
+          "ambilight_min_interval": "Minimum Ambilight update interval (seconds)",
+          "ambilight_guard_entities": "Guard entities (pause sync when on/playing)",
+          "briefing_weather_entity": "Briefing weather entity",
+          "briefing_precip_entity": "Briefing precipitation sensor",
+          "briefing_warning_entity": "Briefing warning sensor",
+          "briefing_energy_entity": "Briefing energy sensor",
+          "briefing_calendars": "Briefing calendars",
+          "briefing_media_entities": "Briefing media players",
+          "briefing_transit_entities": "Briefing transit sensors"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": { "message": "Unable to reach the Smart Home Launcher device." },
+    "invalid_auth": { "message": "Authentication with the device failed or was revoked." },
+    "pairing_failed": { "message": "Device pairing failed." },
+    "privileged_action_disabled": { "message": "Enable 'Allow privileged ADB/device management' in integration options first." },
+    "command_timeout": { "message": "Device command timed out." }
+  },
+  "issues": {
+    "auth_revoked": {
+      "title": "Re-authentication required for {device_name}",
+      "description": "The Companion token for {device_name} was rejected. Re-pair the device in integration settings."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "online": { "name": "Online" },
+      "screen_on": { "name": "Screen awake" },
+      "media_playing": { "name": "Media playing" },
+      "local_adb_ready": { "name": "Local ADB ready" },
+      "accessibility_ready": { "name": "Accessibility ready" },
+      "ambilight_active": { "name": "Ambilight active" },
+      "update_available": { "name": "Update available" }
+    },
+    "button": {
+      "check_updates": { "name": "Check updates" },
+      "start_screensaver": { "name": "Start screensaver" },
+      "next_wallpaper": { "name": "Next wallpaper" },
+      "clear_caches": { "name": "Clear caches" },
+      "sync_backup": { "name": "Sync backup" },
+      "restore_backup": { "name": "Restore backup" },
+      "wake": { "name": "Wake" },
+      "sleep": { "name": "Sleep" },
+      "reboot": { "name": "Reboot" }
+    },
+    "camera": {
+      "screen": { "name": "Screen" }
+    },
+    "notify": {
+      "notify": { "name": "Notification" }
+    },
+    "remote": {
+      "remote": { "name": "Remote" }
+    },
+    "select": {
+      "profile": { "name": "Profile" },
+      "theme": { "name": "Theme" },
+      "screensaver_scenario": { "name": "Screensaver scenario" },
+      "ambilight_mode": { "name": "Ambilight mode" }
+    },
+    "sensor": {
+      "foreground_app": { "name": "Foreground app" },
+      "active_profile": { "name": "Active profile" },
+      "active_transport": { "name": "Active transport" },
+      "device_class": { "name": "Device class" },
+      "cpu_percent": { "name": "CPU usage" },
+      "ram_percent": { "name": "RAM usage" },
+      "storage_free_percent": { "name": "Storage free" },
+      "net_rx_kbps": { "name": "Network download" },
+      "net_tx_kbps": { "name": "Network upload" },
+      "pending_updates": { "name": "Pending updates" },
+      "error_count": { "name": "Error count" }
+    },
+    "switch": {
+      "ambilight": { "name": "Ambilight sync" },
+      "screensaver": { "name": "Screensaver" },
+      "private_dns": { "name": "Private DNS" }
+    },
+    "text": {
+      "home_banner": { "name": "Home screen banner" }
+    }
+  }
+}

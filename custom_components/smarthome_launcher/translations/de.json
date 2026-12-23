@@ -1,0 +1,166 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Smart Home Launcher oder Android TV hinzufügen",
+        "description": "Wähle eine Kopplungsmethode.",
+        "menu_options": {
+          "companion": "Smart Home Launcher Companion (:8765 PIN & Zero-Copy-HA-Auth)",
+          "androidtv_remote": "Standard Android TV Remote v2 (PIN-Kopplung)",
+          "adb": "ADB TCP oder Wireless Debugging"
+        }
+      },
+      "companion": {
+        "title": "Smart Home Launcher Companion koppeln",
+        "description": "Gib Host und den 6-stelligen Pairing-Code vom Gerät ein.",
+        "data": {
+          "host": "Host oder IP-Adresse",
+          "port": "Companion-Port",
+          "pin": "Pairing-PIN",
+          "device_name": "Gerätename"
+        }
+      },
+      "androidtv_remote": {
+        "title": "Android TV Remote v2 verbinden",
+        "data": {
+          "host": "Host oder IP-Adresse",
+          "device_name": "Gerätename"
+        }
+      },
+      "androidtv_remote_pair": {
+        "title": "Android TV PIN eingeben",
+        "data": {
+          "pin": "PIN vom TV"
+        }
+      },
+      "adb": {
+        "title": "Über ADB verbinden",
+        "data": {
+          "host": "Host oder IP-Adresse",
+          "adb_port": "ADB-Port",
+          "device_name": "Gerätename",
+          "adb_pair_port": "Wireless-Debugging Pairing-Port (optional)",
+          "adb_pair_code": "Wireless-Debugging Pairing-Code (optional)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Companion erneut koppeln",
+        "data": {
+          "pin": "Neue Pairing-PIN"
+        }
+      },
+      "reconfigure": {
+        "title": "Geräteverbindung anpassen",
+        "data": {
+          "host": "Host oder IP-Adresse",
+          "port": "Companion-Port"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Verbindung zum Gerät fehlgeschlagen.",
+      "pairing_failed": "Kopplung fehlgeschlagen. Prüfe die PIN und versuche es erneut."
+    },
+    "abort": {
+      "already_configured": "Dieses Gerät ist bereits eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Smart Home Launcher Optionen",
+        "data": {
+          "allow_privileged_actions": "Privilegierte ADB-/Geräteverwaltung erlauben (Shell, Screenshot, Sideload, Debloat)",
+          "parent_pin": "Eltern-PIN (maskiert, optional)",
+          "panel_enabled": "Seitenleisten-Panel anzeigen",
+          "scan_interval": "Aktualisierungsintervall (Sekunden)",
+          "ambilight_enabled": "Natives Ambilight & Wallpaper-Licht-Sync aktivieren",
+          "ambilight_mode": "Standard-Ambilight-Modus",
+          "ambilight_lights": "Raumlicht-Ziele",
+          "ambilight_segments": "Segment-Licht-Ziele",
+          "ambilight_fallback_light": "Fallback-LED-Streifen",
+          "ambilight_min_interval": "Mindestabstand Ambilight-Updates (Sekunden)",
+          "ambilight_guard_entities": "Schutz-Entitäten (Sync pausieren wenn aktiv)",
+          "briefing_weather_entity": "Briefing Wetter-Entität",
+          "briefing_precip_entity": "Briefing Niederschlag-Sensor",
+          "briefing_warning_entity": "Briefing Warnungs-Sensor",
+          "briefing_energy_entity": "Briefing Energie-Sensor",
+          "briefing_calendars": "Briefing Kalender",
+          "briefing_media_entities": "Briefing Media-Player",
+          "briefing_transit_entities": "Briefing ÖPNV-/Verkehrs-Sensoren"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": { "message": "Das Smart Home Launcher Gerät ist nicht erreichbar." },
+    "invalid_auth": { "message": "Die Authentifizierung wurde abgelehnt oder widerrufen." },
+    "pairing_failed": { "message": "Gerätekopplung fehlgeschlagen." },
+    "privileged_action_disabled": { "message": "Aktiviere zuerst 'Privilegierte ADB-/Geräteverwaltung erlauben' in den Optionen." },
+    "command_timeout": { "message": "Zeitüberschreitung beim Gerätebefehl." }
+  },
+  "issues": {
+    "auth_revoked": {
+      "title": "Erneute Authentifizierung für {device_name} erforderlich",
+      "description": "Der Companion-Token für {device_name} wurde abgelehnt. Bitte kopple das Gerät in den Optionen neu."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "online": { "name": "Online" },
+      "screen_on": { "name": "Bildschirm aktiv" },
+      "media_playing": { "name": "Medienwiedergabe" },
+      "local_adb_ready": { "name": "Lokales ADB bereit" },
+      "accessibility_ready": { "name": "Bedienungshilfe bereit" },
+      "ambilight_active": { "name": "Ambilight aktiv" },
+      "update_available": { "name": "Update verfügbar" }
+    },
+    "button": {
+      "check_updates": { "name": "Updates prüfen" },
+      "start_screensaver": { "name": "Bildschirmschoner starten" },
+      "next_wallpaper": { "name": "Nächstes Wallpaper" },
+      "clear_caches": { "name": "Caches leeren" },
+      "sync_backup": { "name": "Backup synchronisieren" },
+      "restore_backup": { "name": "Backup wiederherstellen" },
+      "wake": { "name": "Aufwecken" },
+      "sleep": { "name": "Schlafen" },
+      "reboot": { "name": "Neu starten" }
+    },
+    "camera": {
+      "screen": { "name": "Bildschirm" }
+    },
+    "notify": {
+      "notify": { "name": "Benachrichtigung" }
+    },
+    "remote": {
+      "remote": { "name": "Fernbedienung" }
+    },
+    "select": {
+      "profile": { "name": "Profil" },
+      "theme": { "name": "Theme" },
+      "screensaver_scenario": { "name": "Bildschirmschoner-Szenario" },
+      "ambilight_mode": { "name": "Ambilight-Modus" }
+    },
+    "sensor": {
+      "foreground_app": { "name": "Aktive App" },
+      "active_profile": { "name": "Aktives Profil" },
+      "active_transport": { "name": "Aktiver Transport" },
+      "device_class": { "name": "Geräteklasse" },
+      "cpu_percent": { "name": "CPU-Auslastung" },
+      "ram_percent": { "name": "RAM-Auslastung" },
+      "storage_free_percent": { "name": "Freier Speicher" },
+      "net_rx_kbps": { "name": "Netzwerk-Download" },
+      "net_tx_kbps": { "name": "Netzwerk-Upload" },
+      "pending_updates": { "name": "Ausstehende Updates" },
+      "error_count": { "name": "Fehleranzahl" }
+    },
+    "switch": {
+      "ambilight": { "name": "Ambilight-Sync" },
+      "screensaver": { "name": "Bildschirmschoner" },
+      "private_dns": { "name": "Privates DNS" }
+    },
+    "text": {
+      "home_banner": { "name": "Startbildschirm-Banner" }
+    }
+  }
+}
