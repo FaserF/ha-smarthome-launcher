@@ -1,0 +1,172 @@
+"""UI & panel WebSocket command handlers for Smart Home Launcher."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import voluptuous as vol
+from homeassistant.components import websocket_api
+from homeassistant.core import HomeAssistant, callback
+
+from .briefing import build_briefing_context
+from .const import DATA_COORDINATOR_MAP, DOMAIN
+from .ws_sync import async_load_ambient_settings, async_save_ambient_settings
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/devices_snapshot"})
+@callback
+def ws_devices_snapshot(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Return UI snapshot of all configured Smart Home Launcher devices."""
+    devices = []
+    for coord in hass.data.get(DATA_COORDINATOR_MAP, {}).values():
+        d = coord.data
+        devices.append(
+            {
+                "entry_id": coord.config_entry.entry_id,
+                "device_id": d.device_id,
+                "device_name": d.device_name,
+                "device_class": d.device_class,
+                "online": d.online,
+                "active_transport": d.active_transport,
+                "launcher_version": d.launcher_version,
+                "foreground_app": d.foreground_app,
+                "active_profile_id": d.active_profile_id,
+                "profiles": [
+                    {"id": p.profile_id, "name": p.name, "child": p.child}
+                    for p in d.profiles
+                ],
+                "themes": d.themes,
+                "active_theme": d.active_theme,
+                "home_banner_text": d.home_banner_text,
+                "vitals": {
+                    "cpu_percent": d.vitals.cpu_percent,
+                    "ram_percent": d.vitals.ram_percent,
+                    "storage_free_percent": d.vitals.storage_free_percent,
+                    "net_rx_kbps": d.vitals.net_rx_kbps,
+                    "net_tx_kbps": d.vitals.net_tx_kbps,
+                    "local_adb_ready": d.vitals.local_adb_ready,
+                    "accessibility_ready": d.vitals.accessibility_ready,
+                },
+                "updates": [
+                    {
+                        "id": u.item_id,
+                        "name": u.name,
+                        "source": u.source,
+                        "installed_version": u.installed_version,
+                        "latest_version": u.latest_version,
+                        "update_available": u.update_available,
+                        "in_progress": u.in_progress,
+                        "progress": u.progress,
+                    }
+                    for u in d.updates.values()
+                ],
+            }
+        )
+    connection.send_result(msg["id"], {"ok": True, "devices": devices})
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/ambient_config",
+        vol.Optional("settings"): dict,
+    }
+)
+@websocket_api.async_response
+async def ws_ambient_config(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Get or update generic ambient screensaver settings."""
+    if "settings" in msg:
+        updated = await async_save_ambient_settings(hass, msg["settings"])
+        connection.send_result(msg["id"], {"ok": True, "settings": updated})
+    else:
+        current = await async_load_ambient_settings(hass)
+        connection.send_result(msg["id"], {"ok": True, "settings": current})
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/ambient_payload"})
+@websocket_api.async_response
+async def ws_ambient_payload(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Return generic ambient kiosk settings + HA-native briefing context."""
+    settings = await async_load_ambient_settings(hass)
+    first_coord = next(iter(hass.data.get(DATA_COORDINATOR_MAP, {}).values()), None)
+    opts = dict(first_coord.config_entry.options) if first_coord else {}
+    briefing = build_briefing_context(hass, opts)
+    connection.send_result(
+        msg["id"], {"ok": True, "settings": settings, "briefing": briefing}
+    )
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/briefing_context",
+        vol.Optional("entry_id"): str,
+    }
+)
+@callback
+def ws_briefing_context(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Return generic HA-native briefing context."""
+    coords = hass.data.get(DATA_COORDINATOR_MAP, {})
+    coord = (
+        coords.get(msg.get("entry_id"))
+        if msg.get("entry_id")
+        else next(iter(coords.values()), None)
+    )
+    opts = dict(coord.config_entry.options) if coord else {}
+    connection.send_result(
+        msg["id"], {"ok": True, "briefing": build_briefing_context(hass, opts)}
+    )
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/device_action",
+        vol.Required("entry_id"): str,
+        vol.Required("action"): str,
+        vol.Optional("data"): dict,
+    }
+)
+@websocket_api.async_response
+async def ws_device_action(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Execute panel quick actions against a device."""
+    coord = hass.data.get(DATA_COORDINATOR_MAP, {}).get(msg["entry_id"])
+    if coord is None:
+        connection.send_error(msg["id"], "not_found", "Unknown device entry")
+        return
+    hub = coord.config_entry.runtime_data.hub
+    action = msg["action"]
+    data = msg.get("data") or {}
+    if action == "key":
+        await hub.async_send_key(str(data.get("key", "HOME")))
+    elif action == "launch_app":
+        await hub.async_launch_app(str(data["package"]))
+    elif action == "check_updates" and hub.companion is not None:
+        await hub.companion.async_check_updates()
+    elif action == "install_update" and hub.companion is not None:
+        await hub.companion.async_install_update(str(data["id"]), data.get("version"))
+    elif action == "send_text":
+        await hub.async_send_text(str(data.get("text", "")))
+    else:
+        connection.send_error(
+            msg["id"], "invalid_action", f"Unsupported action: {action}"
+        )
+        return
+    connection.send_result(msg["id"], {"ok": True})

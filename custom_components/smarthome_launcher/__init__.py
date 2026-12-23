@@ -54,6 +54,16 @@ from .ws_api import async_register_ws_commands
 _LOGGER = logging.getLogger(__name__)
 
 
+def _init_logging(entry: ConfigEntry) -> None:
+    """Configure centralized redacted ring-buffer logging via faserf-ha-templates."""
+    try:
+        from faserf_ha_templates.logging_base import setup_integration_logging
+
+        setup_integration_logging(DOMAIN, entry, logger=logging.getLogger(f"custom_components.{DOMAIN}"))
+    except ImportError:
+        _LOGGER.debug("faserf_ha_templates.logging_base unavailable; using standard logger")
+
+
 async def _async_setup_media_hub_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     mode = str(entry.data.get(CONF_SETUP_MODE, SETUP_MODE_MEDIA_HUB))
     client: MediaHubApiClient | None = None
@@ -116,6 +126,7 @@ async def _async_setup_media_hub_entry(hass: HomeAssistant, entry: ConfigEntry) 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up Smart Home Launcher (device or Media Hub) from a config entry."""
+    _init_logging(entry)
     mode = str(entry.data.get(CONF_SETUP_MODE, SETUP_MODE_COMPANION))
     if mode in (SETUP_MODE_MEDIA_HUB, SETUP_MODE_MEDIA_HUB_COMPANION):
         return await _async_setup_media_hub_entry(hass, entry)

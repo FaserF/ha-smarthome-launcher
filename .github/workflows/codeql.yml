@@ -9,7 +9,7 @@ on:
       - ".github/workflows/**"
       - ".github/ISSUE_TEMPLATE/**"
   schedule:
-    - cron: "20 3 * * 0"
+    - cron: "16 2 * * 0"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}-codeql

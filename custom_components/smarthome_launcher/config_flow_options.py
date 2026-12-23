@@ -1,0 +1,193 @@
+"""Options flow for Smart Home Launcher (privileged gate, Ambilight, briefing, MCP)."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import voluptuous as vol
+from homeassistant.config_entries import ConfigFlowResult, OptionsFlow
+from homeassistant.helpers.selector import (
+    BooleanSelector,
+    EntitySelector,
+    EntitySelectorConfig,
+    NumberSelector,
+    NumberSelectorConfig,
+    NumberSelectorMode,
+    SelectSelector,
+    SelectSelectorConfig,
+    SelectSelectorMode,
+    TextSelector,
+    TextSelectorConfig,
+    TextSelectorType,
+)
+
+from .const import (
+    AMBILIGHT_MODES,
+    AUDIO_FORMATS,
+    CONF_ALLOW_PRIVILEGED_ACTIONS,
+    CONF_AMBILIGHT_ENABLED,
+    CONF_AMBILIGHT_FALLBACK_LIGHT,
+    CONF_AMBILIGHT_GUARD_ENTITIES,
+    CONF_AMBILIGHT_LIGHTS,
+    CONF_AMBILIGHT_MIN_INTERVAL,
+    CONF_AMBILIGHT_MODE,
+    CONF_AMBILIGHT_SEGMENTS,
+    CONF_AUDIO_FORMAT,
+    CONF_BRIEFING_CALENDARS,
+    CONF_BRIEFING_ENERGY_ENTITY,
+    CONF_BRIEFING_MEDIA_ENTITIES,
+    CONF_BRIEFING_PRECIP_ENTITY,
+    CONF_BRIEFING_TRANSIT_ENTITIES,
+    CONF_BRIEFING_WARNING_ENTITY,
+    CONF_BRIEFING_WEATHER_ENTITY,
+    CONF_PANEL_ENABLED,
+    CONF_PARENT_PIN,
+    CONF_SCAN_INTERVAL,
+    DEFAULT_ALLOW_PRIVILEGED_ACTIONS,
+    DEFAULT_AMBILIGHT_MIN_INTERVAL,
+    DEFAULT_AMBILIGHT_MODE,
+    DEFAULT_AUDIO_FORMAT,
+    DEFAULT_PANEL_ENABLED,
+    DEFAULT_SCAN_INTERVAL,
+)
+
+
+class SmartHomeLauncherOptionsFlow(OptionsFlow):
+    """Options flow for privileged controls, Ambilight, briefing, and privacy."""
+
+    async def async_step_init(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Update per-device integration options."""
+        if user_input is not None:
+            merged = {**self.config_entry.options, **user_input}
+            from .mcp_server_base import ensure_ha_mcp_token
+
+            ensure_ha_mcp_token(merged)
+            return self.async_create_entry(title="", data=merged)
+
+        opts = self.config_entry.options
+        schema = vol.Schema(
+            {
+                vol.Optional(
+                    CONF_ALLOW_PRIVILEGED_ACTIONS,
+                    default=bool(
+                        opts.get(
+                            CONF_ALLOW_PRIVILEGED_ACTIONS,
+                            DEFAULT_ALLOW_PRIVILEGED_ACTIONS,
+                        )
+                    ),
+                ): BooleanSelector(),
+                vol.Optional(
+                    CONF_PARENT_PIN,
+                    default=str(opts.get(CONF_PARENT_PIN, "")),
+                ): TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD)),
+                vol.Optional(
+                    CONF_PANEL_ENABLED,
+                    default=bool(opts.get(CONF_PANEL_ENABLED, DEFAULT_PANEL_ENABLED)),
+                ): BooleanSelector(),
+                vol.Optional(
+                    CONF_SCAN_INTERVAL,
+                    default=int(opts.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)),
+                ): NumberSelector(
+                    NumberSelectorConfig(
+                        min=10, max=300, step=5, mode=NumberSelectorMode.BOX
+                    )
+                ),
+                vol.Optional(
+                    CONF_AUDIO_FORMAT,
+                    default=str(opts.get(CONF_AUDIO_FORMAT, DEFAULT_AUDIO_FORMAT)),
+                ): SelectSelector(
+                    SelectSelectorConfig(
+                        options=list(AUDIO_FORMATS),
+                        mode=SelectSelectorMode.DROPDOWN,
+                    )
+                ),
+                vol.Optional(
+                    CONF_AMBILIGHT_ENABLED,
+                    default=bool(opts.get(CONF_AMBILIGHT_ENABLED, False)),
+                ): BooleanSelector(),
+                vol.Optional(
+                    CONF_AMBILIGHT_MODE,
+                    default=str(opts.get(CONF_AMBILIGHT_MODE, DEFAULT_AMBILIGHT_MODE)),
+                ): SelectSelector(
+                    SelectSelectorConfig(
+                        options=list(AMBILIGHT_MODES),
+                        mode=SelectSelectorMode.DROPDOWN,
+                    )
+                ),
+                vol.Optional(
+                    CONF_AMBILIGHT_LIGHTS,
+                    default=list(opts.get(CONF_AMBILIGHT_LIGHTS, [])),
+                ): EntitySelector(EntitySelectorConfig(domain="light", multiple=True)),
+                vol.Optional(
+                    CONF_AMBILIGHT_SEGMENTS,
+                    default=list(opts.get(CONF_AMBILIGHT_SEGMENTS, [])),
+                ): EntitySelector(EntitySelectorConfig(domain="light", multiple=True)),
+                vol.Optional(
+                    CONF_AMBILIGHT_FALLBACK_LIGHT,
+                    default=opts.get(CONF_AMBILIGHT_FALLBACK_LIGHT),
+                ): EntitySelector(EntitySelectorConfig(domain="light")),
+                vol.Optional(
+                    CONF_AMBILIGHT_MIN_INTERVAL,
+                    default=float(
+                        opts.get(
+                            CONF_AMBILIGHT_MIN_INTERVAL, DEFAULT_AMBILIGHT_MIN_INTERVAL
+                        )
+                    ),
+                ): NumberSelector(
+                    NumberSelectorConfig(
+                        min=2, max=120, step=1, mode=NumberSelectorMode.BOX
+                    )
+                ),
+                vol.Optional(
+                    CONF_AMBILIGHT_GUARD_ENTITIES,
+                    default=list(opts.get(CONF_AMBILIGHT_GUARD_ENTITIES, [])),
+                ): EntitySelector(EntitySelectorConfig(multiple=True)),
+                vol.Optional(
+                    CONF_BRIEFING_WEATHER_ENTITY,
+                    default=opts.get(CONF_BRIEFING_WEATHER_ENTITY),
+                ): EntitySelector(EntitySelectorConfig(domain="weather")),
+                vol.Optional(
+                    CONF_BRIEFING_PRECIP_ENTITY,
+                    default=opts.get(CONF_BRIEFING_PRECIP_ENTITY),
+                ): EntitySelector(EntitySelectorConfig(domain="sensor")),
+                vol.Optional(
+                    CONF_BRIEFING_WARNING_ENTITY,
+                    default=opts.get(CONF_BRIEFING_WARNING_ENTITY),
+                ): EntitySelector(EntitySelectorConfig(domain="sensor")),
+                vol.Optional(
+                    CONF_BRIEFING_ENERGY_ENTITY,
+                    default=opts.get(CONF_BRIEFING_ENERGY_ENTITY),
+                ): EntitySelector(EntitySelectorConfig(domain="sensor")),
+                vol.Optional(
+                    CONF_BRIEFING_CALENDARS,
+                    default=list(opts.get(CONF_BRIEFING_CALENDARS, [])),
+                ): EntitySelector(
+                    EntitySelectorConfig(domain="calendar", multiple=True)
+                ),
+                vol.Optional(
+                    CONF_BRIEFING_MEDIA_ENTITIES,
+                    default=list(opts.get(CONF_BRIEFING_MEDIA_ENTITIES, [])),
+                ): EntitySelector(
+                    EntitySelectorConfig(domain="media_player", multiple=True)
+                ),
+                vol.Optional(
+                    CONF_BRIEFING_TRANSIT_ENTITIES,
+                    default=list(opts.get(CONF_BRIEFING_TRANSIT_ENTITIES, [])),
+                ): EntitySelector(EntitySelectorConfig(multiple=True)),
+                vol.Optional(
+                    "mcp_enabled",
+                    default=bool(opts.get("mcp_enabled", False)),
+                ): BooleanSelector(),
+                vol.Optional(
+                    "mcp_api_token",
+                    default=str(opts.get("mcp_api_token", "")),
+                ): TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD)),
+                vol.Optional(
+                    "mcp_read_only",
+                    default=bool(opts.get("mcp_read_only", False)),
+                ): BooleanSelector(),
+            }
+        )
+        return self.async_show_form(step_id="init", data_schema=schema)

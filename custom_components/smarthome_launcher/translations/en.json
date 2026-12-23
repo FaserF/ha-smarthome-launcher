@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Add Smart Home Launcher or Android TV",
-        "description": "Choose a pairing method.",
+        "description": "{start_banner}\n\nChoose a pairing method.",
         "menu_options": {
           "companion": "Smart Home Launcher Companion (:8765 PIN & zero-copy HA auth)",
           "androidtv_remote": "Stock Android TV Remote v2 (PIN pairing)",
@@ -73,15 +73,41 @@
         "data": {
           "device_name": "Device name"
         }
+      },
+      "privacy": {
+        "title": "Data Processing & Optional Community Support",
+        "description": "**{integration_name}** — Transparency Summary:\n\n- **Data processed:** {data_scope}\n- **External APIs / Data sources:** {external_apis}\n- **Destination:** {destination}\n- **Update frequency:** {frequency}\n- **Local storage:** {storage}\n\n{sentinel_status_hint}",
+        "data": {
+          "privacy_accepted": "I understand and accept this data processing",
+          "sentinel_issues_opt_in": "Optional: Share redacted error & diagnostic reports via HA Sentinel",
+          "sentinel_analytics_opt_in": "Optional: Share anonymous usage counters via HA Sentinel"
+        }
       }
     },
     "error": {
       "cannot_connect": "Could not connect to the device.",
       "invalid_auth": "Invalid API token.",
-      "pairing_failed": "Pairing failed. Verify the PIN and try again."
+      "pairing_failed": "Pairing failed. Verify the PIN and try again.",
+      "privacy_required": "Please confirm the data processing notice to continue.",
+      "timeout": "Connection timed out. Please try again.",
+      "invalid_url": "Invalid URL format.",
+      "no_results": "No matching results found. Please adjust your search.",
+      "unknown": "Unexpected error occurred."
     },
     "abort": {
-      "already_configured": "This device is already configured."
+      "already_configured": "This device is already configured.",
+      "reauth_successful": "Re-authentication succeeded.",
+      "reconfigure_successful": "Configuration updated successfully.",
+      "single_instance_allowed": "Only a single instance is supported.",
+      "unknown": "Unexpected error occurred."
+    },
+    "progress": {
+      "connecting": "Connecting and validating configuration...",
+      "discovering": "Searching for local services and devices...",
+      "searching": "Searching available entries...",
+      "validating": "Validating credentials and fetching metadata...",
+      "authenticating": "Authenticating with service...",
+      "loading": "Loading options and service capabilities..."
     }
   },
   "options": {
@@ -116,74 +142,171 @@
     }
   },
   "exceptions": {
-    "cannot_connect": { "message": "Unable to reach the Smart Home Launcher device." },
-    "invalid_auth": { "message": "Authentication with the device failed or was revoked." },
-    "pairing_failed": { "message": "Device pairing failed." },
-    "privileged_action_disabled": { "message": "Enable 'Allow privileged ADB/device management' in integration options first." },
-    "command_timeout": { "message": "Device command timed out." }
+    "cannot_connect": {
+      "message": "Unable to reach the Smart Home Launcher device."
+    },
+    "invalid_auth": {
+      "message": "Authentication with the device failed or was revoked."
+    },
+    "pairing_failed": {
+      "message": "Device pairing failed."
+    },
+    "privileged_action_disabled": {
+      "message": "Enable 'Allow privileged ADB/device management' in integration options first."
+    },
+    "command_timeout": {
+      "message": "Device command timed out."
+    }
   },
   "issues": {
     "auth_revoked": {
       "title": "Re-authentication required for {device_name}",
       "description": "The Companion token for {device_name} was rejected. Re-pair the device in integration settings."
+    },
+    "restart_required": {
+      "title": "Restart required to finish updating {domain}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Restart Home Assistant",
+            "description": "{domain} was updated to {version}. Confirm to restart Home Assistant now and load the new version."
+          }
+        }
+      }
     }
   },
   "entity": {
     "binary_sensor": {
-      "online": { "name": "Online" },
-      "screen_on": { "name": "Screen awake" },
-      "media_playing": { "name": "Media playing" },
-      "local_adb_ready": { "name": "Local ADB ready" },
-      "accessibility_ready": { "name": "Accessibility ready" },
-      "ambilight_active": { "name": "Ambilight active" },
-      "update_available": { "name": "Update available" }
+      "online": {
+        "name": "Online"
+      },
+      "screen_on": {
+        "name": "Screen awake"
+      },
+      "media_playing": {
+        "name": "Media playing"
+      },
+      "local_adb_ready": {
+        "name": "Local ADB ready"
+      },
+      "accessibility_ready": {
+        "name": "Accessibility ready"
+      },
+      "ambilight_active": {
+        "name": "Ambilight active"
+      },
+      "update_available": {
+        "name": "Update available"
+      }
     },
     "button": {
-      "check_updates": { "name": "Check updates" },
-      "start_screensaver": { "name": "Start screensaver" },
-      "next_wallpaper": { "name": "Next wallpaper" },
-      "clear_caches": { "name": "Clear caches" },
-      "sync_backup": { "name": "Sync backup" },
-      "restore_backup": { "name": "Restore backup" },
-      "wake": { "name": "Wake" },
-      "sleep": { "name": "Sleep" },
-      "reboot": { "name": "Reboot" }
+      "check_updates": {
+        "name": "Check updates"
+      },
+      "start_screensaver": {
+        "name": "Start screensaver"
+      },
+      "next_wallpaper": {
+        "name": "Next wallpaper"
+      },
+      "clear_caches": {
+        "name": "Clear caches"
+      },
+      "sync_backup": {
+        "name": "Sync backup"
+      },
+      "restore_backup": {
+        "name": "Restore backup"
+      },
+      "wake": {
+        "name": "Wake"
+      },
+      "sleep": {
+        "name": "Sleep"
+      },
+      "reboot": {
+        "name": "Reboot"
+      }
     },
     "camera": {
-      "screen": { "name": "Screen" }
+      "screen": {
+        "name": "Screen"
+      }
     },
     "notify": {
-      "notify": { "name": "Notification" }
+      "notify": {
+        "name": "Notification"
+      }
     },
     "remote": {
-      "remote": { "name": "Remote" }
+      "remote": {
+        "name": "Remote"
+      }
     },
     "select": {
-      "profile": { "name": "Profile" },
-      "theme": { "name": "Theme" },
-      "screensaver_scenario": { "name": "Screensaver scenario" },
-      "ambilight_mode": { "name": "Ambilight mode" }
+      "profile": {
+        "name": "Profile"
+      },
+      "theme": {
+        "name": "Theme"
+      },
+      "screensaver_scenario": {
+        "name": "Screensaver scenario"
+      },
+      "ambilight_mode": {
+        "name": "Ambilight mode"
+      }
     },
     "sensor": {
-      "foreground_app": { "name": "Foreground app" },
-      "active_profile": { "name": "Active profile" },
-      "active_transport": { "name": "Active transport" },
-      "device_class": { "name": "Device class" },
-      "cpu_percent": { "name": "CPU usage" },
-      "ram_percent": { "name": "RAM usage" },
-      "storage_free_percent": { "name": "Storage free" },
-      "net_rx_kbps": { "name": "Network download" },
-      "net_tx_kbps": { "name": "Network upload" },
-      "pending_updates": { "name": "Pending updates" },
-      "error_count": { "name": "Error count" }
+      "foreground_app": {
+        "name": "Foreground app"
+      },
+      "active_profile": {
+        "name": "Active profile"
+      },
+      "active_transport": {
+        "name": "Active transport"
+      },
+      "device_class": {
+        "name": "Device class"
+      },
+      "cpu_percent": {
+        "name": "CPU usage"
+      },
+      "ram_percent": {
+        "name": "RAM usage"
+      },
+      "storage_free_percent": {
+        "name": "Storage free"
+      },
+      "net_rx_kbps": {
+        "name": "Network download"
+      },
+      "net_tx_kbps": {
+        "name": "Network upload"
+      },
+      "pending_updates": {
+        "name": "Pending updates"
+      },
+      "error_count": {
+        "name": "Error count"
+      }
     },
     "switch": {
-      "ambilight": { "name": "Ambilight sync" },
-      "screensaver": { "name": "Screensaver" },
-      "private_dns": { "name": "Private DNS" }
+      "ambilight": {
+        "name": "Ambilight sync"
+      },
+      "screensaver": {
+        "name": "Screensaver"
+      },
+      "private_dns": {
+        "name": "Private DNS"
+      }
     },
     "text": {
-      "home_banner": { "name": "Home screen banner" }
+      "home_banner": {
+        "name": "Home screen banner"
+      }
     }
   }
 }

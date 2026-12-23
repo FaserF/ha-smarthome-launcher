@@ -1,12 +1,8 @@
 type: ha-integration
 profile: full
+deprecated: false
 ha_integration:
   domain: smarthome_launcher
-readme:
-  managed: true
-  title: Smart Home Launcher
-  tagline: Native Home Assistant integration replacing Android TV ADB & Remote with Update Store entities, zero-copy auth, and bidirectional sync.
-  quick_links: true
 pages:
   enabled: true
 frontend:
@@ -22,3 +18,16 @@ renovate:
 sponsors:
   enabled: true
   github: FaserF
+  paypal: FaserF
+readme:
+  managed: true
+  owner: FaserF
+  repo_name: ha-smarthome-launcher
+  title: Smart Home Launcher
+  tagline: Native Home Assistant integration for Smart Home Launcher & Revera Media Hub — replacing Android TV ADB, Remote & ha-revera.
+  docs_url: https://faserf.github.io/ha-smarthome-launcher/
+  banner:
+    mode: capsule
+  quick_links: true
+  show_support: true
+  show_agent_commands: true

@@ -1,21 +1,6 @@
 line_limit:
   exclude:
-  - path: custom_components/rclone_backup/static/panel/rclone-backup-panel.js
-    reason: legacy pre-v8 file pending modular split
-  - path: custom_components/rclone_backup/config_flow_introspection.py
-    reason: legacy pre-v8 file pending modular split
-    reason: legacy pre-v8 file pending modular split
-    reason: legacy pre-v8 file pending modular split
-  - path: custom_components/rclone_backup/config_flow_helpers.py
-    reason: legacy pre-v8 file pending modular split
-  - path: custom_components/rclone_backup/frontend/rclone-drive-panel.js
-    reason: legacy pre-v8 file pending modular split
-  - path: custom_components/rclone_backup/config_flow_base.py
-    reason: legacy pre-v8 file pending modular split
-    reason: legacy pre-v8 file pending modular split
-  - path: custom_components/rclone_backup/api.py
-    reason: legacy pre-v8 file pending modular split
-  - path: custom_components/rclone_backup/config_flow.py
-    reason: legacy pre-v8 file pending modular split
-  - path: custom_components/rclone_backup/repairs.py
-    reason: legacy pre-v8 file pending modular split
+    - path: custom_components/smarthome_launcher/static/dashboard/smarthome-launcher-cards.js
+      reason: "Generated Vite production bundle built from frontend/dashboard/src/"
+    - path: custom_components/smarthome_launcher/static/panel/smarthome-launcher-panel.js
+      reason: "Generated Vite production bundle built from frontend/panel/src/"

@@ -2,7 +2,7 @@ name: Scheduled Weekly Beta Release
 
 on:
   schedule:
-    - cron: "20 4 * * 1"  # Weekly Monday (staggered)
+    - cron: "16 3 * * 1"  # Weekly Monday (staggered)
   workflow_dispatch:
     inputs:
       force:

@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Smart Home Launcher oder Android TV hinzufügen",
-        "description": "Wähle eine Kopplungsmethode.",
+        "description": "{start_banner}\n\nWähle eine Kopplungsmethode.",
         "menu_options": {
           "companion": "Smart Home Launcher Companion (:8765 PIN & Zero-Copy-HA-Auth)",
           "androidtv_remote": "Standard Android TV Remote v2 (PIN-Kopplung)",
@@ -73,15 +73,41 @@
         "data": {
           "device_name": "Gerätename"
         }
+      },
+      "privacy": {
+        "title": "Datenverarbeitung & Optionale Community-Hilfe",
+        "description": "**{integration_name}** — Transparenz-Übersicht:\n\n- **Verarbeitete Daten:** {data_scope}\n- **Externe APIs / Datenquellen:** {external_apis}\n- **Ziel:** {destination}\n- **Aktualisierung:** {frequency}\n- **Lokale Speicherung:** {storage}\n\n{sentinel_status_hint}",
+        "data": {
+          "privacy_accepted": "Ich habe die Datenverarbeitung verstanden und akzeptiere sie",
+          "sentinel_issues_opt_in": "Optional: Geschwärzte Fehler- & Diagnoseberichte über HA Sentinel teilen",
+          "sentinel_analytics_opt_in": "Optional: Anonyme Nutzungszähler über HA Sentinel teilen"
+        }
       }
     },
     "error": {
       "cannot_connect": "Verbindung zum Gerät fehlgeschlagen.",
       "invalid_auth": "Ungültiges API-Token.",
-      "pairing_failed": "Kopplung fehlgeschlagen. Prüfe die PIN und versuche es erneut."
+      "pairing_failed": "Kopplung fehlgeschlagen. Prüfe die PIN und versuche es erneut.",
+      "privacy_required": "Bitte bestätige den Datenschutzhinweis, um fortzufahren.",
+      "timeout": "Zeitüberschreitung bei der Verbindung. Bitte erneut versuchen.",
+      "invalid_url": "Ungültiges URL-Format.",
+      "no_results": "Keine passenden Ergebnisse gefunden. Bitte Suche anpassen.",
+      "unknown": "Ein unerwarteter Fehler ist aufgetreten."
     },
     "abort": {
-      "already_configured": "Dieses Gerät ist bereits eingerichtet."
+      "already_configured": "Dieses Gerät ist bereits eingerichtet.",
+      "reauth_successful": "Erneute Authentifizierung erfolgreich.",
+      "reconfigure_successful": "Konfiguration erfolgreich aktualisiert.",
+      "single_instance_allowed": "Es wird nur eine Instanz unterstützt.",
+      "unknown": "Ein unerwarteter Fehler ist aufgetreten."
+    },
+    "progress": {
+      "connecting": "Verbindung wird hergestellt und Konfiguration wird geprüft...",
+      "discovering": "Suche nach lokalen Diensten und Geräten...",
+      "searching": "Suche verfügbare Einträge...",
+      "validating": "Zugangsdaten werden geprüft und Metadaten geladen...",
+      "authenticating": "Authentifizierung läuft...",
+      "loading": "Optionen und Dienstfunktionen werden geladen..."
     }
   },
   "options": {
@@ -116,74 +142,171 @@
     }
   },
   "exceptions": {
-    "cannot_connect": { "message": "Das Smart Home Launcher Gerät ist nicht erreichbar." },
-    "invalid_auth": { "message": "Die Authentifizierung wurde abgelehnt oder widerrufen." },
-    "pairing_failed": { "message": "Gerätekopplung fehlgeschlagen." },
-    "privileged_action_disabled": { "message": "Aktiviere zuerst 'Privilegierte ADB-/Geräteverwaltung erlauben' in den Optionen." },
-    "command_timeout": { "message": "Zeitüberschreitung beim Gerätebefehl." }
+    "cannot_connect": {
+      "message": "Das Smart Home Launcher Gerät ist nicht erreichbar."
+    },
+    "invalid_auth": {
+      "message": "Die Authentifizierung wurde abgelehnt oder widerrufen."
+    },
+    "pairing_failed": {
+      "message": "Gerätekopplung fehlgeschlagen."
+    },
+    "privileged_action_disabled": {
+      "message": "Aktiviere zuerst 'Privilegierte ADB-/Geräteverwaltung erlauben' in den Optionen."
+    },
+    "command_timeout": {
+      "message": "Zeitüberschreitung beim Gerätebefehl."
+    }
   },
   "issues": {
     "auth_revoked": {
       "title": "Erneute Authentifizierung für {device_name} erforderlich",
       "description": "Der Companion-Token für {device_name} wurde abgelehnt. Bitte kopple das Gerät in den Optionen neu."
+    },
+    "restart_required": {
+      "title": "Neustart erforderlich für Update von {domain}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Home Assistant neu starten",
+            "description": "{domain} wurde auf {version} aktualisiert. Bestätige, um Home Assistant jetzt neu zu starten."
+          }
+        }
+      }
     }
   },
   "entity": {
     "binary_sensor": {
-      "online": { "name": "Online" },
-      "screen_on": { "name": "Bildschirm aktiv" },
-      "media_playing": { "name": "Medienwiedergabe" },
-      "local_adb_ready": { "name": "Lokales ADB bereit" },
-      "accessibility_ready": { "name": "Bedienungshilfe bereit" },
-      "ambilight_active": { "name": "Ambilight aktiv" },
-      "update_available": { "name": "Update verfügbar" }
+      "online": {
+        "name": "Online"
+      },
+      "screen_on": {
+        "name": "Bildschirm aktiv"
+      },
+      "media_playing": {
+        "name": "Medienwiedergabe"
+      },
+      "local_adb_ready": {
+        "name": "Lokales ADB bereit"
+      },
+      "accessibility_ready": {
+        "name": "Bedienungshilfe bereit"
+      },
+      "ambilight_active": {
+        "name": "Ambilight aktiv"
+      },
+      "update_available": {
+        "name": "Update verfügbar"
+      }
     },
     "button": {
-      "check_updates": { "name": "Updates prüfen" },
-      "start_screensaver": { "name": "Bildschirmschoner starten" },
-      "next_wallpaper": { "name": "Nächstes Wallpaper" },
-      "clear_caches": { "name": "Caches leeren" },
-      "sync_backup": { "name": "Backup synchronisieren" },
-      "restore_backup": { "name": "Backup wiederherstellen" },
-      "wake": { "name": "Aufwecken" },
-      "sleep": { "name": "Schlafen" },
-      "reboot": { "name": "Neu starten" }
+      "check_updates": {
+        "name": "Updates prüfen"
+      },
+      "start_screensaver": {
+        "name": "Bildschirmschoner starten"
+      },
+      "next_wallpaper": {
+        "name": "Nächstes Wallpaper"
+      },
+      "clear_caches": {
+        "name": "Caches leeren"
+      },
+      "sync_backup": {
+        "name": "Backup synchronisieren"
+      },
+      "restore_backup": {
+        "name": "Backup wiederherstellen"
+      },
+      "wake": {
+        "name": "Aufwecken"
+      },
+      "sleep": {
+        "name": "Schlafen"
+      },
+      "reboot": {
+        "name": "Neu starten"
+      }
     },
     "camera": {
-      "screen": { "name": "Bildschirm" }
+      "screen": {
+        "name": "Bildschirm"
+      }
     },
     "notify": {
-      "notify": { "name": "Benachrichtigung" }
+      "notify": {
+        "name": "Benachrichtigung"
+      }
     },
     "remote": {
-      "remote": { "name": "Fernbedienung" }
+      "remote": {
+        "name": "Fernbedienung"
+      }
     },
     "select": {
-      "profile": { "name": "Profil" },
-      "theme": { "name": "Theme" },
-      "screensaver_scenario": { "name": "Bildschirmschoner-Szenario" },
-      "ambilight_mode": { "name": "Ambilight-Modus" }
+      "profile": {
+        "name": "Profil"
+      },
+      "theme": {
+        "name": "Theme"
+      },
+      "screensaver_scenario": {
+        "name": "Bildschirmschoner-Szenario"
+      },
+      "ambilight_mode": {
+        "name": "Ambilight-Modus"
+      }
     },
     "sensor": {
-      "foreground_app": { "name": "Aktive App" },
-      "active_profile": { "name": "Aktives Profil" },
-      "active_transport": { "name": "Aktiver Transport" },
-      "device_class": { "name": "Geräteklasse" },
-      "cpu_percent": { "name": "CPU-Auslastung" },
-      "ram_percent": { "name": "RAM-Auslastung" },
-      "storage_free_percent": { "name": "Freier Speicher" },
-      "net_rx_kbps": { "name": "Netzwerk-Download" },
-      "net_tx_kbps": { "name": "Netzwerk-Upload" },
-      "pending_updates": { "name": "Ausstehende Updates" },
-      "error_count": { "name": "Fehleranzahl" }
+      "foreground_app": {
+        "name": "Aktive App"
+      },
+      "active_profile": {
+        "name": "Aktives Profil"
+      },
+      "active_transport": {
+        "name": "Aktiver Transport"
+      },
+      "device_class": {
+        "name": "Geräteklasse"
+      },
+      "cpu_percent": {
+        "name": "CPU-Auslastung"
+      },
+      "ram_percent": {
+        "name": "RAM-Auslastung"
+      },
+      "storage_free_percent": {
+        "name": "Freier Speicher"
+      },
+      "net_rx_kbps": {
+        "name": "Netzwerk-Download"
+      },
+      "net_tx_kbps": {
+        "name": "Netzwerk-Upload"
+      },
+      "pending_updates": {
+        "name": "Ausstehende Updates"
+      },
+      "error_count": {
+        "name": "Fehleranzahl"
+      }
     },
     "switch": {
-      "ambilight": { "name": "Ambilight-Sync" },
-      "screensaver": { "name": "Bildschirmschoner" },
-      "private_dns": { "name": "Privates DNS" }
+      "ambilight": {
+        "name": "Ambilight-Sync"
+      },
+      "screensaver": {
+        "name": "Bildschirmschoner"
+      },
+      "private_dns": {
+        "name": "Privates DNS"
+      }
     },
     "text": {
-      "home_banner": { "name": "Startbildschirm-Banner" }
+      "home_banner": {
+        "name": "Startbildschirm-Banner"
+      }
     }
   }
 }

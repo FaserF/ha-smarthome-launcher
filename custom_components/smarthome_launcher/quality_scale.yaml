@@ -2,9 +2,7 @@ rules:
   action-exceptions: done
   appropriate-polling: done
   async-dependency: done
-  brands:
-    status: todo
-    comment: Brand icons can be submitted to home-assistant/brands after first release.
+  brands: done
   common-modules: done
   config-flow: done
   config-flow-test-coverage: done
