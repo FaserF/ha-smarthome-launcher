@@ -54,7 +54,9 @@ class AmbilightSwitchEntity(SmartHomeLauncherEntity, SwitchEntity):
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         self.coordinator.data.ambilight_enabled = False
-        await self.coordinator.config_entry.runtime_data.ambilight.async_restore_lights()
+        await (
+            self.coordinator.config_entry.runtime_data.ambilight.async_restore_lights()
+        )
         self.coordinator.async_set_updated_data(self.coordinator.data)
 
 

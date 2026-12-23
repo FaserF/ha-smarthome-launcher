@@ -53,9 +53,7 @@ class SmartHomeLauncherAppUpdateEntity(SmartHomeLauncherEntity, UpdateEntity):
         | UpdateEntityFeature.RELEASE_NOTES
     )
 
-    def __init__(
-        self, coordinator: SmartHomeLauncherCoordinator, item_id: str
-    ) -> None:
+    def __init__(self, coordinator: SmartHomeLauncherCoordinator, item_id: str) -> None:
         super().__init__(coordinator, f"update_{item_id}")
         self._item_id = item_id
 

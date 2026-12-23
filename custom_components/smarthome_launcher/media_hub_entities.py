@@ -212,7 +212,9 @@ class MediaHubPlayerEntity(CoordinatorEntity[MediaHubCoordinator], MediaPlayerEn
             casts = list((self.coordinator.data or {}).get("cast_devices") or [])
             match = next((c for c in casts if c.get("name") == target), None)
             if match:
-                fmt = str(self._entry.options.get(CONF_AUDIO_FORMAT, DEFAULT_AUDIO_FORMAT))
+                fmt = str(
+                    self._entry.options.get(CONF_AUDIO_FORMAT, DEFAULT_AUDIO_FORMAT)
+                )
                 await self.coordinator.client.cast_play(
                     str(match["id"]), f"Media Hub ({fmt})"
                 )

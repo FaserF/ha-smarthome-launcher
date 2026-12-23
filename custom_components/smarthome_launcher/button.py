@@ -33,9 +33,11 @@ BUTTON_DESCRIPTIONS: tuple[LauncherButtonDescription, ...] = (
         key="check_updates",
         translation_key="check_updates",
         entity_category=EntityCategory.DIAGNOSTIC,
-        press_fn=lambda c: c.hub.companion.async_check_updates()
-        if c.hub.companion
-        else c.async_request_refresh(),
+        press_fn=lambda c: (
+            c.hub.companion.async_check_updates()
+            if c.hub.companion
+            else c.async_request_refresh()
+        ),
     ),
     LauncherButtonDescription(
         key="start_screensaver",
@@ -51,25 +53,27 @@ BUTTON_DESCRIPTIONS: tuple[LauncherButtonDescription, ...] = (
         key="clear_caches",
         translation_key="clear_caches",
         entity_category=EntityCategory.CONFIG,
-        press_fn=lambda c: c.hub.companion.async_set_tweak("clear_caches", True)
-        if c.hub.companion
-        else _noop(),
+        press_fn=lambda c: (
+            c.hub.companion.async_set_tweak("clear_caches", True)
+            if c.hub.companion
+            else _noop()
+        ),
     ),
     LauncherButtonDescription(
         key="sync_backup",
         translation_key="sync_backup",
         entity_category=EntityCategory.CONFIG,
-        press_fn=lambda c: c.hub.companion.async_export_backup()
-        if c.hub.companion
-        else _noop(),
+        press_fn=lambda c: (
+            c.hub.companion.async_export_backup() if c.hub.companion else _noop()
+        ),
     ),
     LauncherButtonDescription(
         key="restore_backup",
         translation_key="restore_backup",
         entity_category=EntityCategory.CONFIG,
-        press_fn=lambda c: c.hub.companion.async_restore_backup({})
-        if c.hub.companion
-        else _noop(),
+        press_fn=lambda c: (
+            c.hub.companion.async_restore_backup({}) if c.hub.companion else _noop()
+        ),
     ),
     LauncherButtonDescription(
         key="wake",

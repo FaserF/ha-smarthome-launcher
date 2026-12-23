@@ -43,7 +43,9 @@ class UpdateStoreItem:
         item_id = str(raw.get("id") or raw.get("item_id") or "").strip()
         if not item_id:
             return None
-        source = str(raw.get("source") or raw.get("provider") or "builtin").strip().lower()
+        source = (
+            str(raw.get("source") or raw.get("provider") or "builtin").strip().lower()
+        )
         if source in EXCLUDED_UPDATE_SOURCES or item_id.startswith("ha_fleet:"):
             return None
         installed = bool(raw.get("installed", True))

@@ -92,7 +92,9 @@ class SmartHomeLauncherCoordinator(DataUpdateCoordinator[LauncherState]):
             return
         item = self._state.updates[item_id]
         item.in_progress = bool(payload.get("in_progress", True))
-        pct = payload.get("percent") if "percent" in payload else payload.get("progress")
+        pct = (
+            payload.get("percent") if "percent" in payload else payload.get("progress")
+        )
         if isinstance(pct, (int, float)):
             item.progress = max(0, min(100, int(pct)))
         if not item.in_progress and payload.get("installed_version"):
@@ -185,7 +187,9 @@ class SmartHomeLauncherCoordinator(DataUpdateCoordinator[LauncherState]):
             )
         if "foreground_app_name" in data:
             self._state.foreground_app_name = (
-                str(data["foreground_app_name"]) if data["foreground_app_name"] else None
+                str(data["foreground_app_name"])
+                if data["foreground_app_name"]
+                else None
             )
         if "launcher_version" in data and data["launcher_version"]:
             self._state.launcher_version = str(data["launcher_version"])
@@ -198,16 +202,28 @@ class SmartHomeLauncherCoordinator(DataUpdateCoordinator[LauncherState]):
         if isinstance(data.get("local_adb_ready"), bool):
             self._state.vitals.local_adb_ready = data["local_adb_ready"]
         if isinstance(data.get("volume_level"), (int, float)):
-            self._state.media.volume_level = max(0.0, min(1.0, float(data["volume_level"])))
+            self._state.media.volume_level = max(
+                0.0, min(1.0, float(data["volume_level"]))
+            )
         if isinstance(data.get("is_volume_muted"), bool):
             self._state.media.is_volume_muted = data["is_volume_muted"]
         if isinstance(data.get("media"), dict):
             m = data["media"]
-            for key in ("state", "title", "artist", "album", "artwork_url", "app_id", "app_name"):
+            for key in (
+                "state",
+                "title",
+                "artist",
+                "album",
+                "artwork_url",
+                "app_id",
+                "app_name",
+            ):
                 if key in m:
                     setattr(self._state.media, key, m[key])
             if isinstance(m.get("volume_level"), (int, float)):
-                self._state.media.volume_level = max(0.0, min(1.0, float(m["volume_level"])))
+                self._state.media.volume_level = max(
+                    0.0, min(1.0, float(m["volume_level"]))
+                )
             if isinstance(m.get("is_volume_muted"), bool):
                 self._state.media.is_volume_muted = m["is_volume_muted"]
 
@@ -225,9 +241,9 @@ class SmartHomeLauncherCoordinator(DataUpdateCoordinator[LauncherState]):
             raise UpdateFailedUnreachable(f"Device unreachable: {err}") from err
 
         self._state.online = True
-        self._state.active_transport = str(
-            snap.get("transport") or self.hub.active_transport or ""
-        ) or None
+        self._state.active_transport = (
+            str(snap.get("transport") or self.hub.active_transport or "") or None
+        )
         if isinstance(snap.get("vitals"), dict):
             self._merge_vitals(snap["vitals"])
         self._merge_common_fields(snap)

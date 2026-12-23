@@ -132,7 +132,10 @@ async def async_setup_entry(
         return
     if runtime.coordinator is not None:
         async_add_entities(
-            [LauncherSensorEntity(runtime.coordinator, desc) for desc in SENSOR_DESCRIPTIONS]
+            [
+                LauncherSensorEntity(runtime.coordinator, desc)
+                for desc in SENSOR_DESCRIPTIONS
+            ]
         )
 
 

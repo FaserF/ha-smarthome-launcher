@@ -157,7 +157,9 @@ class AndroidTvRemoteTransport:
         return {
             "screen_on": getattr(self._remote, "is_on", None),
             "foreground_app": getattr(self._remote, "current_app", None),
-            "volume_level": vol_info.get("level") if isinstance(vol_info, dict) else None,
+            "volume_level": vol_info.get("level")
+            if isinstance(vol_info, dict)
+            else None,
             "is_volume_muted": (
                 vol_info.get("muted") if isinstance(vol_info, dict) else None
             ),

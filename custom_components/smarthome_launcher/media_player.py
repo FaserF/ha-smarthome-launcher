@@ -74,7 +74,9 @@ class SmartHomeLauncherMediaPlayer(SmartHomeLauncherEntity, MediaPlayerEntity):
 
     @property
     def app_id(self) -> str | None:
-        return self.coordinator.data.media.app_id or self.coordinator.data.foreground_app
+        return (
+            self.coordinator.data.media.app_id or self.coordinator.data.foreground_app
+        )
 
     @property
     def app_name(self) -> str | None:

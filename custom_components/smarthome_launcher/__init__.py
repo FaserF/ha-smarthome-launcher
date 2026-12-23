@@ -59,9 +59,13 @@ def _init_logging(entry: ConfigEntry) -> None:
     try:
         from faserf_ha_templates.logging_base import setup_integration_logging
 
-        setup_integration_logging(DOMAIN, entry, logger=logging.getLogger(f"custom_components.{DOMAIN}"))
+        setup_integration_logging(
+            DOMAIN, entry, logger=logging.getLogger(f"custom_components.{DOMAIN}")
+        )
     except ImportError:
-        _LOGGER.debug("faserf_ha_templates.logging_base unavailable; using standard logger")
+        _LOGGER.debug(
+            "faserf_ha_templates.logging_base unavailable; using standard logger"
+        )
 
 
 async def _async_setup_media_hub_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:

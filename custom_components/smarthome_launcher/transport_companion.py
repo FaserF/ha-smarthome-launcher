@@ -240,9 +240,7 @@ class CompanionClient:
 
     async def async_set_tweak(self, key: str, value: Any) -> dict[str, Any]:
         """Apply a device tweak (e.g. private_dns, animation_scale, clear_caches)."""
-        data = await self._request(
-            "POST", "/api/v1/tweaks", json_body={key: value}
-        )
+        data = await self._request("POST", "/api/v1/tweaks", json_body={key: value})
         return data if isinstance(data, dict) else {}
 
     async def async_debloat_package(
@@ -250,9 +248,7 @@ class CompanionClient:
     ) -> dict[str, Any]:
         """Disable or re-enable a package via safe debloat."""
         path = "/api/v1/debloat/undo" if undo else "/api/v1/debloat/apply"
-        data = await self._request(
-            "POST", path, json_body={"package": package_name}
-        )
+        data = await self._request("POST", path, json_body={"package": package_name})
         return data if isinstance(data, dict) else {}
 
     async def async_install_apk_from_url(self, url: str) -> dict[str, Any]:
@@ -333,7 +329,9 @@ class CompanionClient:
                     self._ws = ws
                     self._connected = True
                     backoff = 2.0
-                    _LOGGER.debug("Connected Companion WS to %s:%s", self.host, self.port)
+                    _LOGGER.debug(
+                        "Connected Companion WS to %s:%s", self.host, self.port
+                    )
                     async for msg in ws:
                         if msg.type == aiohttp.WSMsgType.TEXT:
                             try:

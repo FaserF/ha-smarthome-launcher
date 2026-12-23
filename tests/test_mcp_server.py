@@ -39,7 +39,12 @@ def _fake_hass() -> SimpleNamespace:
     coord = SimpleNamespace(
         config_entry=entry,
         last_update_success=True,
-        data={"online": True, "screen_on": True, "foreground_app": "com.example.tv", "active_transport": "companion"},
+        data={
+            "online": True,
+            "screen_on": True,
+            "foreground_app": "com.example.tv",
+            "active_transport": "companion",
+        },
     )
     return SimpleNamespace(
         data={DATA_COORDINATOR_MAP: {"tv1": coord}},
@@ -57,19 +62,39 @@ async def test_launcher_mcp_tools_and_readonly() -> None:
     assert cfg.api_token == "launcher-tok"
 
     core = build_launcher_mcp_core(hass)  # type: ignore[arg-type]
-    listed = await core.handle_jsonrpc({"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
+    listed = await core.handle_jsonrpc(
+        {"jsonrpc": "2.0", "id": 1, "method": "tools/list"}
+    )
     names = {t["name"] for t in listed["result"]["tools"]}  # type: ignore[index]
-    assert {"launcher_list_devices", "launcher_launch_app", "launcher_send_remote_key", "launcher_adb_command"} <= names
+    assert {
+        "launcher_list_devices",
+        "launcher_launch_app",
+        "launcher_send_remote_key",
+        "launcher_adb_command",
+    } <= names
 
     devs = await core.handle_jsonrpc(
-        {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "launcher_list_devices"}}
+        {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "tools/call",
+            "params": {"name": "launcher_list_devices"},
+        }
     )
     data = json.loads(devs["result"]["content"][0]["text"])  # type: ignore[index]
     assert data["count"] == 1
     assert data["devices"][0]["name"] == "Living Room TV"
 
     ro_block = await core.handle_jsonrpc(
-        {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "launcher_launch_app", "arguments": {"package": "foo.bar"}}},
+        {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "method": "tools/call",
+            "params": {
+                "name": "launcher_launch_app",
+                "arguments": {"package": "foo.bar"},
+            },
+        },
         read_only=True,
     )
     assert ro_block["result"]["isError"] is True  # type: ignore[index]

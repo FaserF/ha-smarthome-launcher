@@ -81,7 +81,10 @@ async def test_config_flow_media_hub_success(hass: HomeAssistant) -> None:
         patch(
             "custom_components.smarthome_launcher.config_flow.MediaHubApiClient.get_status",
             new_callable=AsyncMock,
-            return_value={"service": "media-hub", "capabilities": {"spotify_cdp": "ok"}},
+            return_value={
+                "service": "media-hub",
+                "capabilities": {"spotify_cdp": "ok"},
+            },
         ),
         patch(
             "custom_components.smarthome_launcher.async_setup_entry",
@@ -204,7 +207,9 @@ async def test_media_hub_entities_and_services(hass: HomeAssistant) -> None:
         return_value={"extensions": [{"id": "ext1"}, {"id": "ext2"}]}
     )
     client.get_cast_devices = AsyncMock(return_value=[])
-    client.stream_url = MagicMock(return_value="http://127.0.0.1:8198/api/v1/audio/stream?fmt=flac")
+    client.stream_url = MagicMock(
+        return_value="http://127.0.0.1:8198/api/v1/audio/stream?fmt=flac"
+    )
 
     entry = MockConfigEntry(
         domain=DOMAIN,
@@ -290,10 +295,16 @@ async def test_media_source_browse_and_resolve(hass: HomeAssistant) -> None:
         return_value="http://127.0.0.1:8198/api/v1/audio/stream?fmt=flac"
     )
     client.resolve_audio = AsyncMock(
-        return_value={"source": {"result": {"url": "https://cdn/audio.mp3", "mimeType": "audio/mpeg"}}}
+        return_value={
+            "source": {
+                "result": {"url": "https://cdn/audio.mp3", "mimeType": "audio/mpeg"}
+            }
+        }
     )
     client.get_library = AsyncMock(
-        return_value={"bridge": {"items": [{"uri": "spotify:playlist:1", "name": "Chill"}]}}
+        return_value={
+            "bridge": {"items": [{"uri": "spotify:playlist:1", "name": "Chill"}]}
+        }
     )
     entry = MockConfigEntry(
         domain=DOMAIN,

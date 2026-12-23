@@ -99,7 +99,9 @@ class MediaHubFlowMixin:
         """Configure webhook-based Companion mode for the Revera Android/TV JS extension."""
         if user_input is not None:
             wid = secrets.token_urlsafe(24)
-            name = str(user_input.get(CONF_DEVICE_NAME) or "Media Hub Companion").strip()
+            name = str(
+                user_input.get(CONF_DEVICE_NAME) or "Media Hub Companion"
+            ).strip()
             await self.async_set_unique_id(f"media_hub_companion_{wid}")  # type: ignore[attr-defined]
             self._abort_if_unique_id_configured()  # type: ignore[attr-defined]
             return self.async_create_entry(  # type: ignore[attr-defined]

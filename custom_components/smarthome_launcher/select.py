@@ -24,7 +24,9 @@ async def async_setup_entry(
     if runtime.media_hub_coordinator is not None:
         from .media_hub_entities import build_media_hub_selects
 
-        async_add_entities(build_media_hub_selects(runtime.media_hub_coordinator, entry))
+        async_add_entities(
+            build_media_hub_selects(runtime.media_hub_coordinator, entry)
+        )
         return
     if runtime.coordinator is None:
         return

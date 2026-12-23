@@ -100,9 +100,9 @@ class AmbilightSyncCoordinator:
         wallpaper_id = str(payload.get("wallpaper_id") or "")
         avg_rgb = _clamp_rgb(payload.get("rgb") or payload.get("avg_rgb"))
         raw_segments = payload.get("segments") or []
-        segments = [
-            c for c in (_clamp_rgb(s) for s in raw_segments) if c is not None
-        ][:30]
+        segments = [c for c in (_clamp_rgb(s) for s in raw_segments) if c is not None][
+            :30
+        ]
 
         self._hass.bus.async_fire(
             EVENT_WALLPAPER_SYNC,

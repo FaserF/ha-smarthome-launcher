@@ -101,7 +101,9 @@ def _register_for_prefix(hass: HomeAssistant, prefix: str) -> None:
         device_id = msg["device_id"]
         coord = _verify_ws_device(hass, device_id, msg["device_secret"])
         if coord is None:
-            connection.send_error(msg["id"], "unauthorized", "Invalid device credentials")
+            connection.send_error(
+                msg["id"], "unauthorized", "Invalid device credentials"
+            )
             return
         sessions = hass.data.setdefault(DATA_ACTIVE_WS_SESSIONS, {})
         sessions[device_id] = (connection, msg["id"])
@@ -150,7 +152,9 @@ def _register_for_prefix(hass: HomeAssistant, prefix: str) -> None:
     ) -> None:
         coord = _verify_ws_device(hass, msg["device_id"], msg["device_secret"])
         if coord is None:
-            connection.send_error(msg["id"], "unauthorized", "Invalid device credentials")
+            connection.send_error(
+                msg["id"], "unauthorized", "Invalid device credentials"
+            )
             return
         coord.apply_ws_status(msg)
         connection.send_result(msg["id"], {"ok": True})
@@ -173,7 +177,9 @@ def _register_for_prefix(hass: HomeAssistant, prefix: str) -> None:
         msg: dict[str, Any],
     ) -> None:
         if _verify_ws_device(hass, msg["device_id"], msg["device_secret"]) is None:
-            connection.send_error(msg["id"], "unauthorized", "Invalid device credentials")
+            connection.send_error(
+                msg["id"], "unauthorized", "Invalid device credentials"
+            )
             return
         connection.send_result(msg["id"], {"ok": True})
 
@@ -193,7 +199,9 @@ def _register_for_prefix(hass: HomeAssistant, prefix: str) -> None:
         msg: dict[str, Any],
     ) -> None:
         if _verify_ws_device(hass, msg["device_id"], msg["device_secret"]) is None:
-            connection.send_error(msg["id"], "unauthorized", "Invalid device credentials")
+            connection.send_error(
+                msg["id"], "unauthorized", "Invalid device credentials"
+            )
             return
         pending = hass.data.get(DATA_PENDING_NOTIFICATIONS, {})
         valid_actions = pending.get(msg["notification_id"])
@@ -227,7 +235,9 @@ def _register_for_prefix(hass: HomeAssistant, prefix: str) -> None:
     ) -> None:
         coord = _verify_ws_device(hass, msg["device_id"], msg["device_secret"])
         if coord is None:
-            connection.send_error(msg["id"], "unauthorized", "Invalid device credentials")
+            connection.send_error(
+                msg["id"], "unauthorized", "Invalid device credentials"
+            )
             return
         connection.send_result(msg["id"], {"ok": True})
         connection.send_message(
@@ -273,10 +283,14 @@ def _register_v2_sync_commands(hass: HomeAssistant) -> None:
     ) -> None:
         coord = _verify_ws_device(hass, msg["device_id"], msg["device_secret"])
         if coord is None:
-            connection.send_error(msg["id"], "unauthorized", "Invalid device credentials")
+            connection.send_error(
+                msg["id"], "unauthorized", "Invalid device credentials"
+            )
             return
         coord.apply_updates_snapshot(msg["updates"])
-        connection.send_result(msg["id"], {"ok": True, "count": len(coord.data.updates)})
+        connection.send_result(
+            msg["id"], {"ok": True, "count": len(coord.data.updates)}
+        )
 
     @websocket_api.websocket_command(
         {
@@ -298,7 +312,9 @@ def _register_v2_sync_commands(hass: HomeAssistant) -> None:
     ) -> None:
         coord = _verify_ws_device(hass, msg["device_id"], msg["device_secret"])
         if coord is None:
-            connection.send_error(msg["id"], "unauthorized", "Invalid device credentials")
+            connection.send_error(
+                msg["id"], "unauthorized", "Invalid device credentials"
+            )
             return
         coord.apply_update_progress(msg)
         connection.send_result(msg["id"], {"ok": True})
@@ -324,7 +340,9 @@ def _register_v2_sync_commands(hass: HomeAssistant) -> None:
     ) -> None:
         coord = _verify_ws_device(hass, msg["device_id"], msg["device_secret"])
         if coord is None:
-            connection.send_error(msg["id"], "unauthorized", "Invalid device credentials")
+            connection.send_error(
+                msg["id"], "unauthorized", "Invalid device credentials"
+            )
             return
         runtime = coord.config_entry.runtime_data
         result = await runtime.ambilight.async_handle_palette(msg)
@@ -348,7 +366,9 @@ def _register_v2_sync_commands(hass: HomeAssistant) -> None:
     ) -> None:
         coord = _verify_ws_device(hass, msg["device_id"], msg["device_secret"])
         if coord is None:
-            connection.send_error(msg["id"], "unauthorized", "Invalid device credentials")
+            connection.send_error(
+                msg["id"], "unauthorized", "Invalid device credentials"
+            )
             return
         allowlist = list(
             msg.get("entity_ids")
@@ -383,7 +403,9 @@ def _register_v2_sync_commands(hass: HomeAssistant) -> None:
         msg: dict[str, Any],
     ) -> None:
         if _verify_ws_device(hass, msg["device_id"], msg["device_secret"]) is None:
-            connection.send_error(msg["id"], "unauthorized", "Invalid device credentials")
+            connection.send_error(
+                msg["id"], "unauthorized", "Invalid device credentials"
+            )
             return
         if "settings" in msg:
             saved = await async_save_synced_settings(
@@ -410,7 +432,9 @@ def _register_v2_sync_commands(hass: HomeAssistant) -> None:
     ) -> None:
         coord = _verify_ws_device(hass, msg["device_id"], msg["device_secret"])
         if coord is None:
-            connection.send_error(msg["id"], "unauthorized", "Invalid device credentials")
+            connection.send_error(
+                msg["id"], "unauthorized", "Invalid device credentials"
+            )
             return
         if "metadata" in msg:
             meta = await async_record_backup_metadata(

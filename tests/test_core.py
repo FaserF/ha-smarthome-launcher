@@ -52,15 +52,16 @@ from custom_components.smarthome_launcher.models import UpdateStoreItem
 from custom_components.smarthome_launcher.transport_hub import TransportHub
 
 COMP_DIR = (
-    Path(__file__).resolve().parent.parent
-    / "custom_components"
-    / "smarthome_launcher"
+    Path(__file__).resolve().parent.parent / "custom_components" / "smarthome_launcher"
 )
 
 
 def test_update_store_excludes_ha_fleet_loops() -> None:
     """Mirrored ha_fleet updates must never create HA update entities."""
-    assert UpdateStoreItem.from_dict({"id": "ha_fleet:update.core", "source": "ha_fleet"}) is None
+    assert (
+        UpdateStoreItem.from_dict({"id": "ha_fleet:update.core", "source": "ha_fleet"})
+        is None
+    )
     assert UpdateStoreItem.from_dict({"id": "core", "source": "home_assistant"}) is None
     assert UpdateStoreItem.from_dict({"id": "uninstalled", "installed": False}) is None
     item = UpdateStoreItem.from_dict(
@@ -225,7 +226,11 @@ async def test_config_flow_companion_pairing(hass: HomeAssistant) -> None:
         patch(
             "custom_components.smarthome_launcher.config_flow.CompanionClient.async_get_info",
             new_callable=AsyncMock,
-            return_value={"device_id": "tv-flow-1", "device_name": "Demo TV", "device_class": "android_tv"},
+            return_value={
+                "device_id": "tv-flow-1",
+                "device_name": "Demo TV",
+                "device_class": "android_tv",
+            },
         ),
         patch(
             "custom_components.smarthome_launcher.config_flow.CompanionClient.async_pair",
@@ -237,7 +242,9 @@ async def test_config_flow_companion_pairing(hass: HomeAssistant) -> None:
             new_callable=AsyncMock,
             return_value={"ok": True},
         ),
-        patch("custom_components.smarthome_launcher.async_setup_entry", return_value=True),
+        patch(
+            "custom_components.smarthome_launcher.async_setup_entry", return_value=True
+        ),
     ):
         res = await hass.config_entries.flow.async_init(
             DOMAIN, context={"source": SOURCE_USER}
@@ -260,9 +267,17 @@ async def test_ambilight_sync_and_briefing(hass: HomeAssistant) -> None:
     """Ambilight sync fires events & updates lights; briefing uses only configured entities."""
     events: list[Any] = []
     hass.bus.async_listen(EVENT_WALLPAPER_SYNC, lambda e: events.append(e.data))
-    hass.states.async_set("light.demo", "on", {"rgb_color": (10, 20, 30), "brightness": 180})
-    hass.states.async_set("weather.demo", "sunny", {"temperature": 21, "friendly_name": "Home Weather"})
-    hass.states.async_set("sensor.demo_power", "450", {"unit_of_measurement": "W", "friendly_name": "Grid"})
+    hass.states.async_set(
+        "light.demo", "on", {"rgb_color": (10, 20, 30), "brightness": 180}
+    )
+    hass.states.async_set(
+        "weather.demo", "sunny", {"temperature": 21, "friendly_name": "Home Weather"}
+    )
+    hass.states.async_set(
+        "sensor.demo_power",
+        "450",
+        {"unit_of_measurement": "W", "friendly_name": "Grid"},
+    )
 
     entry = MockConfigEntry(
         domain=DOMAIN,
@@ -285,7 +300,9 @@ async def test_ambilight_sync_and_briefing(hass: HomeAssistant) -> None:
     hass.services.async_register("light", "turn_off", _fake_light)
 
     amb = AmbilightSyncCoordinator(hass, entry)
-    res = await amb.async_handle_palette({"active": True, "rgb": [255, 100, 0], "wallpaper_id": "wp1"})
+    res = await amb.async_handle_palette(
+        {"active": True, "rgb": [255, 100, 0], "wallpaper_id": "wp1"}
+    )
     await hass.async_block_till_done()
     assert res["mode"] == "applied"
     assert len(events) == 1

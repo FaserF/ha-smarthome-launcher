@@ -196,10 +196,11 @@ class SmartHomeLauncherConfigFlow(MediaHubFlowMixin, ConfigFlow, domain=DOMAIN):
                 user_id = self.context.get("user_id")
                 user = await async_resolve_provisioning_user(self.hass, user_id)
                 if user is not None:
-                    refresh_token_id, access_token = (
-                        await async_mint_device_refresh_token(
-                            self.hass, user, device_id, device_name
-                        )
+                    (
+                        refresh_token_id,
+                        access_token,
+                    ) = await async_mint_device_refresh_token(
+                        self.hass, user, device_id, device_name
                     )
                     user_id = user.id
                     try:
@@ -303,12 +304,15 @@ class SmartHomeLauncherConfigFlow(MediaHubFlowMixin, ConfigFlow, domain=DOMAIN):
                 await self.async_set_unique_id(device_id)
                 self._abort_if_unique_id_configured()
                 return self.async_create_entry(
-                    title=self._discovered_name or self._discovered_host or "Android TV",
+                    title=self._discovered_name
+                    or self._discovered_host
+                    or "Android TV",
                     data={
                         CONF_SETUP_MODE: SETUP_MODE_REMOTE_V2,
                         CONF_HOST: self._discovered_host,
                         CONF_DEVICE_ID: device_id,
-                        CONF_DEVICE_NAME: self._discovered_name or self._discovered_host,
+                        CONF_DEVICE_NAME: self._discovered_name
+                        or self._discovered_host,
                         CONF_DEVICE_CLASS: DEVICE_CLASS_ANDROID_TV,
                         CONF_DEVICE_SECRET: generate_device_secret(),
                     },
@@ -370,16 +374,16 @@ class SmartHomeLauncherConfigFlow(MediaHubFlowMixin, ConfigFlow, domain=DOMAIN):
             {
                 vol.Required(CONF_HOST, default=self._discovered_host or ""): str,
                 vol.Optional(CONF_ADB_PORT, default=DEFAULT_ADB_PORT): int,
-                vol.Optional(CONF_DEVICE_NAME, default=self._discovered_name or ""): str,
+                vol.Optional(
+                    CONF_DEVICE_NAME, default=self._discovered_name or ""
+                ): str,
                 vol.Optional(CONF_ADB_PAIR_PORT): int,
                 vol.Optional(CONF_ADB_PAIR_CODE): str,
             }
         )
         return self.async_show_form(step_id="adb", data_schema=schema, errors=errors)
 
-    async def async_step_reauth(
-        self, entry_data: dict[str, Any]
-    ) -> ConfigFlowResult:
+    async def async_step_reauth(self, entry_data: dict[str, Any]) -> ConfigFlowResult:
         """Start re-authentication flow for a revoked Companion token."""
         self._discovered_host = entry_data.get(CONF_HOST)
         self._discovered_port = int(entry_data.get(CONF_PORT, DEFAULT_COMPANION_PORT))
