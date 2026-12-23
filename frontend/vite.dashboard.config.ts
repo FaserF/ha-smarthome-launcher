@@ -2,6 +2,14 @@ import { defineConfig } from "vite";
 import compression from "vite-plugin-compression";
 
 export default defineConfig({
+  esbuild: {
+    tsconfigRaw: {
+      compilerOptions: {
+        experimentalDecorators: true,
+        useDefineForClassFields: false,
+      },
+    },
+  },
   build: {
     outDir: "../custom_components/smarthome_launcher/static/dashboard",
     emptyOutDir: true,

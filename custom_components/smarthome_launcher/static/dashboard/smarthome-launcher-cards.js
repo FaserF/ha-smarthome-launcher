@@ -1,4 +1,4 @@
-// ../../../../tmp/faserf-frontend-build/node_modules/@lit/reactive-element/css-tag.js
+// ../../faserf-frontend-build/node_modules/@lit/reactive-element/css-tag.js
 var e = globalThis, t = e.ShadowRoot && (e.ShadyCSS === void 0 || e.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, n = Symbol(), r = /* @__PURE__ */ new WeakMap(), i = class {
 	constructor(e, t, r) {
 		if (this._$cssResult$ = !0, r !== n) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
@@ -58,7 +58,7 @@ var e = globalThis, t = e.ShadowRoot && (e.ShadyCSS === void 0 || e.ShadyCSS.nat
 		}
 		return n;
 	}
-}, v = (e, t) => !l(e, t), re = {
+}, v = (e, t) => !l(e, t), y = {
 	attribute: !0,
 	type: String,
 	converter: _,
@@ -67,14 +67,14 @@ var e = globalThis, t = e.ShadowRoot && (e.ShadyCSS === void 0 || e.ShadyCSS.nat
 	hasChanged: v
 };
 Symbol.metadata ??= Symbol("metadata"), m.litPropertyMetadata ??= /* @__PURE__ */ new WeakMap();
-var y = class extends HTMLElement {
+var b = class extends HTMLElement {
 	static addInitializer(e) {
 		this._$Ei(), (this.l ??= []).push(e);
 	}
 	static get observedAttributes() {
 		return this.finalize(), this._$Eh && [...this._$Eh.keys()];
 	}
-	static createProperty(e, t = re) {
+	static createProperty(e, t = y) {
 		if (t.state && (t.attribute = !1), this._$Ei(), this.prototype.hasOwnProperty(e) && ((t = Object.create(t)).wrapped = !0), this.elementProperties.set(e, t), !t.noAccessor) {
 			let n = Symbol(), r = this.getPropertyDescriptor(e, n, t);
 			r !== void 0 && u(this.prototype, e, r);
@@ -100,7 +100,7 @@ var y = class extends HTMLElement {
 		};
 	}
 	static getPropertyOptions(e) {
-		return this.elementProperties.get(e) ?? re;
+		return this.elementProperties.get(e) ?? y;
 	}
 	static _$Ei() {
 		if (this.hasOwnProperty(g("elementProperties"))) return;
@@ -251,89 +251,89 @@ var y = class extends HTMLElement {
 	updated(e) {}
 	firstUpdated(e) {}
 };
-y.elementStyles = [], y.shadowRootOptions = { mode: "open" }, y[g("elementProperties")] = /* @__PURE__ */ new Map(), y[g("finalized")] = /* @__PURE__ */ new Map(), ne?.({ ReactiveElement: y }), (m.reactiveElementVersions ??= []).push("2.1.2");
-// ../../../../tmp/faserf-frontend-build/node_modules/lit-html/lit-html.js
-var b = globalThis, x = (e) => e, S = b.trustedTypes, C = S ? S.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, w = "$lit$", T = `lit$${Math.random().toFixed(9).slice(2)}$`, E = "?" + T, ie = `<${E}>`, D = document, O = () => D.createComment(""), k = (e) => e === null || typeof e != "object" && typeof e != "function", A = Array.isArray, ae = (e) => A(e) || typeof e?.[Symbol.iterator] == "function", j = "[ 	\n\f\r]", M = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, N = /-->/g, P = />/g, F = RegExp(`>|${j}(?:([^\\s"'>=/]+)(${j}*=${j}*(?:[^ 	
-\r"'\`<>=]|("|')|))|$)`, "g"), I = /'/g, L = /"/g, R = /^(?:script|style|textarea|title)$/i, z = ((e) => (t, ...n) => ({
+b.elementStyles = [], b.shadowRootOptions = { mode: "open" }, b[g("elementProperties")] = /* @__PURE__ */ new Map(), b[g("finalized")] = /* @__PURE__ */ new Map(), ne?.({ ReactiveElement: b }), (m.reactiveElementVersions ??= []).push("2.1.2");
+// ../../faserf-frontend-build/node_modules/lit-html/lit-html.js
+var x = globalThis, S = (e) => e, C = x.trustedTypes, re = C ? C.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, ie = "$lit$", w = `lit$${Math.random().toFixed(9).slice(2)}$`, T = "?" + w, ae = `<${T}>`, E = document, D = () => E.createComment(""), O = (e) => e === null || typeof e != "object" && typeof e != "function", k = Array.isArray, oe = (e) => k(e) || typeof e?.[Symbol.iterator] == "function", A = "[ 	\n\f\r]", j = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, M = /-->/g, N = />/g, P = RegExp(`>|${A}(?:([^\\s"'>=/]+)(${A}*=${A}*(?:[^ 	
+\r"'\`<>=]|("|')|))|$)`, "g"), se = /'/g, ce = /"/g, F = /^(?:script|style|textarea|title)$/i, I = ((e) => (t, ...n) => ({
 	_$litType$: e,
 	strings: t,
 	values: n
-}))(1), B = Symbol.for("lit-noChange"), V = Symbol.for("lit-nothing"), H = /* @__PURE__ */ new WeakMap(), U = D.createTreeWalker(D, 129);
-function W(e, t) {
-	if (!A(e) || !e.hasOwnProperty("raw")) throw Error("invalid template strings array");
-	return C === void 0 ? t : C.createHTML(t);
+}))(1), L = Symbol.for("lit-noChange"), R = Symbol.for("lit-nothing"), z = /* @__PURE__ */ new WeakMap(), B = E.createTreeWalker(E, 129);
+function V(e, t) {
+	if (!k(e) || !e.hasOwnProperty("raw")) throw Error("invalid template strings array");
+	return re === void 0 ? t : re.createHTML(t);
 }
-var oe = (e, t) => {
-	let n = e.length - 1, r = [], i, a = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", o = M;
+var le = (e, t) => {
+	let n = e.length - 1, r = [], i, a = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", o = j;
 	for (let t = 0; t < n; t++) {
 		let n = e[t], s, c, l = -1, u = 0;
-		for (; u < n.length && (o.lastIndex = u, (c = o.exec(n)) !== null);) u = o.lastIndex, o === M ? c[1] === "!--" ? o = N : c[1] === void 0 ? c[2] === void 0 ? c[3] !== void 0 && (o = F) : (R.test(c[2]) && (i = RegExp("</" + c[2], "g")), o = F) : o = P : o === F ? c[0] === ">" ? (o = i ?? M, l = -1) : c[1] === void 0 ? l = -2 : (l = o.lastIndex - c[2].length, s = c[1], o = c[3] === void 0 ? F : c[3] === "\"" ? L : I) : o === L || o === I ? o = F : o === N || o === P ? o = M : (o = F, i = void 0);
-		let d = o === F && e[t + 1].startsWith("/>") ? " " : "";
-		a += o === M ? n + ie : l >= 0 ? (r.push(s), n.slice(0, l) + w + n.slice(l) + T + d) : n + T + (l === -2 ? t : d);
+		for (; u < n.length && (o.lastIndex = u, (c = o.exec(n)) !== null);) u = o.lastIndex, o === j ? c[1] === "!--" ? o = M : c[1] === void 0 ? c[2] === void 0 ? c[3] !== void 0 && (o = P) : (F.test(c[2]) && (i = RegExp("</" + c[2], "g")), o = P) : o = N : o === P ? c[0] === ">" ? (o = i ?? j, l = -1) : c[1] === void 0 ? l = -2 : (l = o.lastIndex - c[2].length, s = c[1], o = c[3] === void 0 ? P : c[3] === "\"" ? ce : se) : o === ce || o === se ? o = P : o === M || o === N ? o = j : (o = P, i = void 0);
+		let d = o === P && e[t + 1].startsWith("/>") ? " " : "";
+		a += o === j ? n + ae : l >= 0 ? (r.push(s), n.slice(0, l) + ie + n.slice(l) + w + d) : n + w + (l === -2 ? t : d);
 	}
-	return [W(e, a + (e[n] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), r];
-}, G = class e {
+	return [V(e, a + (e[n] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), r];
+}, H = class e {
 	constructor({ strings: t, _$litType$: n }, r) {
 		let i;
 		this.parts = [];
-		let a = 0, o = 0, s = t.length - 1, c = this.parts, [l, u] = oe(t, n);
-		if (this.el = e.createElement(l, r), U.currentNode = this.el.content, n === 2 || n === 3) {
+		let a = 0, o = 0, s = t.length - 1, c = this.parts, [l, u] = le(t, n);
+		if (this.el = e.createElement(l, r), B.currentNode = this.el.content, n === 2 || n === 3) {
 			let e = this.el.content.firstChild;
 			e.replaceWith(...e.childNodes);
 		}
-		for (; (i = U.nextNode()) !== null && c.length < s;) {
+		for (; (i = B.nextNode()) !== null && c.length < s;) {
 			if (i.nodeType === 1) {
-				if (i.hasAttributes()) for (let e of i.getAttributeNames()) if (e.endsWith(w)) {
-					let t = u[o++], n = i.getAttribute(e).split(T), r = /([.?@])?(.*)/.exec(t);
+				if (i.hasAttributes()) for (let e of i.getAttributeNames()) if (e.endsWith(ie)) {
+					let t = u[o++], n = i.getAttribute(e).split(w), r = /([.?@])?(.*)/.exec(t);
 					c.push({
 						type: 1,
 						index: a,
 						name: r[2],
 						strings: n,
-						ctor: r[1] === "." ? ce : r[1] === "?" ? le : r[1] === "@" ? ue : J
+						ctor: r[1] === "." ? de : r[1] === "?" ? et : r[1] === "@" ? tt : G
 					}), i.removeAttribute(e);
-				} else e.startsWith(T) && (c.push({
+				} else e.startsWith(w) && (c.push({
 					type: 6,
 					index: a
 				}), i.removeAttribute(e));
-				if (R.test(i.tagName)) {
-					let e = i.textContent.split(T), t = e.length - 1;
+				if (F.test(i.tagName)) {
+					let e = i.textContent.split(w), t = e.length - 1;
 					if (t > 0) {
-						i.textContent = S ? S.emptyScript : "";
-						for (let n = 0; n < t; n++) i.append(e[n], O()), U.nextNode(), c.push({
+						i.textContent = C ? C.emptyScript : "";
+						for (let n = 0; n < t; n++) i.append(e[n], D()), B.nextNode(), c.push({
 							type: 2,
 							index: ++a
 						});
-						i.append(e[t], O());
+						i.append(e[t], D());
 					}
 				}
 			} else if (i.nodeType === 8) {
-				if (i.data === E) c.push({
+				if (i.data === T) c.push({
 					type: 2,
 					index: a
 				});
 				else {
 					let e = -1;
-					for (; (e = i.data.indexOf(T, e + 1)) !== -1;) c.push({
+					for (; (e = i.data.indexOf(w, e + 1)) !== -1;) c.push({
 						type: 7,
 						index: a
-					}), e += T.length - 1;
+					}), e += w.length - 1;
 				}
 			}
 			a++;
 		}
 	}
 	static createElement(e, t) {
-		let n = D.createElement("template");
+		let n = E.createElement("template");
 		return n.innerHTML = e, n;
 	}
 };
-function K(e, t, n = e, r) {
-	if (t === B) return t;
-	let i = r === void 0 ? n._$Cl : n._$Co?.[r], a = k(t) ? void 0 : t._$litDirective$;
-	return i?.constructor !== a && (i?._$AO?.(!1), a === void 0 ? i = void 0 : (i = new a(e))._$AT(e, n, r), r === void 0 ? n._$Cl = i : (n._$Co ??= [])[r] = i), i !== void 0 && (t = K(e, i._$AS(e, t.values), i, r)), t;
+function U(e, t, n = e, r) {
+	if (t === L) return t;
+	let i = r === void 0 ? n._$Cl : n._$Co?.[r], a = O(t) ? void 0 : t._$litDirective$;
+	return i?.constructor !== a && (i?._$AO?.(!1), a === void 0 ? i = void 0 : (i = new a(e))._$AT(e, n, r), r === void 0 ? n._$Cl = i : (n._$Co ??= [])[r] = i), i !== void 0 && (t = U(e, i._$AS(e, t.values), i, r)), t;
 }
-var se = class {
+var ue = class {
 	constructor(e, t) {
 		this._$AV = [], this._$AN = void 0, this._$AD = e, this._$AM = t;
 	}
@@ -344,28 +344,28 @@ var se = class {
 		return this._$AM._$AU;
 	}
 	u(e) {
-		let { el: { content: t }, parts: n } = this._$AD, r = (e?.creationScope ?? D).importNode(t, !0);
-		U.currentNode = r;
-		let i = U.nextNode(), a = 0, o = 0, s = n[0];
+		let { el: { content: t }, parts: n } = this._$AD, r = (e?.creationScope ?? E).importNode(t, !0);
+		B.currentNode = r;
+		let i = B.nextNode(), a = 0, o = 0, s = n[0];
 		for (; s !== void 0;) {
 			if (a === s.index) {
 				let t;
-				s.type === 2 ? t = new q(i, i.nextSibling, this, e) : s.type === 1 ? t = new s.ctor(i, s.name, s.strings, this, e) : s.type === 6 && (t = new de(i, this, e)), this._$AV.push(t), s = n[++o];
+				s.type === 2 ? t = new W(i, i.nextSibling, this, e) : s.type === 1 ? t = new s.ctor(i, s.name, s.strings, this, e) : s.type === 6 && (t = new nt(i, this, e)), this._$AV.push(t), s = n[++o];
 			}
-			a !== s?.index && (i = U.nextNode(), a++);
+			a !== s?.index && (i = B.nextNode(), a++);
 		}
-		return U.currentNode = D, r;
+		return B.currentNode = E, r;
 	}
 	p(e) {
 		let t = 0;
 		for (let n of this._$AV) n !== void 0 && (n.strings === void 0 ? n._$AI(e[t]) : (n._$AI(e, n, t), t += n.strings.length - 2)), t++;
 	}
-}, q = class e {
+}, W = class e {
 	get _$AU() {
 		return this._$AM?._$AU ?? this._$Cv;
 	}
 	constructor(e, t, n, r) {
-		this.type = 2, this._$AH = V, this._$AN = void 0, this._$AA = e, this._$AB = t, this._$AM = n, this.options = r, this._$Cv = r?.isConnected ?? !0;
+		this.type = 2, this._$AH = R, this._$AN = void 0, this._$AA = e, this._$AB = t, this._$AM = n, this.options = r, this._$Cv = r?.isConnected ?? !0;
 	}
 	get parentNode() {
 		let e = this._$AA.parentNode, t = this._$AM;
@@ -378,7 +378,7 @@ var se = class {
 		return this._$AB;
 	}
 	_$AI(e, t = this) {
-		e = K(this, e, t), k(e) ? e === V || e == null || e === "" ? (this._$AH !== V && this._$AR(), this._$AH = V) : e !== this._$AH && e !== B && this._(e) : e._$litType$ === void 0 ? e.nodeType === void 0 ? ae(e) ? this.k(e) : this._(e) : this.T(e) : this.$(e);
+		e = U(this, e, t), O(e) ? e === R || e == null || e === "" ? (this._$AH !== R && this._$AR(), this._$AH = R) : e !== this._$AH && e !== L && this._(e) : e._$litType$ === void 0 ? e.nodeType === void 0 ? oe(e) ? this.k(e) : this._(e) : this.T(e) : this.$(e);
 	}
 	O(e) {
 		return this._$AA.parentNode.insertBefore(e, this._$AB);
@@ -387,36 +387,36 @@ var se = class {
 		this._$AH !== e && (this._$AR(), this._$AH = this.O(e));
 	}
 	_(e) {
-		this._$AH !== V && k(this._$AH) ? this._$AA.nextSibling.data = e : this.T(D.createTextNode(e)), this._$AH = e;
+		this._$AH !== R && O(this._$AH) ? this._$AA.nextSibling.data = e : this.T(E.createTextNode(e)), this._$AH = e;
 	}
 	$(e) {
-		let { values: t, _$litType$: n } = e, r = typeof n == "number" ? this._$AC(e) : (n.el === void 0 && (n.el = G.createElement(W(n.h, n.h[0]), this.options)), n);
+		let { values: t, _$litType$: n } = e, r = typeof n == "number" ? this._$AC(e) : (n.el === void 0 && (n.el = H.createElement(V(n.h, n.h[0]), this.options)), n);
 		if (this._$AH?._$AD === r) this._$AH.p(t);
 		else {
-			let e = new se(r, this), n = e.u(this.options);
+			let e = new ue(r, this), n = e.u(this.options);
 			e.p(t), this.T(n), this._$AH = e;
 		}
 	}
 	_$AC(e) {
-		let t = H.get(e.strings);
-		return t === void 0 && H.set(e.strings, t = new G(e)), t;
+		let t = z.get(e.strings);
+		return t === void 0 && z.set(e.strings, t = new H(e)), t;
 	}
 	k(t) {
-		A(this._$AH) || (this._$AH = [], this._$AR());
+		k(this._$AH) || (this._$AH = [], this._$AR());
 		let n = this._$AH, r, i = 0;
-		for (let a of t) i === n.length ? n.push(r = new e(this.O(O()), this.O(O()), this, this.options)) : r = n[i], r._$AI(a), i++;
+		for (let a of t) i === n.length ? n.push(r = new e(this.O(D()), this.O(D()), this, this.options)) : r = n[i], r._$AI(a), i++;
 		i < n.length && (this._$AR(r && r._$AB.nextSibling, i), n.length = i);
 	}
 	_$AR(e = this._$AA.nextSibling, t) {
 		for (this._$AP?.(!1, !0, t); e !== this._$AB;) {
-			let t = x(e).nextSibling;
-			x(e).remove(), e = t;
+			let t = S(e).nextSibling;
+			S(e).remove(), e = t;
 		}
 	}
 	setConnected(e) {
 		this._$AM === void 0 && (this._$Cv = e, this._$AP?.(e));
 	}
-}, J = class {
+}, G = class {
 	get tagName() {
 		return this.element.tagName;
 	}
@@ -424,47 +424,47 @@ var se = class {
 		return this._$AM._$AU;
 	}
 	constructor(e, t, n, r, i) {
-		this.type = 1, this._$AH = V, this._$AN = void 0, this.element = e, this.name = t, this._$AM = r, this.options = i, n.length > 2 || n[0] !== "" || n[1] !== "" ? (this._$AH = Array(n.length - 1).fill(/* @__PURE__ */ new String()), this.strings = n) : this._$AH = V;
+		this.type = 1, this._$AH = R, this._$AN = void 0, this.element = e, this.name = t, this._$AM = r, this.options = i, n.length > 2 || n[0] !== "" || n[1] !== "" ? (this._$AH = Array(n.length - 1).fill(/* @__PURE__ */ new String()), this.strings = n) : this._$AH = R;
 	}
 	_$AI(e, t = this, n, r) {
 		let i = this.strings, a = !1;
-		if (i === void 0) e = K(this, e, t, 0), (a = !k(e) || e !== this._$AH && e !== B) && (this._$AH = e);
+		if (i === void 0) e = U(this, e, t, 0), (a = !O(e) || e !== this._$AH && e !== L) && (this._$AH = e);
 		else {
 			let r = e, o, s;
-			for (e = i[0], o = 0; o < i.length - 1; o++) (s = K(this, r[n + o], t, o)) === B && (s = this._$AH[o]), a ||= !k(s) || s !== this._$AH[o], s === V ? e = V : e !== V && (e += (s ?? "") + i[o + 1]), this._$AH[o] = s;
+			for (e = i[0], o = 0; o < i.length - 1; o++) (s = U(this, r[n + o], t, o)) === L && (s = this._$AH[o]), a ||= !O(s) || s !== this._$AH[o], s === R ? e = R : e !== R && (e += (s ?? "") + i[o + 1]), this._$AH[o] = s;
 		}
 		a && !r && this.j(e);
 	}
 	j(e) {
-		e === V ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, e ?? "");
+		e === R ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, e ?? "");
 	}
-}, ce = class extends J {
+}, de = class extends G {
 	constructor() {
 		super(...arguments), this.type = 3;
 	}
 	j(e) {
-		this.element[this.name] = e === V ? void 0 : e;
+		this.element[this.name] = e === R ? void 0 : e;
 	}
-}, le = class extends J {
+}, et = class extends G {
 	constructor() {
 		super(...arguments), this.type = 4;
 	}
 	j(e) {
-		this.element.toggleAttribute(this.name, !!e && e !== V);
+		this.element.toggleAttribute(this.name, !!e && e !== R);
 	}
-}, ue = class extends J {
+}, tt = class extends G {
 	constructor(e, t, n, r, i) {
 		super(e, t, n, r, i), this.type = 5;
 	}
 	_$AI(e, t = this) {
-		if ((e = K(this, e, t, 0) ?? V) === B) return;
-		let n = this._$AH, r = e === V && n !== V || e.capture !== n.capture || e.once !== n.once || e.passive !== n.passive, i = e !== V && (n === V || r);
+		if ((e = U(this, e, t, 0) ?? R) === L) return;
+		let n = this._$AH, r = e === R && n !== R || e.capture !== n.capture || e.once !== n.once || e.passive !== n.passive, i = e !== R && (n === R || r);
 		r && this.element.removeEventListener(this.name, this, n), i && this.element.addEventListener(this.name, this, e), this._$AH = e;
 	}
 	handleEvent(e) {
 		typeof this._$AH == "function" ? this._$AH.call(this.options?.host ?? this.element, e) : this._$AH.handleEvent(e);
 	}
-}, de = class {
+}, nt = class {
 	constructor(e, t, n) {
 		this.element = e, this.type = 6, this._$AN = void 0, this._$AM = t, this.options = n;
 	}
@@ -472,18 +472,18 @@ var se = class {
 		return this._$AM._$AU;
 	}
 	_$AI(e) {
-		K(this, e);
+		U(this, e);
 	}
 };
-(0, b.litHtmlPolyfillSupport)?.(G, q), (b.litHtmlVersions ??= []).push("3.3.3");
-var et = (e, t, n) => {
+(0, x.litHtmlPolyfillSupport)?.(H, W), (x.litHtmlVersions ??= []).push("3.3.3");
+var rt = (e, t, n) => {
 	let r = n?.renderBefore ?? t, i = r._$litPart$;
 	if (i === void 0) {
 		let e = n?.renderBefore ?? null;
-		r._$litPart$ = i = new q(t.insertBefore(O(), e), e, void 0, n ?? {});
+		r._$litPart$ = i = new W(t.insertBefore(D(), e), e, void 0, n ?? {});
 	}
 	return i._$AI(e), i;
-}, Y = globalThis, X = class extends y {
+}, K = globalThis, q = class extends b {
 	constructor() {
 		super(...arguments), this.renderOptions = { host: this }, this._$Do = void 0;
 	}
@@ -493,7 +493,7 @@ var et = (e, t, n) => {
 	}
 	update(e) {
 		let t = this.render();
-		this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(e), this._$Do = et(t, this.renderRoot, this.renderOptions);
+		this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(e), this._$Do = rt(t, this.renderRoot, this.renderOptions);
 	}
 	connectedCallback() {
 		super.connectedCallback(), this._$Do?.setConnected(!0);
@@ -502,22 +502,22 @@ var et = (e, t, n) => {
 		super.disconnectedCallback(), this._$Do?.setConnected(!1);
 	}
 	render() {
-		return B;
+		return L;
 	}
 };
-X._$litElement$ = !0, X.finalized = !0, Y.litElementHydrateSupport?.({ LitElement: X }), (0, Y.litElementPolyfillSupport)?.({ LitElement: X }), (Y.litElementVersions ??= []).push("4.2.2");
-// ../../../../tmp/faserf-frontend-build/node_modules/@lit/reactive-element/decorators/custom-element.js
-var Z = (e) => (t, n) => {
+q._$litElement$ = !0, q.finalized = !0, K.litElementHydrateSupport?.({ LitElement: q }), (0, K.litElementPolyfillSupport)?.({ LitElement: q }), (K.litElementVersions ??= []).push("4.2.2");
+// ../../faserf-frontend-build/node_modules/@lit/reactive-element/decorators/custom-element.js
+var J = (e) => (t, n) => {
 	n === void 0 ? customElements.define(e, t) : n.addInitializer(() => {
 		customElements.define(e, t);
 	});
-}, tt = {
+}, it = {
 	attribute: !0,
 	type: String,
 	converter: _,
 	reflect: !1,
 	hasChanged: v
-}, nt = (e = tt, t, n) => {
+}, at = (e = it, t, n) => {
 	let { kind: r, metadata: i } = n, a = globalThis.litPropertyMetadata.get(i);
 	if (a === void 0 && globalThis.litPropertyMetadata.set(i, a = /* @__PURE__ */ new Map()), r === "setter" && ((e = Object.create(e)).wrapped = !0), a.set(n.name, e), r === "accessor") {
 		let { name: r } = n;
@@ -540,29 +540,29 @@ var Z = (e) => (t, n) => {
 	}
 	throw Error("Unsupported decorator location: " + r);
 };
-function Q(e) {
-	return (t, n) => typeof n == "object" ? nt(e, t, n) : ((e, t, n) => {
+function Y(e) {
+	return (t, n) => typeof n == "object" ? at(e, t, n) : ((e, t, n) => {
 		let r = t.hasOwnProperty(n);
 		return t.constructor.createProperty(n, e), r ? Object.getOwnPropertyDescriptor(t, n) : void 0;
 	})(e, t, n);
 }
-// ../../../../tmp/faserf-frontend-build/node_modules/@lit/reactive-element/decorators/state.js
-function $(e) {
-	return Q({
+// ../../faserf-frontend-build/node_modules/@lit/reactive-element/decorators/state.js
+function X(e) {
+	return Y({
 		...e,
 		state: !0,
 		attribute: !1
 	});
 }
 // dashboard/src/ambient-scenarios.ts
-var rt = [
+var ot = [
 	"ambient",
 	"media",
 	"morning",
 	"night-clock",
 	"energy",
 	"news"
-], it = {
+], st = {
 	ambient: "AMBIENT",
 	media: "MEDIA",
 	morning: "MORNING",
@@ -570,7 +570,7 @@ var rt = [
 	energy: "ENERGY",
 	news: "NEWS"
 };
-function at(e, t) {
+function ct(e, t) {
 	if (!e || !t.length) return null;
 	for (let n of t) {
 		let t = e.states[n];
@@ -584,13 +584,13 @@ function at(e, t) {
 	}
 	return null;
 }
-function ot(e, t = []) {
+function lt(e, t = []) {
 	if (!e) return [];
 	let n = new Set(t.map((e) => e.toLowerCase()));
 	return Object.entries(e.states).filter(([e, t]) => e.startsWith("light.") && t.state === "on" && !n.has(e.toLowerCase())).map(([, e]) => typeof e.attributes.friendly_name == "string" ? e.attributes.friendly_name : e.entity_id);
 }
-function st(e) {
-	return e.manual && rt.includes(e.manual) ? {
+function ut(e) {
+	return e.manual && ot.includes(e.manual) ? {
 		scenario: e.manual,
 		isAuto: !1
 	} : e.hasWarning ? {
@@ -611,7 +611,7 @@ function st(e) {
 	};
 }
 // dashboard/src/ambient-styles.ts
-var ct = o`
+var dt = o`
   :host {
     display: block;
     color: #f8fafc;
@@ -697,13 +697,19 @@ var ct = o`
     border-color: rgba(245, 158, 11, 0.7);
     background: rgba(120, 53, 15, 0.45);
   }
-`, lt = @Z("smarthome-launcher-ambient-card") class extends X {
-	static styles = ct;
-	@Q({ attribute: !1 }) hass;
-	@$() _cfg = {};
-	@$() _now = /* @__PURE__ */ new Date();
-	@$() _settings = {};
-	_timer;
+`;
+// \0@oxc-project+runtime@0.163.0/helpers/esm/decorate.js
+function Z(e, t, n, r) {
+	var i = arguments.length, a = i < 3 ? t : r === null ? r = Object.getOwnPropertyDescriptor(t, n) : r, o;
+	if (typeof Reflect == "object" && typeof Reflect.decorate == "function") a = Reflect.decorate(e, t, n, r);
+	else for (var s = e.length - 1; s >= 0; s--) (o = e[s]) && (a = (i < 3 ? o(a) : i > 3 ? o(t, n, a) : o(t, n)) || a);
+	return i > 3 && a && Object.defineProperty(t, n, a), a;
+}
+// dashboard/src/ambient-card.ts
+var en = class extends q {
+	constructor(...e) {
+		super(...e), this._cfg = {}, this._now = /* @__PURE__ */ new Date(), this._settings = {};
+	}
 	setConfig(e) {
 		this._cfg = { ...e };
 	}
@@ -735,13 +741,13 @@ var ct = o`
 			weekday: "long",
 			day: "numeric",
 			month: "long"
-		}), i = at(this.hass, this._cfg.media_entities ?? []), a = this._stateVal(this._cfg.warning_entity), o = !!(a && a !== "0" && a !== "none"), { scenario: s } = st({
+		}), i = ct(this.hass, this._cfg.media_entities ?? []), a = this._stateVal(this._cfg.warning_entity), o = !!(a && a !== "0" && a !== "none"), { scenario: s } = ut({
 			manual: this._stateVal(this._cfg.mode_helper_entity),
 			hasMedia: i !== null,
 			hasWarning: o,
 			hour: this._now.getHours()
-		}), c = this._cfg.weather_entity ? this.hass?.states[this._cfg.weather_entity] : void 0, l = c?.attributes?.temperature, u = this._stateVal(this._cfg.energy_entity), d = this._cfg.energy_entity ? String(this.hass?.states[this._cfg.energy_entity]?.attributes?.unit_of_measurement ?? "W") : "W", f = ot(this.hass, this._cfg.excluded_lights ?? []), p = this._cfg.wallpapers?.[0];
-		return z`
+		}), c = this._cfg.weather_entity ? this.hass?.states[this._cfg.weather_entity] : void 0, l = c?.attributes?.temperature, u = this._stateVal(this._cfg.energy_entity), d = this._cfg.energy_entity ? String(this.hass?.states[this._cfg.energy_entity]?.attributes?.unit_of_measurement ?? "W") : "W", f = lt(this.hass, this._cfg.excluded_lights ?? []), p = this._cfg.wallpapers?.[0];
+		return I`
       <div class="frame" style=${p ? `background-image:url('${p}')` : ""}>
         <div class="scrim"></div>
         <div class="row">
@@ -749,23 +755,23 @@ var ct = o`
             <div class="clock">${n}</div>
             <div class="date">${r}</div>
           </div>
-          <span class="badge">${it[s]}</span>
+          <span class="badge">${st[s]}</span>
         </div>
 
         <div class="chips">
-          ${c ? z`<div class="chip">
+          ${c ? I`<div class="chip">
                 <div class="chip-label">Weather</div>
                 <div class="chip-value">${l === void 0 ? c.state : `${l}°`}</div>
               </div>` : ""}
-          ${o ? z`<div class="chip warning">
+          ${o ? I`<div class="chip warning">
                 <div class="chip-label">Warning</div>
                 <div class="chip-value">Level ${a}</div>
               </div>` : ""}
-          ${i ? z`<div class="chip">
+          ${i ? I`<div class="chip">
                 <div class="chip-label">Now Playing</div>
                 <div class="chip-value">${i.title}</div>
               </div>` : ""}
-          ${u ? z`<div class="chip">
+          ${u ? I`<div class="chip">
                 <div class="chip-label">Energy</div>
                 <div class="chip-value">${u} ${d}</div>
               </div>` : ""}
@@ -777,8 +783,69 @@ var ct = o`
       </div>
     `;
 	}
-}, ut = @Z("smarthome-launcher-remote-card") class extends X {
-	static styles = o`
+}, Q = (en.styles = dt, en);
+Z([Y({ attribute: !1 })], Q.prototype, "hass", void 0), Z([X()], Q.prototype, "_cfg", void 0), Z([X()], Q.prototype, "_now", void 0), Z([X()], Q.prototype, "_settings", void 0), Q = Z([J("smarthome-launcher-ambient-card")], Q);
+// dashboard/src/remote-card.ts
+var tn = class extends q {
+	constructor(...e) {
+		super(...e), this._cfg = { remote_entity: "" };
+	}
+	setConfig(e) {
+		if (!e.remote_entity) throw Error("remote_entity is required");
+		this._cfg = { ...e };
+	}
+	async _send(e) {
+		this.hass && this._cfg.remote_entity && await this.hass.callService("remote", "send_command", {
+			entity_id: this._cfg.remote_entity,
+			command: e
+		});
+	}
+	async _launch(e) {
+		this.hass && (this._cfg.media_player_entity ? await this.hass.callService("media_player", "select_source", {
+			entity_id: this._cfg.media_player_entity,
+			source: e
+		}) : await this.hass.callService("remote", "turn_on", {
+			entity_id: this._cfg.remote_entity,
+			activity: e
+		}));
+	}
+	render() {
+		return I`
+      <div class="card">
+        ${this._cfg.title ? I`<div class="title">${this._cfg.title}</div>` : ""}
+        <div class="row">
+          <button @click=${() => this._send("POWER")}>Power</button>
+          <button @click=${() => this._send("HOME")}>Home</button>
+          <button @click=${() => this._send("BACK")}>Back</button>
+        </div>
+        <div class="dpad">
+          <div></div>
+          <button @click=${() => this._send("DPAD_UP")}>▲</button>
+          <div></div>
+          <button @click=${() => this._send("DPAD_LEFT")}>◀</button>
+          <button class="ok" @click=${() => this._send("DPAD_CENTER")}>OK</button>
+          <button @click=${() => this._send("DPAD_RIGHT")}>▶</button>
+          <div></div>
+          <button @click=${() => this._send("DPAD_DOWN")}>▼</button>
+          <div></div>
+        </div>
+        <div class="row">
+          <button @click=${() => this._send("VOLUME_DOWN")}>Vol -</button>
+          <button @click=${() => this._send("MUTE")}>Mute</button>
+          <button @click=${() => this._send("VOLUME_UP")}>Vol +</button>
+        </div>
+        <div class="row">
+          <button @click=${() => this._send("MEDIA_PREVIOUS")}>Prev</button>
+          <button @click=${() => this._send("MEDIA_PLAY_PAUSE")}>Play/Pause</button>
+          <button @click=${() => this._send("MEDIA_NEXT")}>Next</button>
+        </div>
+        ${this._cfg.apps?.length ? I`<div class="row">
+              ${this._cfg.apps.map((e) => I`<button @click=${() => this._launch(e.package)}>${e.label}</button>`)}
+            </div>` : ""}
+      </div>
+    `;
+	}
+}, $ = (tn.styles = o`
     :host {
       display: block;
     }
@@ -825,66 +892,8 @@ var ct = o`
       border-color: transparent;
       font-weight: 700;
     }
-  `;
-	@Q({ attribute: !1 }) hass;
-	@$() _cfg = { remote_entity: "" };
-	setConfig(e) {
-		if (!e.remote_entity) throw Error("remote_entity is required");
-		this._cfg = { ...e };
-	}
-	async _send(e) {
-		this.hass && this._cfg.remote_entity && await this.hass.callService("remote", "send_command", {
-			entity_id: this._cfg.remote_entity,
-			command: e
-		});
-	}
-	async _launch(e) {
-		this.hass && (this._cfg.media_player_entity ? await this.hass.callService("media_player", "select_source", {
-			entity_id: this._cfg.media_player_entity,
-			source: e
-		}) : await this.hass.callService("remote", "turn_on", {
-			entity_id: this._cfg.remote_entity,
-			activity: e
-		}));
-	}
-	render() {
-		return z`
-      <div class="card">
-        ${this._cfg.title ? z`<div class="title">${this._cfg.title}</div>` : ""}
-        <div class="row">
-          <button @click=${() => this._send("POWER")}>Power</button>
-          <button @click=${() => this._send("HOME")}>Home</button>
-          <button @click=${() => this._send("BACK")}>Back</button>
-        </div>
-        <div class="dpad">
-          <div></div>
-          <button @click=${() => this._send("DPAD_UP")}>▲</button>
-          <div></div>
-          <button @click=${() => this._send("DPAD_LEFT")}>◀</button>
-          <button class="ok" @click=${() => this._send("DPAD_CENTER")}>OK</button>
-          <button @click=${() => this._send("DPAD_RIGHT")}>▶</button>
-          <div></div>
-          <button @click=${() => this._send("DPAD_DOWN")}>▼</button>
-          <div></div>
-        </div>
-        <div class="row">
-          <button @click=${() => this._send("VOLUME_DOWN")}>Vol -</button>
-          <button @click=${() => this._send("MUTE")}>Mute</button>
-          <button @click=${() => this._send("VOLUME_UP")}>Vol +</button>
-        </div>
-        <div class="row">
-          <button @click=${() => this._send("MEDIA_PREVIOUS")}>Prev</button>
-          <button @click=${() => this._send("MEDIA_PLAY_PAUSE")}>Play/Pause</button>
-          <button @click=${() => this._send("MEDIA_NEXT")}>Next</button>
-        </div>
-        ${this._cfg.apps?.length ? z`<div class="row">
-              ${this._cfg.apps.map((e) => z`<button @click=${() => this._launch(e.package)}>${e.label}</button>`)}
-            </div>` : ""}
-      </div>
-    `;
-	}
-};
-window.customCards = window.customCards || [], window.customCards.push({
+  `, tn);
+Z([Y({ attribute: !1 })], $.prototype, "hass", void 0), Z([X()], $.prototype, "_cfg", void 0), $ = Z([J("smarthome-launcher-remote-card")], $), window.customCards = window.customCards || [], window.customCards.push({
 	type: "smarthome-launcher-ambient-card",
 	name: "Smart Home Launcher Ambient Card",
 	description: "Generic 10-foot ambient kiosk card with configurable entities and scenarios."
@@ -893,4 +902,4 @@ window.customCards = window.customCards || [], window.customCards.push({
 	name: "Smart Home Launcher Remote Card",
 	description: "Responsive D-Pad, media, volume, and app launcher remote card."
 });
-export { lt as SmartHomeLauncherAmbientCard, ut as SmartHomeLauncherRemoteCard };
+export { Q as SmartHomeLauncherAmbientCard, $ as SmartHomeLauncherRemoteCard };
