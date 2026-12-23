@@ -16,6 +16,7 @@ from .const import (
     CONF_BRIEFING_WEATHER_ENTITY,
     DATA_COORDINATOR_MAP,
 )
+from .integrations_discovery import discover_installed_integrations
 
 
 def _state_summary(hass: HomeAssistant, entity_id: str | None) -> dict[str, Any] | None:
@@ -124,4 +125,5 @@ def build_briefing_context(
         "media": media,
         "pending_updates": pending_updates,
         "insights": insights,
+        "integrations_discovery": discover_installed_integrations(hass),
     }
