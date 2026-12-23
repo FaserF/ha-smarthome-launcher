@@ -8,14 +8,13 @@ import voluptuous as vol
 from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
 
-
-def _ws(schema: dict[Any, Any]) -> Any:
-    return websocket_api.websocket_command(schema)
-
-
 from .briefing import build_briefing_context
 from .const import DATA_COORDINATOR_MAP, DOMAIN
 from .ws_sync import async_load_ambient_settings, async_save_ambient_settings
+
+
+def _ws(schema: dict[Any, Any]) -> Any:
+    return websocket_api.websocket_command(schema)
 
 
 @_ws({vol.Required("type"): f"{DOMAIN}/devices_snapshot"})
