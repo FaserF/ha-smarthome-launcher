@@ -1,6 +1,7 @@
 {
   "name": "FaserF Revera Companion Extensions",
-  "description": "Official companion extensions for Home Assistant integration, Group Sessions sync, and optional CLI bridges.",
+  "description": "Legacy companion extension index — plugin management has moved to the SmartHome Launcher Store (faserf-app://store · https://github.com/FaserF/smarthome-launcher/tree/main/plugins).",
+  "homepage": "https://github.com/FaserF/smarthome-launcher/tree/main/plugins",
   "extensions": [
     {
       "id": "io.github.faserf.ha_revera_companion",
