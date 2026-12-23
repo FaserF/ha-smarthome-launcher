@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { HassLike } from "../../types";
 import { getActiveLights, getActiveMedia, resolveActiveScenario } from "./ambient-scenarios";
 
 describe("ambient-scenarios", () => {
@@ -22,7 +23,7 @@ describe("ambient-scenarios", () => {
   });
 
   it("excludes configured lights and returns active media", () => {
-    const hass = {
+    const hass: HassLike = {
       states: {
         "light.desk": { entity_id: "light.desk", state: "on", attributes: { friendly_name: "Desk" } },
         "light.skip": { entity_id: "light.skip", state: "on", attributes: { friendly_name: "Skip" } },
@@ -32,7 +33,7 @@ describe("ambient-scenarios", () => {
           attributes: { media_title: "Movie", media_artist: "Studio" },
         },
       },
-      callWS: async () => ({}),
+      callWS: async <T = unknown>() => ({}) as T,
       callService: async () => ({}),
     };
     expect(getActiveLights(hass, ["light.skip"])).toEqual(["Desk"]);
