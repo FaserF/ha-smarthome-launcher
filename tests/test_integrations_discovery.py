@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import importlib.util
+import unittest
 from pathlib import Path
 from types import SimpleNamespace
-import unittest
 
 _MODULE_PATH = (
     Path(__file__).resolve().parent.parent
