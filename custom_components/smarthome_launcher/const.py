@@ -96,6 +96,12 @@ CONF_SCREENSAVER_SCENARIO: Final = "screensaver_scenario"
 CONF_MCP_ENABLED: Final = "mcp_enabled"
 CONF_MCP_API_TOKEN: Final = "mcp_api_token"
 CONF_MCP_READ_ONLY: Final = "mcp_read_only"
+CONF_MCP_ENABLED: Final = "mcp_enabled"
+CONF_MCP_API_TOKEN: Final = "mcp_api_token"
+CONF_MCP_READ_ONLY: Final = "mcp_read_only"
+CONF_MCP_ENABLED: Final = "mcp_enabled"
+CONF_MCP_API_TOKEN: Final = "mcp_api_token"
+CONF_MCP_READ_ONLY: Final = "mcp_read_only"
 
 # Defaults
 DEFAULT_COMPANION_PORT: Final = 8765

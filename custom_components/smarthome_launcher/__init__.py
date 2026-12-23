@@ -41,6 +41,8 @@ from .coordinator import SmartHomeLauncherCoordinator
 from .frontend.panel import async_sync_panel
 from .ha_sentinel_discovery import async_register_with_ha_sentinel
 from .mcp_server import async_setup_mcp_server
+from .mcp_server import async_setup_mcp_server
+from .mcp_server import async_setup_mcp_server
 from .media_hub_client import MediaHubApiClient
 from .media_hub_coordinator import MediaHubCoordinator
 from .models import LauncherRuntimeData
@@ -101,6 +103,8 @@ async def _async_setup_media_hub_entry(hass: HomeAssistant, entry: ConfigEntry) 
 
     async_register_ws_commands(hass)
     async_register_services(hass)
+    async_setup_mcp_server(hass)
+    async_setup_mcp_server(hass)
     async_setup_mcp_server(hass)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     await async_sync_panel(hass)
@@ -167,6 +171,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     async_register_ws_commands(hass)
     async_register_services(hass)
+    async_setup_mcp_server(hass)
     async_setup_mcp_server(hass)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     await async_sync_panel(hass)

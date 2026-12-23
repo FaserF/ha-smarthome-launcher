@@ -110,6 +110,9 @@
           "briefing_transit_entities": "Briefing ÖPNV-/Verkehrs-Sensoren",
           "mcp_enabled": "MCP-Server aktivieren (/api/smarthome_launcher/mcp)",
           "mcp_api_token": "MCP-API-Token (wird bei Aktivierung automatisch erzeugt, wenn leer)",
+          "mcp_read_only": "MCP-Schreibschutzmodus",
+          "mcp_enabled": "MCP-Server aktivieren (/api/smarthome_launcher/mcp)",
+          "mcp_api_token": "MCP-API-Token (wird bei Aktivierung automatisch erzeugt, wenn leer)",
           "mcp_read_only": "MCP-Schreibschutzmodus"
         }
       }
