@@ -20,7 +20,9 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Set up screenshot camera entity (disabled by default for privacy)."""
-    async_add_entities([SmartHomeLauncherScreenCamera(entry.runtime_data.coordinator)])
+    coord = entry.runtime_data.coordinator
+    if coord is not None:
+        async_add_entities([SmartHomeLauncherScreenCamera(coord)])
 
 
 class SmartHomeLauncherScreenCamera(SmartHomeLauncherEntity, Camera):

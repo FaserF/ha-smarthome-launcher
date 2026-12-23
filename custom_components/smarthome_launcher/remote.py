@@ -19,7 +19,9 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Set up Smart Home Launcher remote entity."""
-    async_add_entities([SmartHomeLauncherRemote(entry.runtime_data.coordinator)])
+    coord = entry.runtime_data.coordinator
+    if coord is not None:
+        async_add_entities([SmartHomeLauncherRemote(coord)])
 
 
 class SmartHomeLauncherRemote(SmartHomeLauncherEntity, RemoteEntity):

@@ -20,7 +20,9 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Set up home screen banner text entity."""
-    async_add_entities([HomeBannerTextEntity(entry.runtime_data.coordinator)])
+    coord = entry.runtime_data.coordinator
+    if coord is not None:
+        async_add_entities([HomeBannerTextEntity(coord)])
 
 
 class HomeBannerTextEntity(SmartHomeLauncherEntity, TextEntity):

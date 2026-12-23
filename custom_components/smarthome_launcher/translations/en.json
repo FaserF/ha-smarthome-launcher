@@ -7,7 +7,9 @@
         "menu_options": {
           "companion": "Smart Home Launcher Companion (:8765 PIN & zero-copy HA auth)",
           "androidtv_remote": "Stock Android TV Remote v2 (PIN pairing)",
-          "adb": "ADB TCP or Wireless Debugging"
+          "adb": "ADB TCP or Wireless Debugging",
+          "media_hub": "Media Hub Add-on / Server (replaces ha-revera)",
+          "media_hub_companion": "Media Hub / Revera App Companion Webhook"
         }
       },
       "companion": {
@@ -55,10 +57,27 @@
           "host": "Host or IP address",
           "port": "Companion port"
         }
+      },
+      "media_hub": {
+        "title": "Connect to Media Hub Add-on / Server",
+        "description": "Connect to the Media Hub audio server (local add-on or standalone host). Leave API token empty on local add-on auto-auth.",
+        "data": {
+          "host": "Host or IP address",
+          "port": "Port",
+          "api_key": "API Token (optional on local network)"
+        }
+      },
+      "media_hub_companion": {
+        "title": "Media Hub / Revera App Companion Webhook",
+        "description": "Configure the generated webhook URL inside the Home Assistant Companion extension in the Revera app.",
+        "data": {
+          "device_name": "Device name"
+        }
       }
     },
     "error": {
       "cannot_connect": "Could not connect to the device.",
+      "invalid_auth": "Invalid API token.",
       "pairing_failed": "Pairing failed. Verify the PIN and try again."
     },
     "abort": {
@@ -74,6 +93,7 @@
           "parent_pin": "Parent PIN (masked, optional)",
           "panel_enabled": "Show sidebar panel",
           "scan_interval": "Refresh interval (seconds)",
+          "audio_format": "Media Hub audio stream format",
           "ambilight_enabled": "Enable native Ambilight & wallpaper light sync",
           "ambilight_mode": "Default Ambilight mode",
           "ambilight_lights": "Whole-room target lights",
@@ -87,7 +107,10 @@
           "briefing_energy_entity": "Briefing energy sensor",
           "briefing_calendars": "Briefing calendars",
           "briefing_media_entities": "Briefing media players",
-          "briefing_transit_entities": "Briefing transit sensors"
+          "briefing_transit_entities": "Briefing transit sensors",
+          "mcp_enabled": "Enable MCP Server (/api/smarthome_launcher/mcp)",
+          "mcp_api_token": "MCP API Token (auto-generated if empty when enabled)",
+          "mcp_read_only": "MCP Read-Only Mode"
         }
       }
     }

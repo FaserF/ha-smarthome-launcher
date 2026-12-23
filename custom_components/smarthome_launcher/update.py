@@ -24,7 +24,9 @@ async def async_setup_entry(
     """Set up integration self-update and dynamic Launcher Update Store entities."""
     await async_setup_self_update(hass, entry, async_add_entities)
 
-    coordinator: SmartHomeLauncherCoordinator = entry.runtime_data.coordinator
+    coordinator = entry.runtime_data.coordinator
+    if coordinator is None:
+        return
     created: dict[str, SmartHomeLauncherAppUpdateEntity] = {}
 
     @callback

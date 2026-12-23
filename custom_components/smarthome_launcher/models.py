@@ -15,6 +15,7 @@ from .const import (
 if TYPE_CHECKING:
     from .ambilight_sync import AmbilightSyncCoordinator
     from .coordinator import SmartHomeLauncherCoordinator
+    from .media_hub_coordinator import MediaHubCoordinator
     from .transport_hub import TransportHub
 
 
@@ -152,9 +153,10 @@ class LauncherState:
 class LauncherRuntimeData:
     """Runtime data stored on ConfigEntry.runtime_data."""
 
-    coordinator: SmartHomeLauncherCoordinator
-    hub: TransportHub
-    ambilight: AmbilightSyncCoordinator
+    coordinator: SmartHomeLauncherCoordinator | None = None
+    hub: TransportHub | None = None
+    ambilight: AmbilightSyncCoordinator | None = None
+    media_hub_coordinator: MediaHubCoordinator | None = None
 
 
 def _opt_str(value: Any) -> str | None:

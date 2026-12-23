@@ -43,6 +43,7 @@ from .auth_manager import (
 )
 from .const import (
     AMBILIGHT_MODES,
+    AUDIO_FORMATS,
     CONF_ADB_PAIR_CODE,
     CONF_ADB_PAIR_PORT,
     CONF_ADB_PORT,
@@ -54,6 +55,8 @@ from .const import (
     CONF_AMBILIGHT_MIN_INTERVAL,
     CONF_AMBILIGHT_MODE,
     CONF_AMBILIGHT_SEGMENTS,
+    CONF_API_KEY,
+    CONF_AUDIO_FORMAT,
     CONF_BRIEFING_CALENDARS,
     CONF_BRIEFING_ENERGY_ENTITY,
     CONF_BRIEFING_MEDIA_ENTITIES,
@@ -74,20 +77,30 @@ from .const import (
     CONF_SCAN_INTERVAL,
     CONF_SETUP_MODE,
     CONF_USER_ID,
+    CONF_WEBHOOK_ID,
     DEFAULT_ADB_PORT,
     DEFAULT_ALLOW_PRIVILEGED_ACTIONS,
     DEFAULT_AMBILIGHT_MIN_INTERVAL,
     DEFAULT_AMBILIGHT_MODE,
+    DEFAULT_AUDIO_FORMAT,
     DEFAULT_COMPANION_PORT,
+    DEFAULT_MEDIA_HUB_PORT,
     DEFAULT_PANEL_ENABLED,
     DEFAULT_SCAN_INTERVAL,
     DEVICE_CLASS_ANDROID_TV,
     DOMAIN,
     SETUP_MODE_ADB,
     SETUP_MODE_COMPANION,
+    SETUP_MODE_MEDIA_HUB,
+    SETUP_MODE_MEDIA_HUB_COMPANION,
     SETUP_MODE_REMOTE_V2,
 )
-from .exceptions import CannotConnect, PairingFailed
+from .exceptions import CannotConnect, InvalidAuth, PairingFailed
+from .media_hub_client import (
+    MediaHubApiClient,
+    async_probe_media_hub_host,
+    read_local_media_hub_token,
+)
 from .transport_adb import AdbTransport
 from .transport_androidtv_remote import AndroidTvRemoteTransport
 from .transport_companion import CompanionClient
@@ -125,8 +138,24 @@ class SmartHomeLauncherConfigFlow(ConfigFlow, domain=DOMAIN):
                 "companion",
                 "androidtv_remote",
                 "adb",
+                "media_hub",
+                "media_hub_companion",
             ],
         )
+
+    async def async_step_hassio(self, discovery_info: Any) -> ConfigFlowResult:
+        """Handle Supervisor add-on discovery for Media Hub."""
+        cfg = getattr(discovery_info, "config", None) or (
+            discovery_info if isinstance(discovery_info, dict) else {}
+        )
+        host = str(cfg.get("host") or "local-media-hub")
+        port = int(cfg.get("port") or DEFAULT_MEDIA_HUB_PORT)
+        self._discovered_host = host
+        self._discovered_port = port
+        self._discovered_name = f"Media Hub ({host})"
+        await self.async_set_unique_id(f"media_hub_{host}_{port}")
+        self._abort_if_unique_id_configured()
+        return await self.async_step_media_hub()
 
     async def async_step_zeroconf(
         self, discovery_info: ZeroconfServiceInfo
@@ -153,11 +182,94 @@ class SmartHomeLauncherConfigFlow(ConfigFlow, domain=DOMAIN):
         self._abort_if_unique_id_configured(updates={CONF_HOST: host})
 
         self.context["title_placeholders"] = {"name": self._discovered_name}
+        if "_revera-hub._tcp" in discovery_info.type:
+            await self.async_set_unique_id(
+                f"media_hub_{host}_{self._discovered_port}"
+            )
+            self._abort_if_unique_id_configured()
+            self._pending_mode = SETUP_MODE_MEDIA_HUB
+            return await self.async_step_media_hub()
         if "_androidtvremote2._tcp" in discovery_info.type:
             self._pending_mode = SETUP_MODE_REMOTE_V2
             return await self.async_step_androidtv_remote()
         self._pending_mode = SETUP_MODE_COMPANION
         return await self.async_step_companion()
+
+    async def async_step_media_hub(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Configure Media Hub add-on or standalone server (replaces ha-revera)."""
+        errors: dict[str, str] = {}
+        session = async_get_clientsession(self.hass)
+        if user_input is not None:
+            host = str(user_input[CONF_HOST]).strip()
+            port = int(user_input.get(CONF_PORT, DEFAULT_MEDIA_HUB_PORT))
+            api_key = str(user_input.get(CONF_API_KEY) or "").strip()
+            if not api_key:
+                api_key = read_local_media_hub_token()
+            client = MediaHubApiClient(host, port, session, api_key=api_key)
+            try:
+                await client.get_status()
+            except InvalidAuth:
+                errors["base"] = "invalid_auth"
+            except CannotConnect:
+                errors["base"] = "cannot_connect"
+            else:
+                unique = f"media_hub_{host}_{port}"
+                await self.async_set_unique_id(unique)
+                self._abort_if_unique_id_configured()
+                return self.async_create_entry(
+                    title=f"Media Hub ({host})",
+                    data={
+                        CONF_SETUP_MODE: SETUP_MODE_MEDIA_HUB,
+                        CONF_HOST: host,
+                        CONF_PORT: port,
+                        CONF_API_KEY: api_key,
+                    },
+                    options={CONF_AUDIO_FORMAT: DEFAULT_AUDIO_FORMAT},
+                )
+
+        default_host = self._discovered_host or await async_probe_media_hub_host(
+            session, DEFAULT_MEDIA_HUB_PORT, read_local_media_hub_token()
+        ) or "127.0.0.1"
+        schema = vol.Schema(
+            {
+                vol.Required(CONF_HOST, default=default_host): str,
+                vol.Optional(CONF_PORT, default=DEFAULT_MEDIA_HUB_PORT): int,
+                vol.Optional(CONF_API_KEY, default=""): TextSelector(
+                    TextSelectorConfig(type=TextSelectorType.PASSWORD)
+                ),
+            }
+        )
+        return self.async_show_form(
+            step_id="media_hub", data_schema=schema, errors=errors
+        )
+
+    async def async_step_media_hub_companion(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Configure webhook-based Companion mode for the Revera Android/TV JS extension."""
+        import secrets
+
+        if user_input is not None:
+            wid = secrets.token_urlsafe(24)
+            name = str(user_input.get(CONF_DEVICE_NAME) or "Media Hub Companion").strip()
+            await self.async_set_unique_id(f"media_hub_companion_{wid}")
+            self._abort_if_unique_id_configured()
+            return self.async_create_entry(
+                title=name,
+                data={
+                    CONF_SETUP_MODE: SETUP_MODE_MEDIA_HUB_COMPANION,
+                    CONF_DEVICE_NAME: name,
+                    CONF_WEBHOOK_ID: wid,
+                },
+            )
+        return self.async_show_form(
+            step_id="media_hub_companion",
+            data_schema=vol.Schema(
+                {vol.Optional(CONF_DEVICE_NAME, default="Media Hub Companion"): str}
+            ),
+        )
 
     async def async_step_companion(
         self, user_input: dict[str, Any] | None = None
@@ -450,6 +562,11 @@ class SmartHomeLauncherOptionsFlow(OptionsFlow):
         """Update per-device integration options."""
         if user_input is not None:
             merged = {**self.config_entry.options, **user_input}
+            try:
+                from faserf_ha_templates.mcp_server_base import ensure_ha_mcp_token  # type: ignore[import-not-found]
+            except ImportError:
+                from .mcp_server_base import ensure_ha_mcp_token
+            ensure_ha_mcp_token(merged)
             return self.async_create_entry(title="", data=merged)
 
         opts = self.config_entry.options
@@ -478,6 +595,15 @@ class SmartHomeLauncherOptionsFlow(OptionsFlow):
                 ): NumberSelector(
                     NumberSelectorConfig(
                         min=10, max=300, step=5, mode=NumberSelectorMode.BOX
+                    )
+                ),
+                vol.Optional(
+                    CONF_AUDIO_FORMAT,
+                    default=str(opts.get(CONF_AUDIO_FORMAT, DEFAULT_AUDIO_FORMAT)),
+                ): SelectSelector(
+                    SelectSelectorConfig(
+                        options=list(AUDIO_FORMATS),
+                        mode=SelectSelectorMode.DROPDOWN,
                     )
                 ),
                 vol.Optional(
@@ -557,6 +683,18 @@ class SmartHomeLauncherOptionsFlow(OptionsFlow):
                     CONF_BRIEFING_TRANSIT_ENTITIES,
                     default=list(opts.get(CONF_BRIEFING_TRANSIT_ENTITIES, [])),
                 ): EntitySelector(EntitySelectorConfig(multiple=True)),
+                vol.Optional(
+                    "mcp_enabled",
+                    default=bool(opts.get("mcp_enabled", False)),
+                ): BooleanSelector(),
+                vol.Optional(
+                    "mcp_api_token",
+                    default=str(opts.get("mcp_api_token", "")),
+                ): TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD)),
+                vol.Optional(
+                    "mcp_read_only",
+                    default=bool(opts.get("mcp_read_only", False)),
+                ): BooleanSelector(),
             }
         )
         return self.async_show_form(step_id="init", data_schema=schema)

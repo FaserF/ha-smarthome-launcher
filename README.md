@@ -31,6 +31,7 @@ See the integration **Options** flow to configure:
 - Ambilight target lights, fallback light, minimum interval, and guard entities
 - Generic briefing weather, warning, energy, calendar, media, and transit entities
 - Sidebar panel visibility
+- Opt-in MCP Server (`mcp_enabled`, `mcp_api_token`, `mcp_read_only`) at `/api/smarthome_launcher/mcp` — see [`docs/mcp.md`](docs/mcp.md)
 
 ## Removal
 

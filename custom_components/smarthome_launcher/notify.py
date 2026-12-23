@@ -25,7 +25,9 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Set up Smart Home Launcher notify entity."""
-    async_add_entities([SmartHomeLauncherNotifyEntity(entry.runtime_data.coordinator)])
+    coord = entry.runtime_data.coordinator
+    if coord is not None:
+        async_add_entities([SmartHomeLauncherNotifyEntity(coord)])
 
 
 class SmartHomeLauncherNotifyEntity(SmartHomeLauncherEntity, NotifyEntity):

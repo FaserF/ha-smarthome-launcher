@@ -18,15 +18,21 @@ from .briefing import build_briefing_context
 from .const import (
     CONF_ALLOW_PRIVILEGED_ACTIONS,
     DATA_COORDINATOR_MAP,
+    DATA_MEDIA_HUB_MAP,
     DATA_SERVICES_REGISTERED,
     DOMAIN,
     SERVICE_ADB_COMMAND,
     SERVICE_BACKUP_CONFIG,
+    SERVICE_CREATE_TOGETHER_SESSION,
     SERVICE_DEBLOAT_PACKAGE,
     SERVICE_GET_BRIEFING_CONTEXT,
     SERVICE_INSTALL_APK,
+    SERVICE_INSTALL_EXTENSION,
+    SERVICE_JOIN_TOGETHER_SESSION,
     SERVICE_LAUNCH_APP,
     SERVICE_OPEN_CAMERA,
+    SERVICE_PLAY_DEEP_LINK,
+    SERVICE_PLAY_URI,
     SERVICE_PUSH_WALLPAPERS,
     SERVICE_RESTORE_CONFIG,
     SERVICE_SEND_NOTIFICATION,
@@ -35,6 +41,7 @@ from .const import (
     SERVICE_SET_TWEAK,
     SERVICE_STOP_PROCESS,
     SERVICE_SYNC_SETTINGS,
+    SERVICE_TRANSFER_PLAYLIST,
     SERVICE_UNINSTALL_APP,
 )
 from .exceptions import CannotConnect, PrivilegedActionDisabled
@@ -319,5 +326,86 @@ def async_register_services(hass: HomeAssistant) -> None:
         _handle_get_briefing_context,
         schema=vol.Schema(base),
         supports_response=SupportsResponse.ONLY,
+    )
+
+    def _mh_clients() -> list[Any]:
+        hubs = hass.data.get(DATA_MEDIA_HUB_MAP, {})
+        return [c.client for c in hubs.values() if getattr(c, "client", None) is not None]
+
+    async def _handle_play_uri(call: ServiceCall) -> None:
+        uri = str(call.data["uri"])
+        for cli in _mh_clients():
+            await cli.send_command("play", uri=uri)
+
+    async def _handle_install_extension(call: ServiceCall) -> None:
+        for cli in _mh_clients():
+            await cli.install_extension(
+                ext_id=call.data.get("extension_id"),
+                url=call.data.get("url"),
+            )
+
+    async def _handle_create_together(call: ServiceCall) -> None:
+        name = str(call.data.get("name") or "Listening Room")
+        for cli in _mh_clients():
+            await cli.create_together_room(name)
+
+    async def _handle_join_together(call: ServiceCall) -> None:
+        room_id = str(call.data["room_id"])
+        for cli in _mh_clients():
+            await cli.join_together_room(room_id)
+
+    async def _handle_transfer_playlist(call: ServiceCall) -> None:
+        name = str(call.data.get("name") or "Exported Playlist")
+        tracks = list(call.data.get("tracks") or [])
+        for cli in _mh_clients():
+            await cli.export_m3u(name, tracks)
+
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_PLAY_URI,
+        _handle_play_uri,
+        schema=vol.Schema({vol.Required("uri"): cv.string}),
+    )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_PLAY_DEEP_LINK,
+        _handle_play_uri,
+        schema=vol.Schema({vol.Required("uri"): cv.string}),
+    )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_INSTALL_EXTENSION,
+        _handle_install_extension,
+        schema=vol.Schema(
+            {
+                vol.Optional("extension_id"): cv.string,
+                vol.Optional("url"): cv.string,
+            }
+        ),
+    )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_CREATE_TOGETHER_SESSION,
+        _handle_create_together,
+        schema=vol.Schema(
+            {vol.Optional("name", default="Listening Room"): cv.string}
+        ),
+    )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_JOIN_TOGETHER_SESSION,
+        _handle_join_together,
+        schema=vol.Schema({vol.Required("room_id"): cv.string}),
+    )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_TRANSFER_PLAYLIST,
+        _handle_transfer_playlist,
+        schema=vol.Schema(
+            {
+                vol.Optional("name", default="Exported Playlist"): cv.string,
+                vol.Optional("tracks"): list,
+            }
+        ),
     )
     hass.data[DATA_SERVICES_REGISTERED] = True

@@ -106,9 +106,10 @@ async def async_setup_entry(
 ) -> None:
     """Set up button entities."""
     coord = entry.runtime_data.coordinator
-    async_add_entities(
-        [LauncherButtonEntity(coord, desc) for desc in BUTTON_DESCRIPTIONS]
-    )
+    if coord is not None:
+        async_add_entities(
+            [LauncherButtonEntity(coord, desc) for desc in BUTTON_DESCRIPTIONS]
+        )
 
 
 class LauncherButtonEntity(SmartHomeLauncherEntity, ButtonEntity):

@@ -2,7 +2,8 @@
   "domain": "smarthome_launcher",
   "name": "Smart Home Launcher",
   "after_dependencies": [
-    "ha_sentinel"
+    "ha_sentinel",
+    "hassio"
   ],
   "categories": [
     "media_player",
@@ -41,6 +42,10 @@
   "zeroconf": [
     "_androidtvremote2._tcp.local.",
     "_faserf-launcher._tcp.local.",
-    "_faserf-tv._tcp.local."
+    "_faserf-tv._tcp.local.",
+    {
+      "name": "revera media hub*",
+      "type": "_revera-hub._tcp.local."
+    }
   ]
 }

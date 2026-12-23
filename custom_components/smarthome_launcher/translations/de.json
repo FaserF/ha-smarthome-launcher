@@ -7,7 +7,9 @@
         "menu_options": {
           "companion": "Smart Home Launcher Companion (:8765 PIN & Zero-Copy-HA-Auth)",
           "androidtv_remote": "Standard Android TV Remote v2 (PIN-Kopplung)",
-          "adb": "ADB TCP oder Wireless Debugging"
+          "adb": "ADB TCP oder Wireless Debugging",
+          "media_hub": "Media Hub Add-on / Server (ersetzt ha-revera)",
+          "media_hub_companion": "Media Hub / Revera App Companion-Webhook"
         }
       },
       "companion": {
@@ -55,10 +57,27 @@
           "host": "Host oder IP-Adresse",
           "port": "Companion-Port"
         }
+      },
+      "media_hub": {
+        "title": "Mit Media Hub Add-on / Server verbinden",
+        "description": "Verbinde dich mit dem Media Hub Audio-Server (lokales Add-on oder eigenständiger Host). API-Token kann beim lokalen Add-on leer bleiben.",
+        "data": {
+          "host": "Host oder IP-Adresse",
+          "port": "Port",
+          "api_key": "API-Token (im lokalen Netzwerk optional)"
+        }
+      },
+      "media_hub_companion": {
+        "title": "Media Hub / Revera App Companion-Webhook",
+        "description": "Hinterlege die erzeugte Webhook-URL in der Home Assistant Companion-Erweiterung in der Revera App.",
+        "data": {
+          "device_name": "Gerätename"
+        }
       }
     },
     "error": {
       "cannot_connect": "Verbindung zum Gerät fehlgeschlagen.",
+      "invalid_auth": "Ungültiges API-Token.",
       "pairing_failed": "Kopplung fehlgeschlagen. Prüfe die PIN und versuche es erneut."
     },
     "abort": {
@@ -74,6 +93,7 @@
           "parent_pin": "Eltern-PIN (maskiert, optional)",
           "panel_enabled": "Seitenleisten-Panel anzeigen",
           "scan_interval": "Aktualisierungsintervall (Sekunden)",
+          "audio_format": "Media Hub Audio-Stream-Format",
           "ambilight_enabled": "Natives Ambilight & Wallpaper-Licht-Sync aktivieren",
           "ambilight_mode": "Standard-Ambilight-Modus",
           "ambilight_lights": "Raumlicht-Ziele",
@@ -87,7 +107,10 @@
           "briefing_energy_entity": "Briefing Energie-Sensor",
           "briefing_calendars": "Briefing Kalender",
           "briefing_media_entities": "Briefing Media-Player",
-          "briefing_transit_entities": "Briefing ÖPNV-/Verkehrs-Sensoren"
+          "briefing_transit_entities": "Briefing ÖPNV-/Verkehrs-Sensoren",
+          "mcp_enabled": "MCP-Server aktivieren (/api/smarthome_launcher/mcp)",
+          "mcp_api_token": "MCP-API-Token (wird bei Aktivierung automatisch erzeugt, wenn leer)",
+          "mcp_read_only": "MCP-Schreibschutzmodus"
         }
       }
     }

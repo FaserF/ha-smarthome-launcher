@@ -18,7 +18,15 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Set up switch entities."""
-    coord = entry.runtime_data.coordinator
+    runtime = entry.runtime_data
+    if runtime.media_hub_coordinator is not None:
+        from .media_hub_entities import MediaHubMuteSwitch
+
+        async_add_entities([MediaHubMuteSwitch(runtime.media_hub_coordinator, entry)])
+        return
+    if runtime.coordinator is None:
+        return
+    coord = runtime.coordinator
     async_add_entities(
         [
             AmbilightSwitchEntity(coord),

@@ -239,3 +239,64 @@ get_briefing_context:
       name: Device entry ID
       selector:
         text:
+play_uri:
+  name: Play Media Hub URI
+  description: Start playback of a track, album, or playlist URI on connected Media Hub instances.
+  fields:
+    uri:
+      name: URI
+      required: true
+      selector:
+        text:
+play_deep_link:
+  name: Play Media Hub deep link
+  description: Trigger playback from a mediahub:// deep link.
+  fields:
+    uri:
+      name: Deep link URI
+      required: true
+      selector:
+        text:
+install_extension:
+  name: Install Media Hub extension
+  description: Install an extension into Media Hub by ID or URL.
+  fields:
+    extension_id:
+      name: Extension ID
+      selector:
+        text:
+    url:
+      name: Extension URL
+      selector:
+        text:
+create_together_session:
+  name: Create Listen Together room
+  description: Create a synchronized listening room on Media Hub.
+  fields:
+    name:
+      name: Room name
+      default: Listening Room
+      selector:
+        text:
+join_together_session:
+  name: Join Listen Together room
+  description: Join an existing Listen Together room on Media Hub.
+  fields:
+    room_id:
+      name: Room ID
+      required: true
+      selector:
+        text:
+transfer_playlist:
+  name: Export playlist (M3U)
+  description: Export a playlist to M3U via Media Hub.
+  fields:
+    name:
+      name: Playlist name
+      default: Exported Playlist
+      selector:
+        text:
+    tracks:
+      name: Tracks
+      selector:
+        object:

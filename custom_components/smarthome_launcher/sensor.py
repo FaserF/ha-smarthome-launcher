@@ -119,10 +119,21 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Set up sensor entities."""
-    coord = entry.runtime_data.coordinator
-    async_add_entities(
-        [LauncherSensorEntity(coord, desc) for desc in SENSOR_DESCRIPTIONS]
-    )
+    runtime = entry.runtime_data
+    if runtime.media_hub_coordinator is not None:
+        from .media_hub_entities import MEDIA_HUB_SENSORS, MediaHubSensorEntity
+
+        async_add_entities(
+            [
+                MediaHubSensorEntity(runtime.media_hub_coordinator, entry, desc)
+                for desc in MEDIA_HUB_SENSORS
+            ]
+        )
+        return
+    if runtime.coordinator is not None:
+        async_add_entities(
+            [LauncherSensorEntity(runtime.coordinator, desc) for desc in SENSOR_DESCRIPTIONS]
+        )
 
 
 class LauncherSensorEntity(SmartHomeLauncherEntity, SensorEntity):

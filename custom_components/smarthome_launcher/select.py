@@ -20,7 +20,15 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Set up select entities."""
-    coord = entry.runtime_data.coordinator
+    runtime = entry.runtime_data
+    if runtime.media_hub_coordinator is not None:
+        from .media_hub_entities import build_media_hub_selects
+
+        async_add_entities(build_media_hub_selects(runtime.media_hub_coordinator, entry))
+        return
+    if runtime.coordinator is None:
+        return
+    coord = runtime.coordinator
     async_add_entities(
         [
             ProfileSelectEntity(coord),

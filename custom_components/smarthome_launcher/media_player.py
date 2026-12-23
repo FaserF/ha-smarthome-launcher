@@ -35,8 +35,15 @@ async def async_setup_entry(
     entry: ConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    """Set up Smart Home Launcher media player."""
-    async_add_entities([SmartHomeLauncherMediaPlayer(entry.runtime_data.coordinator)])
+    """Set up Smart Home Launcher or Media Hub media player."""
+    runtime = entry.runtime_data
+    if runtime.media_hub_coordinator is not None:
+        from .media_hub_entities import MediaHubPlayerEntity
+
+        async_add_entities([MediaHubPlayerEntity(runtime.media_hub_coordinator, entry)])
+        return
+    if runtime.coordinator is not None:
+        async_add_entities([SmartHomeLauncherMediaPlayer(runtime.coordinator)])
 
 
 class SmartHomeLauncherMediaPlayer(SmartHomeLauncherEntity, MediaPlayerEntity):

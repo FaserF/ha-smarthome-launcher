@@ -13,6 +13,7 @@ PLATFORMS: Final = [
     "camera",
     "media_player",
     "notify",
+    "number",
     "remote",
     "select",
     "sensor",
@@ -45,6 +46,8 @@ TRANSPORT_PRIORITY: Final = (
 SETUP_MODE_COMPANION: Final = "companion"
 SETUP_MODE_REMOTE_V2: Final = "androidtv_remote"
 SETUP_MODE_ADB: Final = "adb"
+SETUP_MODE_MEDIA_HUB: Final = "media_hub"
+SETUP_MODE_MEDIA_HUB_COMPANION: Final = "media_hub_companion"
 
 # Config Entry keys
 CONF_HOST: Final = "host"
@@ -61,6 +64,10 @@ CONF_ADB_PORT: Final = "adb_port"
 CONF_ADB_PAIR_PORT: Final = "adb_pair_port"
 CONF_ADB_PAIR_CODE: Final = "adb_pair_code"
 CONF_USE_TLS: Final = "use_tls"
+CONF_API_KEY: Final = "api_key"
+CONF_WEBHOOK_ID: Final = "webhook_id"
+CONF_AUDIO_FORMAT: Final = "audio_format"
+CONF_POLLING_INTERVAL: Final = "polling_interval"
 
 # Option keys
 CONF_ALLOW_PRIVILEGED_ACTIONS: Final = "allow_privileged_actions"
@@ -86,9 +93,35 @@ CONF_BRIEFING_TRANSIT_ENTITIES: Final = "briefing_transit_entities"
 CONF_BRIEFING_EXCLUDED_LIGHTS: Final = "briefing_excluded_lights"
 CONF_SYNC_ENTITY_ALLOWLIST: Final = "sync_entity_allowlist"
 CONF_SCREENSAVER_SCENARIO: Final = "screensaver_scenario"
+CONF_MCP_ENABLED: Final = "mcp_enabled"
+CONF_MCP_API_TOKEN: Final = "mcp_api_token"
+CONF_MCP_READ_ONLY: Final = "mcp_read_only"
 
 # Defaults
 DEFAULT_COMPANION_PORT: Final = 8765
+DEFAULT_MEDIA_HUB_PORT: Final = 8198
+DEFAULT_AUDIO_FORMAT: Final = "flac"
+AUDIO_FORMATS: Final = ("flac", "mp3", "pcm")
+AUTOMIX_MODES: Final = (
+    "off",
+    "classic_crossfade",
+    "smart_dj_bass_swap",
+    "album_gapless_aware",
+)
+DSP_PRESETS: Final = (
+    "flat",
+    "bass_boost",
+    "vocal_clarity",
+    "studio_reference",
+    "electronic",
+    "late_night",
+)
+MEDIA_HUB_LOCAL_HOSTS: Final = (
+    "local-media-hub",
+    "media-hub",
+    "localhost",
+    "127.0.0.1",
+)
 DEFAULT_REMOTE_V2_PORT: Final = 6466
 DEFAULT_ADB_PORT: Final = 5555
 DEFAULT_SCAN_INTERVAL: Final = 30
@@ -127,6 +160,7 @@ STORAGE_KEY_ADB_KEYS: Final = f"{DOMAIN}_adb_keys"
 STORAGE_KEY_REMOTE_CERTS: Final = f"{DOMAIN}_remote_certs"
 
 DATA_COORDINATOR_MAP: Final = f"{DOMAIN}_coordinators"
+DATA_MEDIA_HUB_MAP: Final = f"{DOMAIN}_media_hub_coordinators"
 DATA_WS_REGISTERED: Final = f"{DOMAIN}_ws_registered"
 DATA_PANEL_REGISTERED: Final = f"{DOMAIN}_panel_registered"
 DATA_STATIC_REGISTERED: Final = f"{DOMAIN}_static_registered"
@@ -169,13 +203,21 @@ SERVICE_SYNC_SETTINGS: Final = "sync_settings"
 SERVICE_BACKUP_CONFIG: Final = "backup_config"
 SERVICE_RESTORE_CONFIG: Final = "restore_config"
 SERVICE_GET_BRIEFING_CONTEXT: Final = "get_briefing_context"
+SERVICE_PLAY_URI: Final = "play_uri"
+SERVICE_INSTALL_EXTENSION: Final = "install_extension"
+SERVICE_CREATE_TOGETHER_SESSION: Final = "create_together_session"
+SERVICE_JOIN_TOGETHER_SESSION: Final = "join_together_session"
+SERVICE_TRANSFER_PLAYLIST: Final = "transfer_playlist"
+SERVICE_PLAY_DEEP_LINK: Final = "play_deep_link"
 
 # Redaction keys for diagnostics & repair issues (HA 2026.12+)
 ISSUE_KEYS_TO_REDACT: Final = frozenset(
     {
         "adb_key",
         "adb_pair_code",
+        "api_key",
         "companion_token",
+        "cookie",
         "device_secret",
         "host",
         "ip",
@@ -186,7 +228,9 @@ ISSUE_KEYS_TO_REDACT: Final = frozenset(
         "refresh_token",
         "refresh_token_id",
         "secret",
+        "sp_dc",
         "token",
         "username",
+        "webhook_id",
     }
 )
