@@ -25,7 +25,9 @@ from custom_components.smarthome_launcher.transport_hub import TransportHub
 from custom_components.smarthome_launcher.ws_api import async_register_ws_commands
 
 
-async def test_ws_commands_and_legacy_alias(hass: HomeAssistant, hass_ws_client) -> None:
+async def test_ws_commands_and_legacy_alias(
+    hass: HomeAssistant, hass_ws_client
+) -> None:
     """Verify smarthome_launcher/* and flick_tv/* WS auth, updates, palette, and actions."""
     secret = "c" * 64
     entry = MockConfigEntry(

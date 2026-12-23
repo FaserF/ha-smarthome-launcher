@@ -125,7 +125,9 @@ class SmartHomeLauncherMediaSource(MediaSource):
                         domain=DOMAIN,
                         identifier=uri,
                         media_class=(
-                            MediaClass.TRACK if ident == "liked" else MediaClass.PLAYLIST
+                            MediaClass.TRACK
+                            if ident == "liked"
+                            else MediaClass.PLAYLIST
                         ),
                         media_content_type=MediaType.MUSIC,
                         title=title,

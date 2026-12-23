@@ -63,7 +63,9 @@ async def async_sync_panel(hass: HomeAssistant) -> None:
     coordinators = hass.data.get(DATA_COORDINATOR_MAP, {})
     active_opts = None
     for coord in coordinators.values():
-        if bool(coord.config_entry.options.get(CONF_PANEL_ENABLED, DEFAULT_PANEL_ENABLED)):
+        if bool(
+            coord.config_entry.options.get(CONF_PANEL_ENABLED, DEFAULT_PANEL_ENABLED)
+        ):
             active_opts = coord.config_entry.options
             break
 
@@ -78,8 +80,14 @@ async def async_sync_panel(hass: HomeAssistant) -> None:
             hass.data.pop(DATA_PANEL_REGISTERED, None)
         return
 
-    title = str(active_opts.get(CONF_PANEL_TITLE, DEFAULT_PANEL_TITLE)).strip() or DEFAULT_PANEL_TITLE
-    icon = str(active_opts.get(CONF_PANEL_ICON, DEFAULT_PANEL_ICON)).strip() or DEFAULT_PANEL_ICON
+    title = (
+        str(active_opts.get(CONF_PANEL_TITLE, DEFAULT_PANEL_TITLE)).strip()
+        or DEFAULT_PANEL_TITLE
+    )
+    icon = (
+        str(active_opts.get(CONF_PANEL_ICON, DEFAULT_PANEL_ICON)).strip()
+        or DEFAULT_PANEL_ICON
+    )
     kwargs: dict[str, Any] = {
         "webcomponent_name": "smarthome-launcher-panel",
         "frontend_url_path": PANEL_URL_PATH,

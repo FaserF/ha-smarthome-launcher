@@ -35,7 +35,10 @@ class SmartHomeLauncherRemote(SmartHomeLauncherEntity, RemoteEntity):
 
     @property
     def is_on(self) -> bool:
-        return bool(self.coordinator.data.online and self.coordinator.data.vitals.screen_on is not False)
+        return bool(
+            self.coordinator.data.online
+            and self.coordinator.data.vitals.screen_on is not False
+        )
 
     @property
     def current_activity(self) -> str | None:

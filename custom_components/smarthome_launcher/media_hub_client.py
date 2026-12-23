@@ -50,7 +50,9 @@ class MediaHubApiClient:
                 timeout=aiohttp.ClientTimeout(total=10),
             ) as resp:
                 if resp.status in (401, 403):
-                    raise InvalidAuth(f"Media Hub authentication failed ({resp.status})")
+                    raise InvalidAuth(
+                        f"Media Hub authentication failed ({resp.status})"
+                    )
                 if resp.status >= 400:
                     txt = await resp.text()
                     raise CannotConnect(f"HTTP {resp.status}: {txt[:200]}")
@@ -136,13 +138,9 @@ class MediaHubApiClient:
 
     async def join_together_room(self, room_id: str) -> dict[str, Any]:
         """Join an existing Listen Together room."""
-        return await self._request(
-            "POST", f"/api/v1/together/rooms/{room_id}/join"
-        )
+        return await self._request("POST", f"/api/v1/together/rooms/{room_id}/join")
 
-    async def export_m3u(
-        self, name: str, tracks: list[Any]
-    ) -> dict[str, Any]:
+    async def export_m3u(self, name: str, tracks: list[Any]) -> dict[str, Any]:
         """Export tracks as an M3U playlist."""
         return await self._request(
             "POST",

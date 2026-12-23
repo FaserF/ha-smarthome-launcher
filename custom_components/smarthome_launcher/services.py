@@ -82,9 +82,7 @@ def async_register_services(hass: HomeAssistant) -> None:
 
     async def _handle_launch_app(call: ServiceCall) -> None:
         coord = _resolve_coordinator(hass, call.data.get("entry_id"))
-        await coord.config_entry.runtime_data.hub.async_launch_app(
-            call.data["package"]
-        )
+        await coord.config_entry.runtime_data.hub.async_launch_app(call.data["package"])
 
     async def _handle_stop_process(call: ServiceCall) -> None:
         coord = _resolve_coordinator(hass, call.data.get("entry_id"))
@@ -141,9 +139,7 @@ def async_register_services(hass: HomeAssistant) -> None:
     async def _handle_send_notification(call: ServiceCall) -> None:
         coord = _resolve_coordinator(hass, call.data.get("entry_id"))
         payload = {
-            k: v
-            for k, v in call.data.items()
-            if k != "entry_id" and v is not None
+            k: v for k, v in call.data.items() if k != "entry_id" and v is not None
         }
         async_send_device_command(hass, coord.data.device_id, "notify", payload)
 
@@ -195,7 +191,11 @@ def async_register_services(hass: HomeAssistant) -> None:
     async def _handle_get_briefing_context(call: ServiceCall) -> ServiceResponse:
         coordinators = hass.data.get(DATA_COORDINATOR_MAP, {})
         entry_id = call.data.get("entry_id")
-        coord = coordinators.get(entry_id) if entry_id else next(iter(coordinators.values()), None)
+        coord = (
+            coordinators.get(entry_id)
+            if entry_id
+            else next(iter(coordinators.values()), None)
+        )
         opts = dict(coord.config_entry.options) if coord is not None else {}
         return build_briefing_context(hass, opts)
 
@@ -235,7 +235,9 @@ def async_register_services(hass: HomeAssistant) -> None:
         DOMAIN,
         SERVICE_SET_TWEAK,
         _handle_set_tweak,
-        schema=vol.Schema({**base, vol.Required("key"): cv.string, vol.Required("value"): object}),
+        schema=vol.Schema(
+            {**base, vol.Required("key"): cv.string, vol.Required("value"): object}
+        ),
     )
     hass.services.async_register(
         DOMAIN,
@@ -330,7 +332,9 @@ def async_register_services(hass: HomeAssistant) -> None:
 
     def _mh_clients() -> list[Any]:
         hubs = hass.data.get(DATA_MEDIA_HUB_MAP, {})
-        return [c.client for c in hubs.values() if getattr(c, "client", None) is not None]
+        return [
+            c.client for c in hubs.values() if getattr(c, "client", None) is not None
+        ]
 
     async def _handle_play_uri(call: ServiceCall) -> None:
         uri = str(call.data["uri"])
@@ -387,9 +391,7 @@ def async_register_services(hass: HomeAssistant) -> None:
         DOMAIN,
         SERVICE_CREATE_TOGETHER_SESSION,
         _handle_create_together,
-        schema=vol.Schema(
-            {vol.Optional("name", default="Listening Room"): cv.string}
-        ),
+        schema=vol.Schema({vol.Optional("name", default="Listening Room"): cv.string}),
     )
     hass.services.async_register(
         DOMAIN,

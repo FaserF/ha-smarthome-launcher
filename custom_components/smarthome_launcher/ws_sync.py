@@ -130,7 +130,9 @@ async def async_record_backup_metadata(
     return meta
 
 
-async def async_list_backups(hass: HomeAssistant, device_id: str) -> list[dict[str, Any]]:
+async def async_list_backups(
+    hass: HomeAssistant, device_id: str
+) -> list[dict[str, Any]]:
     """Return recorded backup metadata entries for a device."""
     data = await _get_store(hass, STORAGE_KEY_BACKUPS).async_load()
     if not isinstance(data, dict):

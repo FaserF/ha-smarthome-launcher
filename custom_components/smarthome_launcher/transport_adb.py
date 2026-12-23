@@ -50,11 +50,13 @@ class AdbTransport:
         priv_path, pub_path = self._key_paths()
         if not Path(priv_path).is_file():
             keygen(priv_path)
-        return PythonRSASigner.FromRSAKeyPath(priv_path) if hasattr(
-            PythonRSASigner, "FromRSAKeyPath"
-        ) else PythonRSASigner(
-            Path(pub_path).read_text(encoding="utf-8"),
-            Path(priv_path).read_text(encoding="utf-8"),
+        return (
+            PythonRSASigner.FromRSAKeyPath(priv_path)
+            if hasattr(PythonRSASigner, "FromRSAKeyPath")
+            else PythonRSASigner(
+                Path(pub_path).read_text(encoding="utf-8"),
+                Path(priv_path).read_text(encoding="utf-8"),
+            )
         )
 
     async def async_pair_wireless(self, pair_port: int, pair_code: str) -> None:
@@ -86,7 +88,9 @@ class AdbTransport:
 
             def _do_connect() -> Any:
                 signer = self._load_signer()
-                dev = AdbDeviceTcp(self.host, self.port, default_transport_timeout_s=5.0)
+                dev = AdbDeviceTcp(
+                    self.host, self.port, default_transport_timeout_s=5.0
+                )
                 dev.connect(rsa_keys=[signer], auth_timeout_s=5.0)
                 return dev
 
@@ -95,7 +99,9 @@ class AdbTransport:
                 self._connected = True
                 return True
             except Exception as err:
-                _LOGGER.debug("ADB connect failed for %s:%s: %s", self.host, self.port, err)
+                _LOGGER.debug(
+                    "ADB connect failed for %s:%s: %s", self.host, self.port, err
+                )
                 self._device = None
                 self._connected = False
                 return False

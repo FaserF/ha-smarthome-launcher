@@ -24,7 +24,9 @@ if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
 
 
-def _iter_devices(hass: HomeAssistant, device_filter: str | None = None) -> list[tuple[str, Any]]:
+def _iter_devices(
+    hass: HomeAssistant, device_filter: str | None = None
+) -> list[tuple[str, Any]]:
     coordinators: dict[str, Any] = hass.data.get(DATA_COORDINATOR_MAP, {})
     target = (device_filter or "").strip().lower()
     out: list[tuple[str, Any]] = []
@@ -33,7 +35,10 @@ def _iter_devices(hass: HomeAssistant, device_filter: str | None = None) -> list
             out.append((eid, coord))
             continue
         entry = getattr(coord, "config_entry", None)
-        dname = str((getattr(entry, "data", {}) or {}).get("device_name") or getattr(entry, "title", "")).lower()
+        dname = str(
+            (getattr(entry, "data", {}) or {}).get("device_name")
+            or getattr(entry, "title", "")
+        ).lower()
         did = str((getattr(entry, "data", {}) or {}).get("device_id") or eid).lower()
         if target in {eid.lower(), did, dname} or target in dname:
             out.append((eid, coord))
@@ -81,7 +86,9 @@ def build_launcher_mcp_core(hass: HomeAssistant) -> McpServerCore:
                     "media_playing": d.get("media_playing"),
                     "active_transport": d.get("active_transport"),
                     "pending_updates": d.get("pending_updates"),
-                    "privileged_actions": bool(entry.options.get("allow_privileged_actions", False)),
+                    "privileged_actions": bool(
+                        entry.options.get("allow_privileged_actions", False)
+                    ),
                 }
             )
         return {"count": len(devices), "devices": devices}
@@ -102,7 +109,9 @@ def build_launcher_mcp_core(hass: HomeAssistant) -> McpServerCore:
         eid = _resolve_entry_id(hass, args.get("device"))
         if eid:
             payload["entry_id"] = eid
-        await hass.services.async_call(DOMAIN, SERVICE_LAUNCH_APP, payload, blocking=True)
+        await hass.services.async_call(
+            DOMAIN, SERVICE_LAUNCH_APP, payload, blocking=True
+        )
         return {"ok": True, **payload}
 
     @core.tool(
@@ -121,7 +130,9 @@ def build_launcher_mcp_core(hass: HomeAssistant) -> McpServerCore:
         eid = _resolve_entry_id(hass, args.get("device"))
         if eid:
             payload["entry_id"] = eid
-        await hass.services.async_call(DOMAIN, SERVICE_STOP_PROCESS, payload, blocking=True)
+        await hass.services.async_call(
+            DOMAIN, SERVICE_STOP_PROCESS, payload, blocking=True
+        )
         return {"ok": True, **payload}
 
     @core.tool(
@@ -152,7 +163,16 @@ def build_launcher_mcp_core(hass: HomeAssistant) -> McpServerCore:
                 "device": {"type": "string"},
                 "action": {
                     "type": "string",
-                    "enum": ["play", "pause", "stop", "next", "previous", "volume_up", "volume_down", "mute"],
+                    "enum": [
+                        "play",
+                        "pause",
+                        "stop",
+                        "next",
+                        "previous",
+                        "volume_up",
+                        "volume_down",
+                        "mute",
+                    ],
                 },
             },
             "required": ["action"],
@@ -204,7 +224,9 @@ def build_launcher_mcp_core(hass: HomeAssistant) -> McpServerCore:
         eid = _resolve_entry_id(hass, args.get("device"))
         if eid:
             payload["entry_id"] = eid
-        await hass.services.async_call(DOMAIN, SERVICE_SEND_NOTIFICATION, payload, blocking=True)
+        await hass.services.async_call(
+            DOMAIN, SERVICE_SEND_NOTIFICATION, payload, blocking=True
+        )
         return {"ok": True, **payload}
 
     @core.tool(
@@ -229,7 +251,9 @@ def build_launcher_mcp_core(hass: HomeAssistant) -> McpServerCore:
         eid = _resolve_entry_id(hass, args.get("device"))
         if eid:
             payload["entry_id"] = eid
-        await hass.services.async_call(DOMAIN, SERVICE_OPEN_CAMERA, payload, blocking=True)
+        await hass.services.async_call(
+            DOMAIN, SERVICE_OPEN_CAMERA, payload, blocking=True
+        )
         return {"ok": True, **payload}
 
     @core.tool(
@@ -246,7 +270,11 @@ def build_launcher_mcp_core(hass: HomeAssistant) -> McpServerCore:
         if not found:
             return {"ok": False, "error": "device_not_found"}
         eid, coord = found[0]
-        return {"ok": True, "entry_id": eid, "briefing": build_briefing_context(hass, coord.config_entry)}
+        return {
+            "ok": True,
+            "entry_id": eid,
+            "briefing": build_briefing_context(hass, coord.config_entry),
+        }
 
     @core.tool(
         "launcher_ambilight_control",
@@ -295,7 +323,9 @@ def build_launcher_mcp_core(hass: HomeAssistant) -> McpServerCore:
         eid = _resolve_entry_id(hass, args.get("device"))
         if eid:
             payload["entry_id"] = eid
-        await hass.services.async_call(DOMAIN, SERVICE_SET_TWEAK, payload, blocking=True)
+        await hass.services.async_call(
+            DOMAIN, SERVICE_SET_TWEAK, payload, blocking=True
+        )
         return {"ok": True, **payload}
 
     @core.tool(
@@ -314,7 +344,9 @@ def build_launcher_mcp_core(hass: HomeAssistant) -> McpServerCore:
         eid = _resolve_entry_id(hass, args.get("device"))
         if eid:
             payload["entry_id"] = eid
-        resp = await hass.services.async_call(DOMAIN, SERVICE_ADB_COMMAND, payload, blocking=True, return_response=True)
+        resp = await hass.services.async_call(
+            DOMAIN, SERVICE_ADB_COMMAND, payload, blocking=True, return_response=True
+        )
         return {"ok": True, "entry_id": eid, "response": resp}
 
     return core
