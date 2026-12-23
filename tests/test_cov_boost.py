@@ -86,9 +86,14 @@ def test_sanitize_ambient_settings_clamps_and_defaults() -> None:
 async def test_ws_sync_ambient_settings_and_backups() -> None:
     hass = MagicMock()
     hass.data = {}
-    store = _make_store()
+    stores: dict[str, MagicMock] = {}
+
+    def _store_for(_hass, key: str) -> MagicMock:
+        return stores.setdefault(key, _make_store())
+
     with patch(
-        "custom_components.smarthome_launcher.ws_sync._get_store", return_value=store
+        "custom_components.smarthome_launcher.ws_sync._get_store",
+        side_effect=_store_for,
     ):
         loaded = await async_load_ambient_settings(hass)
         assert loaded["interval_seconds"] == 60
@@ -174,9 +179,7 @@ async def test_ws_api_handlers_snapshot_ambient_and_briefing() -> None:
     hass.data = {DATA_COORDINATOR_MAP: {"e1": coord}}
     conn = MagicMock()
 
-    ws_devices_snapshot.__wrapped__(
-        hass, conn, {"id": 1, "type": f"{DOMAIN}/devices_snapshot"}
-    )
+    ws_devices_snapshot(hass, conn, {"id": 1, "type": f"{DOMAIN}/devices_snapshot"})
     conn.send_result.assert_called_with(
         1, {"ok": True, "devices": conn.send_result.call_args[0][1]["devices"]}
     )
@@ -201,5 +204,5 @@ async def test_ws_api_handlers_snapshot_ambient_and_briefing() -> None:
             hass, conn, {"id": 3, "settings": {"dim_level": 0.5}}
         )
         await ws_ambient_payload.__wrapped__(hass, conn, {"id": 4})
-        ws_briefing_context.__wrapped__(hass, conn, {"id": 5, "entry_id": "e1"})
+        ws_briefing_context(hass, conn, {"id": 5, "entry_id": "e1"})
     assert conn.send_result.call_count == 5
