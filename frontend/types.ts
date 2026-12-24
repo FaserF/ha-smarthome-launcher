@@ -54,4 +54,5 @@ export interface HassLike {
   callWS: <T = unknown>(msg: Record<string, unknown>) => Promise<T>;
   callService: (domain: string, service: string, data?: Record<string, unknown>) => Promise<unknown>;
   language?: string;
+  connected?: boolean;
 }

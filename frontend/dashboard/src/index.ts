@@ -1,7 +1,12 @@
 import "./ambient-card";
 import "./remote-card";
 
-export { SmartHomeLauncherAmbientCard } from "./ambient-card";
+export {
+  HermesTvAmbientCard,
+  SmartHomeLauncherAmbientCard,
+  type AmbientCardConfig,
+  type AmbientSnapshot,
+} from "./ambient-card";
 export { SmartHomeLauncherRemoteCard } from "./remote-card";
 
 declare global {
