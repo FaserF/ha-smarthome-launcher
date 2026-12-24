@@ -240,7 +240,9 @@ class CompanionClient:
 
     async def async_set_tweak(self, key: str, value: Any) -> dict[str, Any]:
         """Apply a device tweak (e.g. private_dns, animation_scale, clear_caches)."""
-        data = await self._request("POST", "/api/v1/tweaks", json_body={key: value})
+        data = await self._request(
+            "POST", "/api/v1/tweaks", json_body={"key": key, "value": value}
+        )
         return data if isinstance(data, dict) else {}
 
     async def async_debloat_package(

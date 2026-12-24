@@ -7,6 +7,7 @@ from typing import Any
 from homeassistant.components.update import UpdateEntity, UpdateEntityFeature
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .coordinator import SmartHomeLauncherCoordinator
@@ -113,6 +114,11 @@ class SmartHomeLauncherAppUpdateEntity(SmartHomeLauncherEntity, UpdateEntity):
             "store_id": item.item_id,
             "source": item.source,
             "package_name": item.package_name,
+            "phase": item.phase,
+            "status_message": item.status_message,
+            "install_method": item.install_method,
+            "last_error": item.last_error,
+            "last_checked": item.last_checked,
         }
 
     async def async_release_notes(self) -> str | None:
@@ -125,5 +131,9 @@ class SmartHomeLauncherAppUpdateEntity(SmartHomeLauncherEntity, UpdateEntity):
         companion = self.coordinator.hub.companion
         if companion is None or not companion.token:
             raise CannotConnect("Companion transport required to install updates")
-        await companion.async_install_update(self._item_id, version)
+        resp = await companion.async_install_update(self._item_id, version)
+        if isinstance(resp, dict) and resp.get("ok") is False:
+            raise HomeAssistantError(
+                str(resp.get("error") or "Update install failed")
+            )
         await self.coordinator.async_request_refresh()

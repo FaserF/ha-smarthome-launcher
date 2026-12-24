@@ -88,20 +88,71 @@ class SmartHomeLauncherCoordinator(DataUpdateCoordinator[LauncherState]):
         self.async_set_updated_data(self._state)
 
     def apply_update_progress(self, payload: dict[str, Any]) -> None:
-        """Patch progress for a single Update Store item."""
+        """Patch progress and status fields for a single Update Store item."""
         item_id = str(payload.get("id") or payload.get("item_id") or "").strip()
-        if not item_id or item_id not in self._state.updates:
+        if not item_id:
+            return
+        if item_id not in self._state.updates:
+            if not (payload.get("name") or payload.get("title")):
+                return
+            created = UpdateStoreItem.from_dict(payload)
+            if created is None:
+                return
+            self._state.updates[created.item_id] = created
+            self._notify_update_catalog()
+            self.async_set_updated_data(self._state)
             return
         item = self._state.updates[item_id]
         item.in_progress = bool(payload.get("in_progress", True))
         pct = (
             payload.get("percent") if "percent" in payload else payload.get("progress")
         )
-        if isinstance(pct, (int, float)):
+        if isinstance(pct, (int, float)) and not isinstance(pct, bool):
             item.progress = max(0, min(100, int(pct)))
-        if not item.in_progress and payload.get("installed_version"):
+        if "phase" in payload:
+            raw_phase = payload["phase"]
+            item.phase = str(raw_phase).strip() or None if raw_phase is not None else None
+        if "status_message" in payload or "status" in payload:
+            raw_status = (
+                payload["status_message"]
+                if "status_message" in payload
+                else payload.get("status")
+            )
+            item.status_message = (
+                str(raw_status).strip() or None if raw_status is not None else None
+            )
+        if "install_method" in payload:
+            raw_method = payload["install_method"]
+            item.install_method = (
+                str(raw_method).strip() or None if raw_method is not None else None
+            )
+        if "last_error" in payload or "error" in payload:
+            raw_err = (
+                payload["last_error"]
+                if "last_error" in payload
+                else payload.get("error")
+            )
+            item.last_error = (
+                str(raw_err).strip() or None if raw_err is not None else None
+            )
+        if "last_checked" in payload or "updated_at" in payload:
+            raw_chk = (
+                payload["last_checked"]
+                if "last_checked" in payload
+                else payload.get("updated_at")
+            )
+            item.last_checked = (
+                str(raw_chk).strip() or None if raw_chk is not None else None
+            )
+        if payload.get("latest_version"):
+            item.latest_version = str(payload["latest_version"])
+        if "update_available" in payload:
+            item.update_available = bool(payload["update_available"])
+        if payload.get("installed_version"):
             item.installed_version = str(payload["installed_version"])
-            item.update_available = False
+        if not item.in_progress and payload.get("installed_version"):
+            if "update_available" not in payload:
+                item.update_available = False
             item.progress = None
         self.async_set_updated_data(self._state)
 
@@ -119,7 +170,13 @@ class SmartHomeLauncherCoordinator(DataUpdateCoordinator[LauncherState]):
             if isinstance(items, list):
                 self.apply_updates_snapshot(items)
             return
-        if event_type == "vitals" or "cpu_percent" in data or "ram_percent" in data:
+        if (
+            event_type == "vitals"
+            or "cpu_percent" in data
+            or "ram_percent" in data
+            or "ram_used_pct" in data
+            or "storage_free_gb" in data
+        ):
             self._merge_vitals(data)
         self._merge_common_fields(data)
         self._state.online = True
@@ -174,18 +231,45 @@ class SmartHomeLauncherCoordinator(DataUpdateCoordinator[LauncherState]):
             ("net_tx_kbps", "net_tx_kbps"),
         ):
             val = data.get(src)
-            if isinstance(val, (int, float)):
+            if isinstance(val, (int, float)) and not isinstance(val, bool):
                 setattr(v, dst, round(float(val), 1))
-        if isinstance(data.get("error_count"), int):
+        if (
+            "ram_percent" not in data
+            and isinstance(data.get("ram_used_pct"), (int, float))
+            and not isinstance(data.get("ram_used_pct"), bool)
+        ):
+            v.ram_percent = round(float(data["ram_used_pct"]), 1)
+        if "storage_free_percent" not in data:
+            free_gb = data.get("storage_free_gb")
+            total_gb = data.get("storage_total_gb")
+            if (
+                isinstance(free_gb, (int, float))
+                and not isinstance(free_gb, bool)
+                and isinstance(total_gb, (int, float))
+                and not isinstance(total_gb, bool)
+                and float(total_gb) > 0
+            ):
+                v.storage_free_percent = round(
+                    (float(free_gb) / float(total_gb)) * 100.0, 1
+                )
+        if isinstance(data.get("error_count"), int) and not isinstance(
+            data.get("error_count"), bool
+        ):
             v.error_count = data["error_count"]
         for bkey in ("screen_on", "local_adb_ready", "accessibility_ready"):
             if isinstance(data.get(bkey), bool):
                 setattr(v, bkey, data[bkey])
+        if "local_adb_ready" not in data and isinstance(data.get("adb_ready"), bool):
+            v.local_adb_ready = data["adb_ready"]
 
     def _merge_common_fields(self, data: dict[str, Any]) -> None:
         if "foreground_app" in data:
             self._state.foreground_app = (
                 str(data["foreground_app"]) if data["foreground_app"] else None
+            )
+        elif "foreground" in data:
+            self._state.foreground_app = (
+                str(data["foreground"]) if data["foreground"] else None
             )
         if "foreground_app_name" in data:
             self._state.foreground_app_name = (
@@ -203,14 +287,25 @@ class SmartHomeLauncherCoordinator(DataUpdateCoordinator[LauncherState]):
             self._state.vitals.screen_on = data["screen_on"]
         if isinstance(data.get("local_adb_ready"), bool):
             self._state.vitals.local_adb_ready = data["local_adb_ready"]
+        elif isinstance(data.get("adb_ready"), bool):
+            self._state.vitals.local_adb_ready = data["adb_ready"]
         if isinstance(data.get("volume_level"), (int, float)):
             self._state.media.volume_level = max(
                 0.0, min(1.0, float(data["volume_level"]))
             )
         if isinstance(data.get("is_volume_muted"), bool):
             self._state.media.is_volume_muted = data["is_volume_muted"]
-        if isinstance(data.get("media"), dict):
-            m = data["media"]
+        media_raw = (
+            data["media"]
+            if isinstance(data.get("media"), dict)
+            else (
+                data["now_playing"]
+                if isinstance(data.get("now_playing"), dict)
+                else None
+            )
+        )
+        if media_raw is not None:
+            m = media_raw
             for key in (
                 "state",
                 "title",
@@ -222,6 +317,8 @@ class SmartHomeLauncherCoordinator(DataUpdateCoordinator[LauncherState]):
             ):
                 if key in m:
                     setattr(self._state.media, key, m[key])
+            if "app_id" not in m and "package" in m:
+                self._state.media.app_id = m["package"]
             if isinstance(m.get("volume_level"), (int, float)):
                 self._state.media.volume_level = max(
                     0.0, min(1.0, float(m["volume_level"]))

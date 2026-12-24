@@ -36,6 +36,11 @@ class UpdateStoreItem:
     package_name: str | None = None
     installed: bool = True
     enabled: bool = True
+    phase: str | None = None
+    status_message: str | None = None
+    install_method: str | None = None
+    last_error: str | None = None
+    last_checked: str | None = None
 
     @classmethod
     def from_dict(cls, raw: dict[str, Any]) -> UpdateStoreItem | None:
@@ -54,8 +59,15 @@ class UpdateStoreItem:
             return None
         inst_ver = _opt_str(raw.get("installed_version") or raw.get("current_version"))
         lat_ver = _opt_str(raw.get("latest_version") or raw.get("available_version"))
-        raw_progress = raw.get("progress") or raw.get("percent")
-        progress = int(raw_progress) if isinstance(raw_progress, (int, float)) else None
+        raw_progress = (
+            raw["progress"] if raw.get("progress") is not None else raw.get("percent")
+        )
+        progress = (
+            int(raw_progress)
+            if isinstance(raw_progress, (int, float))
+            and not isinstance(raw_progress, bool)
+            else None
+        )
         if progress is not None:
             progress = max(0, min(100, progress))
         avail = bool(raw.get("update_available", False))
@@ -75,6 +87,11 @@ class UpdateStoreItem:
             package_name=_opt_str(raw.get("package_name") or raw.get("package")),
             installed=installed,
             enabled=enabled,
+            phase=_opt_str(raw.get("phase")),
+            status_message=_opt_str(raw.get("status_message") or raw.get("status")),
+            install_method=_opt_str(raw.get("install_method")),
+            last_error=_opt_str(raw.get("last_error") or raw.get("error")),
+            last_checked=_opt_str(raw.get("last_checked") or raw.get("updated_at")),
         )
 
 
