@@ -15,7 +15,6 @@
     "@faserf/ha-ui": "^8.2.1"
   },
   "devDependencies": {
-    "@faserf/toolchain": "^8.2.1",
-    "vite-plugin-compression": "^0.5.1"
+    "@faserf/toolchain": "^8.2.1"
   }
 }

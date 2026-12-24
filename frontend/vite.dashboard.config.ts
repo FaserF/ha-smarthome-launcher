@@ -1,5 +1,24 @@
-import { defineConfig } from "vite";
-import compression from "vite-plugin-compression";
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { brotliCompressSync, gzipSync } from "node:zlib";
+import { defineConfig, type Plugin } from "vite";
+
+function compressAssets(): Plugin {
+  return {
+    name: "compress-assets",
+    apply: "build",
+    writeBundle(options, bundle) {
+      const outDir = options.dir ?? "";
+      for (const [fileName, output] of Object.entries(bundle)) {
+        if (!fileName.endsWith(".js") || output.type !== "chunk") continue;
+        const buf = Buffer.from(output.code, "utf8");
+        const target = join(outDir, fileName);
+        writeFileSync(`${target}.gz`, gzipSync(buf));
+        writeFileSync(`${target}.br`, brotliCompressSync(buf));
+      }
+    },
+  };
+}
 
 export default defineConfig({
   esbuild: {
@@ -21,8 +40,5 @@ export default defineConfig({
     },
     rollupOptions: { output: { chunkFileNames: "chunks/[name]-[hash].js" } },
   },
-  plugins: [
-    compression({ algorithm: "gzip", ext: ".gz" }),
-    compression({ algorithm: "brotliCompress", ext: ".br" }),
-  ],
+  plugins: [compressAssets()],
 });
