@@ -104,14 +104,14 @@ async def test_launcher_mcp_tools_and_readonly() -> None:
     assert DOMAIN == "smarthome_launcher"
 
 
-def test_mcp_core_fallback_and_v9_2_0_pin(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Regression for issue #2: fallback when faserf_ha_templates.mcp_core is missing and v9.2.0 pin."""
+def test_mcp_core_fallback_and_v9_2_1_pin(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Regression for issue #2: fallback when faserf_ha_templates.mcp_core is missing and v9.2.1 pin."""
     root = Path(__file__).resolve().parent.parent
     manifest_text = (
         root / "custom_components" / "smarthome_launcher" / "manifest.json"
     ).read_text(encoding="utf-8")
     req_text = (root / "requirements_test.txt").read_text(encoding="utf-8")
-    expected_whl = "https://github.com/FaserF/repo-template/releases/download/v9.2.0/faserf_ha_templates-9.2.0-py3-none-any.whl"
+    expected_whl = "https://github.com/FaserF/repo-template/releases/download/v9.2.1/faserf_ha_templates-9.2.1-py3-none-any.whl"
     assert expected_whl in manifest_text
     assert expected_whl in req_text
 

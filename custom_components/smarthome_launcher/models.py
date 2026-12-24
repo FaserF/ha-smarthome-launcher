@@ -6,6 +6,13 @@ import re
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
+from .const import (
+    DEFAULT_AMBILIGHT_MODE,
+    DEFAULT_SCREENSAVER_SCENARIO,
+    DEVICE_CLASS_ANDROID_TV,
+    EXCLUDED_UPDATE_SOURCES,
+)
+
 _COMMIT_HASH_RE = re.compile(r"^[0-9a-fA-F]{7,40}$")
 
 
@@ -19,12 +26,6 @@ def _is_semver_like(version: str | None) -> bool:
     cleaned = version.strip().lstrip("vV")
     return "." in cleaned and any(ch.isdigit() for ch in cleaned)
 
-from .const import (
-    DEFAULT_AMBILIGHT_MODE,
-    DEFAULT_SCREENSAVER_SCENARIO,
-    DEVICE_CLASS_ANDROID_TV,
-    EXCLUDED_UPDATE_SOURCES,
-)
 
 if TYPE_CHECKING:
     from .ambilight_sync import AmbilightSyncCoordinator
@@ -94,9 +95,7 @@ class UpdateStoreItem:
         if nightly_vs_stable:
             avail = False
             if not status_message or inst_ver not in status_message:
-                status_message = (
-                    f"Nightly build ({inst_ver}) · latest stable {lat_ver}"
-                )
+                status_message = f"Nightly build ({inst_ver}) · latest stable {lat_ver}"
         elif not avail and inst_ver and lat_ver and inst_ver != lat_ver:
             avail = True
         return cls(
