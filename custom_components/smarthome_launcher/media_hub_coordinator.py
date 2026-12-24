@@ -111,7 +111,7 @@ class MediaHubCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             try:
                 await self._ws_task
             except asyncio.CancelledError:
-                pass
+                _LOGGER.debug("Media Hub WS listener task cancelled")
         self._ws_task = None
 
     async def _ws_loop(self) -> None:

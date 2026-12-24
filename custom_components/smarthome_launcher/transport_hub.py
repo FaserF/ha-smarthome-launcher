@@ -182,8 +182,10 @@ class TransportHub:
             try:
                 await self.companion.async_send_text(text)
                 return
-            except CannotConnect:
-                pass
+            except CannotConnect as err:
+                _LOGGER.debug(
+                    "Companion send_text failed, falling back to ADB: %s", err
+                )
         if self.adb is not None:
             escaped = text.replace(" ", "%s").replace('"', '\\"')
             await self.adb.async_shell(f'input text "{escaped}"')

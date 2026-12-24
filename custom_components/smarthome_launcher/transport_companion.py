@@ -313,7 +313,7 @@ class CompanionClient:
             try:
                 await self._ws_task
             except asyncio.CancelledError:
-                pass
+                _LOGGER.debug("Companion WS listener task cancelled")
         self._ws_task = None
 
     async def _ws_loop(self) -> None:
