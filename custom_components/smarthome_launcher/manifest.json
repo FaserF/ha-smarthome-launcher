@@ -37,7 +37,7 @@
     "faserf-ha-templates@https://github.com/FaserF/repo-template/releases/download/v8.10.0/faserf_ha_templates-8.6.0-py3-none-any.whl",
     "spake2-cffi>=1.0.0"
   ],
-  "version": "0.1.0",
+  "version": "0.1.1",
   "zeroconf": [
     "_androidtvremote2._tcp.local.",
     "_faserf-launcher._tcp.local.",
