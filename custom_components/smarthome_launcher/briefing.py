@@ -222,7 +222,4 @@ def build_du_form_briefing_html(
     if not detail_lines:
         return f"{header}\n{body}"
     details_html = _normalize_du_form("\n".join(detail_lines))
-    return (
-        f"{header}\n{body}\n"
-        f"<blockquote expandable>{details_html}</blockquote>"
-    )
+    return f"{header}\n{body}\n<blockquote expandable>{details_html}</blockquote>"

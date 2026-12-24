@@ -35,7 +35,10 @@ def test_briefing_html_uses_du_form_and_expandable_block() -> None:
         heading="Ihr Morgen-Briefing für Sie",
     )
     assert "<b>🚆 Mobility &amp; Wetter" in html_out
-    assert "dein Morgen-Briefing für dich" in html_out or "Morgen-Briefing für dich" in html_out
+    assert (
+        "dein Morgen-Briefing für dich" in html_out
+        or "Morgen-Briefing für dich" in html_out
+    )
     assert "für Sie" not in html_out
     assert "<blockquote expandable>" in html_out
     assert "S6 Zorneding" in html_out
