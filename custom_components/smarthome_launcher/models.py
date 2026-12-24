@@ -94,7 +94,9 @@ class UpdateStoreItem:
         avail = bool(raw.get("update_available", False))
         if nightly_vs_stable:
             avail = False
-            if not status_message or inst_ver not in status_message:
+            if not status_message or (
+                inst_ver is not None and inst_ver not in status_message
+            ):
                 status_message = f"Nightly build ({inst_ver}) · latest stable {lat_ver}"
         elif not avail and inst_ver and lat_ver and inst_ver != lat_ver:
             avail = True

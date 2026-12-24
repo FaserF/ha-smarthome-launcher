@@ -235,6 +235,7 @@ async def test_update_entity_attributes_and_install_error(hass: HomeAssistant) -
         "install_method": "adb_pm",
         "last_error": "disk full",
         "last_checked": "2026-12-24T06:30:00Z",
+        "cached": True,
     }
 
     assert coord.hub.companion is not None

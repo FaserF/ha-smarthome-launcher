@@ -267,10 +267,10 @@ class CompanionClient:
             ) as dl:
                 dl.raise_for_status()
                 apk_bytes = await dl.read()
-            headers = self._auth_headers()
+            headers = self._headers()
             headers["Content-Type"] = "application/vnd.android.package-archive"
             async with self._session.post(
-                f"{self.base_url}/api/v1/install",
+                f"{self._base_url}/api/v1/install",
                 data=apk_bytes,
                 headers=headers,
                 timeout=aiohttp.ClientTimeout(total=120),

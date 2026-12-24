@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from typing import Any
+from typing import Any, cast
 
 import voluptuous as vol
 from homeassistant.core import (
@@ -227,7 +227,11 @@ def async_register_handoff_services(hass: HomeAssistant) -> None:
         results: list[dict[str, Any]] = []
         for client in clients:
             results.append(await client.send_handoff(payload))
-        return results[0] if len(results) == 1 else {"results": results}
+        return (
+            results[0]
+            if len(results) == 1
+            else cast(ServiceResponse, {"results": results})
+        )
 
     async def _handle_handoff_proximity(call: ServiceCall) -> ServiceResponse:
         clients = resolve_media_hub_clients(hass, call.data.get("entry_id"))
@@ -235,7 +239,11 @@ def async_register_handoff_services(hass: HomeAssistant) -> None:
         results: list[dict[str, Any]] = []
         for client in clients:
             results.append(await client.report_proximity(payload))
-        return results[0] if len(results) == 1 else {"results": results}
+        return (
+            results[0]
+            if len(results) == 1
+            else cast(ServiceResponse, {"results": results})
+        )
 
     hass.services.async_register(
         DOMAIN,
