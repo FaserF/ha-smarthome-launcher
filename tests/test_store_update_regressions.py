@@ -16,7 +16,9 @@ from custom_components.smarthome_launcher.const import (
     DOMAIN,
 )
 from custom_components.smarthome_launcher.mcp_tools import build_launcher_mcp_core
-from custom_components.smarthome_launcher.media_hub_coordinator import MediaHubCoordinator
+from custom_components.smarthome_launcher.media_hub_coordinator import (
+    MediaHubCoordinator,
+)
 from custom_components.smarthome_launcher.models import LauncherState
 from custom_components.smarthome_launcher.repairs import async_create_fix_flow
 from custom_components.smarthome_launcher.switch import PrivateDnsSwitchEntity
@@ -131,6 +133,7 @@ async def test_repairs_restart_required_returns_custom_flow(hass: HomeAssistant)
 @pytest.mark.asyncio
 async def test_media_hub_coordinator_handles_state_snapshot(hass: HomeAssistant) -> None:
     import asyncio
+
     import aiohttp
 
     entry = MockConfigEntry(

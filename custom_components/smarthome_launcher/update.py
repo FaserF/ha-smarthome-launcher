@@ -68,7 +68,7 @@ async def async_setup_entry(
 
 
 class SmartHomeLauncherAppUpdateEntity(
-    SmartHomeLauncherEntity, RestoreEntity, UpdateEntity
+    SmartHomeLauncherEntity, UpdateEntity, RestoreEntity
 ):
     """Represents a single installed/enabled app inside the device Update Store."""
 
