@@ -14,3 +14,11 @@ frontend/node_modules/
 .env.local
 *.pem
 *.key
+
+# Crash dumps & core artifacts
+core
+core.[0-9]*
+*.core
+hs_err_pid*
+replay_pid*
+*.tsbuildinfo
