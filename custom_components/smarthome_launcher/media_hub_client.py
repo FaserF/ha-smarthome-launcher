@@ -110,6 +110,30 @@ class MediaHubApiClient:
         res = await self._request("GET", "/api/v1/cast/devices")
         return list(res.get("devices") or [])
 
+    async def get_handoff_targets(self) -> dict[str, Any]:
+        """List deduplicated universal handoff targets and device groups."""
+        return await self._request("GET", "/api/v1/handoff/targets")
+
+    async def send_handoff(self, payload: dict[str, Any]) -> dict[str, Any]:
+        """Dispatch a universal handoff payload to one or more targets."""
+        return await self._request("POST", "/api/v1/handoff", json_body=payload)
+
+    async def control_handoff(self, payload: dict[str, Any]) -> dict[str, Any]:
+        """Send a playback or session control command for an active handoff."""
+        return await self._request(
+            "POST", "/api/v1/handoff/control", json_body=payload
+        )
+
+    async def pull_handoff(self, payload: dict[str, Any]) -> dict[str, Any]:
+        """Request Pull-to-Here transfer from another active device."""
+        return await self._request("POST", "/api/v1/handoff/pull", json_body=payload)
+
+    async def report_proximity(self, payload: dict[str, Any]) -> dict[str, Any]:
+        """Report a user room/proximity transition for handoff suggestions."""
+        return await self._request(
+            "POST", "/api/v1/handoff/proximity", json_body=payload
+        )
+
     async def cast_play(self, device_id: str, title: str) -> dict[str, Any]:
         """Start casting the Media Hub audio stream to a Cast device."""
         return await self._request(

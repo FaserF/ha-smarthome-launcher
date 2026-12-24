@@ -10,6 +10,12 @@ from homeassistant.core import HomeAssistant, callback
 
 from .briefing import build_briefing_context
 from .const import DATA_COORDINATOR_MAP, DOMAIN
+from .exceptions import CannotConnect, InvalidAuth
+from .handoff import (
+    HANDOFF_PAYLOAD_SCHEMA,
+    build_handoff_payload,
+    resolve_media_hub_clients,
+)
 from .ws_sync import async_load_ambient_settings, async_save_ambient_settings
 
 
@@ -174,3 +180,76 @@ async def ws_device_action(
         )
         return
     connection.send_result(msg["id"], {"ok": True})
+
+
+@_ws(
+    {
+        vol.Required("type"): f"{DOMAIN}/handoff_targets",
+        vol.Optional("entry_id"): str,
+    }
+)
+@websocket_api.async_response
+async def ws_handoff_targets(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Return deduplicated universal handoff targets from Media Hub."""
+    try:
+        clients = resolve_media_hub_clients(hass, msg.get("entry_id"))
+    except CannotConnect as exc:
+        connection.send_error(msg["id"], "not_found", str(exc))
+        return
+    try:
+        result = await clients[0].get_handoff_targets()
+    except InvalidAuth as exc:
+        connection.send_error(msg["id"], "unauthorized", str(exc))
+        return
+    except CannotConnect as exc:
+        connection.send_error(msg["id"], "media_hub_error", str(exc))
+        return
+    response = result if "ok" in result else {"ok": True, **result}
+    connection.send_result(msg["id"], response)
+
+
+@_ws(
+    {
+        vol.Required("type"): f"{DOMAIN}/handoff_send",
+        vol.Optional("entry_id"): str,
+        vol.Required("payload"): HANDOFF_PAYLOAD_SCHEMA,
+    }
+)
+@websocket_api.async_response
+async def ws_handoff_send(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Dispatch a universal handoff payload via Media Hub."""
+    try:
+        clients = resolve_media_hub_clients(hass, msg.get("entry_id"))
+    except CannotConnect as exc:
+        connection.send_error(msg["id"], "not_found", str(exc))
+        return
+    payload = build_handoff_payload(dict(msg["payload"]))
+    try:
+        result = await clients[0].send_handoff(payload)
+    except InvalidAuth as exc:
+        connection.send_error(msg["id"], "unauthorized", str(exc))
+        return
+    except CannotConnect as exc:
+        connection.send_error(msg["id"], "media_hub_error", str(exc))
+        return
+    response = result if "ok" in result else {"ok": True, **result}
+    connection.send_result(msg["id"], response)
+
+
+UI_WS_HANDLERS = (
+    ws_devices_snapshot,
+    ws_ambient_config,
+    ws_ambient_payload,
+    ws_briefing_context,
+    ws_device_action,
+    ws_handoff_targets,
+    ws_handoff_send,
+)

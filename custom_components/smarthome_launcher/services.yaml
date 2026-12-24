@@ -300,3 +300,157 @@ transfer_playlist:
       name: Tracks
       selector:
         object:
+handoff:
+  name: Universal handoff
+  description: Dispatch a universal cross-device handoff payload via Media Hub.
+  fields:
+    entry_id:
+      name: Media Hub entry ID
+      selector:
+        text:
+    kind:
+      name: Content kind
+      required: true
+      selector:
+        select:
+          options:
+            - music_audio
+            - video_youtube
+            - cinema_video
+            - live_tv
+            - camera_stream
+            - virtual_app
+            - web_url
+            - clipboard_text
+            - shared_file
+            - screen_mirror
+            - voice_call
+            - continuity_camera
+    title:
+      name: Title
+      selector:
+        text:
+    target_ids:
+      name: Target IDs
+      selector:
+        object:
+    forced_protocol:
+      name: Forced protocol
+      selector:
+        select:
+          options:
+            - faserf_peer
+            - server_relay
+            - google_cast
+            - matter_casting
+            - airplay_2
+            - dlna_upnp
+            - home_assistant
+    item_id:
+      name: Item ID
+      selector:
+        text:
+    video_id:
+      name: Video ID
+      selector:
+        text:
+    stream_url:
+      name: Stream URL
+      selector:
+        text:
+    position_ms:
+      name: Position (ms)
+      selector:
+        number:
+          min: 0
+          mode: box
+    audio_stream_index:
+      name: Audio stream index
+      selector:
+        number:
+          min: 0
+          mode: box
+    subtitle_stream_index:
+      name: Subtitle stream index
+      selector:
+        number:
+          min: 0
+          mode: box
+    virtual_app_id:
+      name: Virtual app ID
+      selector:
+        text:
+    virtual_app_route:
+      name: Virtual app route
+      selector:
+        text:
+    virtual_app_state_json:
+      name: Virtual app state (JSON)
+      selector:
+        text:
+    web_url:
+      name: Web URL
+      selector:
+        text:
+    clipboard_text:
+      name: Clipboard text
+      selector:
+        text:
+    together_room_id:
+      name: Together room ID
+      selector:
+        text:
+    pause_source_on_success:
+      name: Pause source on success
+      default: true
+      selector:
+        boolean:
+handoff_proximity:
+  name: Report handoff proximity
+  description: Report a room transition to Media Hub for proximity handoff suggestions or auto-switching.
+  fields:
+    entry_id:
+      name: Media Hub entry ID
+      selector:
+        text:
+    room:
+      name: Room
+      required: true
+      selector:
+        text:
+    user_id:
+      name: User ID
+      selector:
+        text:
+    person_entity_id:
+      name: Person entity
+      selector:
+        entity:
+          domain: person
+    source_entity_id:
+      name: Source tracker entity
+      selector:
+        entity:
+    previous_room:
+      name: Previous room
+      selector:
+        text:
+    confidence:
+      name: Confidence
+      selector:
+        number:
+          min: 0
+          max: 1
+          step: 0.05
+    source:
+      name: Source
+      selector:
+        text:
+    device_id:
+      name: Device ID
+      selector:
+        text:
+    auto_switch:
+      name: Auto switch
+      selector:
+        boolean:

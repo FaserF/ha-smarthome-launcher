@@ -209,6 +209,8 @@ SERVICE_CREATE_TOGETHER_SESSION: Final = "create_together_session"
 SERVICE_JOIN_TOGETHER_SESSION: Final = "join_together_session"
 SERVICE_TRANSFER_PLAYLIST: Final = "transfer_playlist"
 SERVICE_PLAY_DEEP_LINK: Final = "play_deep_link"
+SERVICE_HANDOFF: Final = "handoff"
+SERVICE_HANDOFF_PROXIMITY: Final = "handoff_proximity"
 
 # Redaction keys for diagnostics & repair issues (HA 2026.12+)
 ISSUE_KEYS_TO_REDACT: Final = frozenset(

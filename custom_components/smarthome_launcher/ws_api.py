@@ -25,14 +25,7 @@ from .const import (
     MAX_HOME_TEXT_LEN,
     WS_PROTOCOL_VERSION,
 )
-from .ws_api_handlers import (
-    _ws,
-    ws_ambient_config,
-    ws_ambient_payload,
-    ws_briefing_context,
-    ws_device_action,
-    ws_devices_snapshot,
-)
+from .ws_api_handlers import UI_WS_HANDLERS, _ws
 from .ws_sync import (
     async_get_synced_settings,
     async_list_backups,
@@ -74,11 +67,8 @@ def async_register_ws_commands(hass: HomeAssistant) -> None:
     for prefix in (DOMAIN, LEGACY_WS_PREFIX):
         _register_for_prefix(hass, prefix)
 
-    websocket_api.async_register_command(hass, ws_devices_snapshot)
-    websocket_api.async_register_command(hass, ws_ambient_config)
-    websocket_api.async_register_command(hass, ws_ambient_payload)
-    websocket_api.async_register_command(hass, ws_briefing_context)
-    websocket_api.async_register_command(hass, ws_device_action)
+    for handler in UI_WS_HANDLERS:
+        websocket_api.async_register_command(hass, handler)
     hass.data[DATA_WS_REGISTERED] = True
 
 

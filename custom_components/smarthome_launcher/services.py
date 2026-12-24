@@ -45,6 +45,7 @@ from .const import (
     SERVICE_UNINSTALL_APP,
 )
 from .exceptions import CannotConnect, PrivilegedActionDisabled
+from .handoff import async_register_handoff_services
 from .ws_api import async_send_device_command
 from .ws_sync import async_save_synced_settings
 
@@ -410,4 +411,5 @@ def async_register_services(hass: HomeAssistant) -> None:
             }
         ),
     )
+    async_register_handoff_services(hass)
     hass.data[DATA_SERVICES_REGISTERED] = True
