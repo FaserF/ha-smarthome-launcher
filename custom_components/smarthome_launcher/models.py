@@ -2,8 +2,22 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
+
+_COMMIT_HASH_RE = re.compile(r"^[0-9a-fA-F]{7,40}$")
+
+
+def _is_commit_hash(version: str | None) -> bool:
+    return bool(version and _COMMIT_HASH_RE.match(version.strip()))
+
+
+def _is_semver_like(version: str | None) -> bool:
+    if not version:
+        return False
+    cleaned = version.strip().lstrip("vV")
+    return "." in cleaned and any(ch.isdigit() for ch in cleaned)
 
 from .const import (
     DEFAULT_AMBILIGHT_MODE,
@@ -70,8 +84,20 @@ class UpdateStoreItem:
         )
         if progress is not None:
             progress = max(0, min(100, progress))
+        status_message = _opt_str(raw.get("status_message") or raw.get("status"))
+        nightly_vs_stable = (
+            _is_commit_hash(inst_ver)
+            and not _is_commit_hash(lat_ver)
+            and _is_semver_like(lat_ver)
+        )
         avail = bool(raw.get("update_available", False))
-        if not avail and inst_ver and lat_ver and inst_ver != lat_ver:
+        if nightly_vs_stable:
+            avail = False
+            if not status_message or inst_ver not in status_message:
+                status_message = (
+                    f"Nightly build ({inst_ver}) · latest stable {lat_ver}"
+                )
+        elif not avail and inst_ver and lat_ver and inst_ver != lat_ver:
             avail = True
         return cls(
             item_id=item_id,
@@ -88,7 +114,7 @@ class UpdateStoreItem:
             installed=installed,
             enabled=enabled,
             phase=_opt_str(raw.get("phase")),
-            status_message=_opt_str(raw.get("status_message") or raw.get("status")),
+            status_message=status_message,
             install_method=_opt_str(raw.get("install_method")),
             last_error=_opt_str(raw.get("last_error") or raw.get("error")),
             last_checked=_opt_str(raw.get("last_checked") or raw.get("updated_at")),

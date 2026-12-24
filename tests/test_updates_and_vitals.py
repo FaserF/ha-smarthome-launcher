@@ -113,6 +113,29 @@ def test_update_store_item_aliases_and_ha_fleet_exclusion() -> None:
     assert item.last_checked == "2026-12-24T06:15:00Z"
 
 
+def test_update_store_item_nightly_hash_vs_semver(hass: HomeAssistant) -> None:
+    """Nightly commit hash vs stable semver must not flag an update or mismatch entity state."""
+    item = UpdateStoreItem.from_dict(
+        {
+            "id": "eden",
+            "name": "Eden Emulator",
+            "source": "forgejo",
+            "installed_version": "7855488",
+            "latest_version": "0.2.1",
+            "update_available": True,
+        }
+    )
+    assert item is not None
+    assert item.update_available is False
+    assert item.status_message == "Nightly build (7855488) · latest stable 0.2.1"
+
+    coord = _make_coordinator(hass)
+    coord.data.updates["eden"] = item
+    entity = SmartHomeLauncherAppUpdateEntity(coord, "eden")
+    assert entity.installed_version == "7855488"
+    assert entity.latest_version == "7855488"
+
+
 def test_coordinator_apply_update_progress_lifecycle(hass: HomeAssistant) -> None:
     """apply_update_progress patches progress, status fields, errors, and completion."""
     coord = _make_coordinator(hass)

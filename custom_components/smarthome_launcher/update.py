@@ -81,6 +81,8 @@ class SmartHomeLauncherAppUpdateEntity(SmartHomeLauncherEntity, UpdateEntity):
         item = self._item
         if item is None:
             return None
+        if not item.update_available:
+            return item.installed_version or item.latest_version
         return item.latest_version or item.installed_version
 
     @property
