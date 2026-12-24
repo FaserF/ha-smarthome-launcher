@@ -49,8 +49,52 @@ export interface AmbientSettings {
   dim_level: number;
 }
 
+export interface AmbientWallpaper {
+  url: string;
+  title: string;
+  source: string;
+  reason?: string;
+  theme?: string;
+}
+
+export interface AmbientInsightCard {
+  category: string;
+  icon?: string;
+  title: string;
+  subtitle: string;
+  accent_hex?: string;
+  qr_url?: string;
+}
+
+export interface AmbientHourlyForecast {
+  time: string;
+  icon: string;
+  temp: string;
+}
+
+export interface AmbientScreensaverPayload {
+  ok: boolean;
+  fallback?: boolean;
+  settings?: Partial<AmbientSettings> & {
+    dim_percent?: number;
+    ken_burns?: boolean;
+    oled_shift?: boolean;
+    show_smarthome?: boolean;
+    show_agents?: boolean;
+    subreddits?: string;
+  };
+  wallpapers?: AmbientWallpaper[];
+  insights?: AmbientInsightCard[];
+  kpis?: string[];
+  weather_formatted?: string;
+  weather_subtitle?: string;
+  hourly_forecast?: AmbientHourlyForecast[];
+  commute_status?: string;
+}
+
 export interface HassLike {
   states: Record<string, { entity_id: string; state: string; attributes: Record<string, unknown> }>;
+  entities?: Record<string, { hidden?: boolean; hidden_by?: string | null; area_id?: string | null }>;
   callWS: <T = unknown>(msg: Record<string, unknown>) => Promise<T>;
   callService: (domain: string, service: string, data?: Record<string, unknown>) => Promise<unknown>;
   language?: string;

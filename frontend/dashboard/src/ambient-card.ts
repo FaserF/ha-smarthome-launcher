@@ -1,15 +1,26 @@
-import { LitElement, type PropertyValues, html } from "lit";
+import { LitElement, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
-import type { AmbientSettings, HassLike } from "../../types";
-import { SCENARIO_LABELS } from "./ambient-scenarios";
+import type {
+  AmbientScreensaverPayload,
+  AmbientSettings,
+  AmbientWallpaper,
+  HassLike,
+} from "../../types";
+import { acquireHaChromeHiding, isEditMode, isInPanelView } from "./ambient-chrome";
+import { renderAmbientView } from "./ambient-render";
+import { SCENARIO_CYCLE, type TvScenario } from "./ambient-scenarios";
 import {
   type AmbientCardConfig,
   type AmbientSnapshot,
+  FALLBACK_WALLPAPERS,
   OFFLINE_EVENT_NAME,
-  OFFLINE_PILL_TEXT,
   buildAmbientSnapshot,
+  buildInsightCards,
+  buildKpis,
+  isGermanLocale,
   isHaOffline,
   isKioskLocation,
+  normalizeWallpapers,
 } from "./ambient-snapshot";
 import { ambientCardStyles } from "./ambient-styles";
 
@@ -21,236 +32,366 @@ declare global {
   }
 }
 
+const CACHE_KEY = "smarthome_tv_ambient_v1";
+
+interface CachedState {
+  payload?: AmbientScreensaverPayload;
+  settings?: Partial<AmbientSettings>;
+  snapshot?: AmbientSnapshot;
+}
+
 @customElement("smarthome-launcher-ambient-card")
 export class SmartHomeLauncherAmbientCard extends LitElement {
   static styles = ambientCardStyles;
 
   @property({ attribute: false }) public hass?: HassLike;
   @property({ type: Boolean, reflect: true }) public panel = false;
+
   @state() private _cfg: AmbientCardConfig = {};
-  @state() private _now = new Date();
   @state() private _settings: Partial<AmbientSettings> = {};
+  @state() private _payload?: AmbientScreensaverPayload;
+  @state() private _now = new Date();
   @state() private _offline = false;
-  @state() private _wallpaperIndex = 0;
+  @state() private _bgIdx = 0;
+  @state() private _showingA = true;
+  @state() private _urlA = FALLBACK_WALLPAPERS[0].url;
+  @state() private _urlB = "";
+  @state() private _deckIdx = 0;
+  @state() private _secKpiPage = 0;
+  @state() private _shift = { x: 0, y: 0 };
+  @state() private _manualScenario?: string;
 
   private _lastSnapshot?: AmbientSnapshot;
-  private _clockTimer?: number;
+  private _timers: number[] = [];
   private _refreshTimer?: number;
   private _wallpaperTimer?: number;
+  private _releaseChrome?: () => void;
+  private _loadedOnce = false;
+  private _legacyPayloadUnsupported = false;
+
   private readonly _onOfflineChange = (ev: Event): void => {
     const detail = (ev as CustomEvent<{ offline?: boolean }>).detail;
     this._offline = detail?.offline ?? isHaOffline(this.hass, window);
   };
 
+  private readonly _onCycle = (ev: Event): void => {
+    const dir = (ev as CustomEvent<{ dir?: number }>).detail?.dir ?? 1;
+    const cur =
+      this._manualScenario && SCENARIO_CYCLE.includes(this._manualScenario as TvScenario)
+        ? SCENARIO_CYCLE.indexOf(this._manualScenario as TvScenario)
+        : -1;
+    this._manualScenario = SCENARIO_CYCLE[(cur + dir + SCENARIO_CYCLE.length) % SCENARIO_CYCLE.length];
+  };
+
   public setConfig(config: AmbientCardConfig): void {
-    this._cfg = { ...config };
-    this._wallpaperIndex = 0;
-    this._resetTimers();
+    this._cfg = { ...(config ?? {}) };
+    this._bgIdx = 0;
+    const pool = this._pool();
+    if (pool[0]?.url) {
+      this._urlA = pool[0].url;
+      this._showingA = true;
+    }
+    this._resetDynamicTimers();
   }
 
   public getCardSize(): number {
-    return this._isKiosk() ? 10 : 4;
+    return this._isKiosk() ? 10 : 6;
   }
 
   public connectedCallback(): void {
     super.connectedCallback();
     this._offline = isHaOffline(this.hass, window);
+    this._hydrateCache();
+    this._syncKioskClass();
+
+    if (this._shouldHideChrome()) {
+      this._releaseChrome = acquireHaChromeHiding(document);
+    }
+
     window.addEventListener(OFFLINE_EVENT_NAME, this._onOfflineChange);
-    this._clockTimer = window.setInterval(() => {
-      this._now = new Date();
-    }, 1000);
-    this._resetTimers();
-    void this._loadSettings();
+    window.addEventListener("smarthome-tv-cycle-scenario", this._onCycle);
+    window.addEventListener("hermes-tv-cycle-scenario", this._onCycle);
+
+    this._timers.push(
+      window.setInterval(() => {
+        this._now = new Date();
+      }, 1000),
+      window.setInterval(() => {
+        this._deckIdx += 2;
+      }, 28000),
+      window.setInterval(() => {
+        this._secKpiPage += 1;
+      }, 15000),
+      window.setInterval(() => {
+        if (this._payload?.settings?.oled_shift ?? true) {
+          this._shift = {
+            x: Math.round((Math.random() - 0.5) * 10),
+            y: Math.round((Math.random() - 0.5) * 6),
+          };
+        }
+      }, 60000)
+    );
+
+    this._resetDynamicTimers();
+    if (this.hass && !this._loadedOnce) {
+      void this._fetchPayload();
+    }
   }
 
   public disconnectedCallback(): void {
     super.disconnectedCallback();
     window.removeEventListener(OFFLINE_EVENT_NAME, this._onOfflineChange);
-    if (this._clockTimer !== undefined) window.clearInterval(this._clockTimer);
+    window.removeEventListener("smarthome-tv-cycle-scenario", this._onCycle);
+    window.removeEventListener("hermes-tv-cycle-scenario", this._onCycle);
+    this._timers.forEach((id) => window.clearInterval(id));
+    this._timers = [];
     if (this._refreshTimer !== undefined) window.clearInterval(this._refreshTimer);
     if (this._wallpaperTimer !== undefined) window.clearInterval(this._wallpaperTimer);
-    this._clockTimer = undefined;
     this._refreshTimer = undefined;
     this._wallpaperTimer = undefined;
+    this._releaseChrome?.();
+    this._releaseChrome = undefined;
   }
 
-  private _resetTimers(): void {
-    if (this._refreshTimer !== undefined) window.clearInterval(this._refreshTimer);
-    if (this._wallpaperTimer !== undefined) window.clearInterval(this._wallpaperTimer);
-    this._refreshTimer = undefined;
-    this._wallpaperTimer = undefined;
-    if (!this.isConnected) return;
-
-    const refreshSec = Math.max(5, Number(this._cfg.refresh_sec ?? 30) || 30);
-    this._refreshTimer = window.setInterval(() => {
-      this._now = new Date();
-      if (!this._isOffline()) void this._loadSettings();
-    }, refreshSec * 1000);
-
-    const wpList = this._getWallpapers();
-    if (wpList.length > 1) {
-      const wpSec = Math.max(
-        5,
-        Number(this._cfg.wallpaper_interval_sec ?? this._settings.interval_seconds ?? 60) || 60
-      );
-      this._wallpaperTimer = window.setInterval(() => {
-        const list = this._getWallpapers();
-        if (list.length > 1) {
-          this._wallpaperIndex = (this._wallpaperIndex + 1) % list.length;
-        }
-      }, wpSec * 1000);
+  protected updated(changed: PropertyValues<this>): void {
+    super.updated(changed);
+    this._syncKioskClass();
+    if (changed.has("hass") && this.hass && !this._loadedOnce && !this._isOffline()) {
+      void this._fetchPayload();
+    }
+    if (changed.has("panel")) {
+      if (this._shouldHideChrome() && !this._releaseChrome) {
+        this._releaseChrome = acquireHaChromeHiding(document);
+      } else if (!this._shouldHideChrome() && this._releaseChrome) {
+        this._releaseChrome();
+        this._releaseChrome = undefined;
+      }
     }
   }
 
-  private _getWallpapers(): string[] {
-    if (this._cfg.wallpapers?.length) return this._cfg.wallpapers;
-    if (this._settings.custom_url) return [this._settings.custom_url];
-    return [];
+  protected willUpdate(changed: PropertyValues<this>): void {
+    super.willUpdate(changed);
+    if (!this._isOffline() && this.hass) {
+      this._lastSnapshot = buildAmbientSnapshot(this._cfg, this.hass, this._now, this._manualScenario);
+      this._persistCache();
+    } else if (!this._lastSnapshot) {
+      this._lastSnapshot = buildAmbientSnapshot(this._cfg, undefined, this._now, this._manualScenario);
+    }
   }
 
   private _isKiosk(): boolean {
-    return this.panel || isKioskLocation(window.location?.search ?? "");
+    const search = typeof window !== "undefined" ? window.location?.search ?? "" : "";
+    return this.panel || isKioskLocation(search) || isInPanelView(this);
+  }
+
+  private _shouldHideChrome(): boolean {
+    const search = typeof window !== "undefined" ? window.location?.search ?? "" : "";
+    return !isEditMode(search) && this._isKiosk();
+  }
+
+  private _syncKioskClass(): void {
+    const kiosk = this._isKiosk() && !isEditMode(window.location?.search ?? "");
+    this.classList.toggle("kiosk", kiosk);
   }
 
   private _isOffline(): boolean {
     return this._offline || isHaOffline(this.hass, window);
   }
 
-  private async _loadSettings(): Promise<void> {
-    if (!this.hass || this._isOffline()) return;
+  private _dimOpacity(): number {
+    if (this._cfg.dim_level !== undefined) {
+      const raw = Number(this._cfg.dim_level);
+      if (!Number.isNaN(raw)) return Math.min(0.95, Math.max(0, raw > 1 ? raw / 100 : raw));
+    }
+    if (this._settings.dim_level !== undefined) {
+      return Math.min(0.95, Math.max(0, Number(this._settings.dim_level) || 0));
+    }
+    if (this._payload?.settings?.dim_percent !== undefined) {
+      return Math.min(0.65, Math.max(0.08, this._payload.settings.dim_percent / 100)) * 0.42;
+    }
+    return 0.14;
+  }
+
+  private _pool(): AmbientWallpaper[] {
+    const cfgWalls = normalizeWallpapers(this._cfg.wallpapers);
+    if (cfgWalls.length > 0) return cfgWalls;
+    if (this._settings.custom_url) {
+      return [{ url: this._settings.custom_url, title: "", source: "Custom" }];
+    }
+    if (this._payload?.wallpapers?.length) return this._payload.wallpapers;
+    return FALLBACK_WALLPAPERS;
+  }
+
+  private _resetDynamicTimers(): void {
+    if (this._refreshTimer !== undefined) window.clearInterval(this._refreshTimer);
+    if (this._wallpaperTimer !== undefined) window.clearInterval(this._wallpaperTimer);
+    this._refreshTimer = undefined;
+    this._wallpaperTimer = undefined;
+    if (!this.isConnected) return;
+
+    const refreshSec = Math.max(10, Number(this._cfg.refresh_sec ?? 45) || 45);
+    this._refreshTimer = window.setInterval(() => {
+      if (!this._isOffline()) void this._fetchPayload();
+    }, refreshSec * 1000);
+
+    const wpSec = Math.max(
+      10,
+      Number(
+        this._cfg.wallpaper_interval_sec ??
+          this._settings.interval_seconds ??
+          this._payload?.settings?.interval_seconds ??
+          60
+      ) || 60
+    );
+    this._wallpaperTimer = window.setInterval(() => {
+      this._rotateWallpaper();
+    }, wpSec * 1000);
+  }
+
+  private _preload(url: string): void {
+    if (!url || typeof Image === "undefined") return;
+    const img = new Image();
+    img.src = url;
+  }
+
+  private _rotateWallpaper(): void {
+    const pool = this._pool();
+    if (pool.length <= 1) return;
+    this._bgIdx = (this._bgIdx + 1) % pool.length;
+    const nextUrl = pool[this._bgIdx].url;
+    this._preload(pool[(this._bgIdx + 1) % pool.length].url);
+    if (this._showingA) this._urlB = nextUrl;
+    else this._urlA = nextUrl;
+    this._showingA = !this._showingA;
+  }
+
+  private _hydrateCache(): void {
     try {
-      const res = await this.hass.callWS<{ ok: boolean; settings?: AmbientSettings }>({
+      const raw = window.localStorage.getItem(CACHE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as CachedState;
+      if (parsed.settings) this._settings = parsed.settings;
+      if (parsed.payload?.ok) {
+        this._payload = parsed.payload;
+        if (parsed.payload.wallpapers?.[0]?.url) this._urlA = parsed.payload.wallpapers[0].url;
+        if (parsed.payload.wallpapers?.[1]?.url) this._preload(parsed.payload.wallpapers[1].url);
+      }
+      if (parsed.snapshot && !this._lastSnapshot) {
+        this._lastSnapshot = parsed.snapshot;
+      }
+    } catch {
+      // Ignore storage errors.
+    }
+  }
+
+  private _persistCache(): void {
+    try {
+      const data: CachedState = {
+        payload: this._payload,
+        settings: this._settings,
+        snapshot: this._lastSnapshot,
+      };
+      window.localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+    } catch {
+      // Ignore quota/storage errors.
+    }
+  }
+
+  private async _fetchPayload(): Promise<void> {
+    if (!this.hass || this._isOffline()) return;
+    this._loadedOnce = true;
+
+    try {
+      const res = await this.hass.callWS<{ ok?: boolean; settings?: AmbientSettings }>({
         type: "smarthome_launcher/ambient_config",
       });
       if (res?.settings) {
         this._settings = res.settings;
-        this._resetTimers();
+        this._resetDynamicTimers();
       }
     } catch {
-      // Optional server settings; fall back to card config.
+      // Optional settings command; fall back to card config.
     }
-  }
 
-  protected willUpdate(changed: PropertyValues<this>): void {
-    super.willUpdate(changed);
-    const offline = this._isOffline();
-    if (!offline && this.hass) {
-      this._lastSnapshot = buildAmbientSnapshot(this._cfg, this.hass, this._now);
-    } else if (!this._lastSnapshot) {
-      this._lastSnapshot = buildAmbientSnapshot(this._cfg, undefined, this._now);
+    if (!this._legacyPayloadUnsupported) {
+      try {
+        const legacy = await this.hass.callWS<AmbientScreensaverPayload>({
+          type: "hermes_agent/tv_screensaver",
+        });
+        if (legacy?.ok) {
+          this._payload = legacy;
+          const first = legacy.wallpapers?.[0]?.url;
+          if (first && (!this._urlA || this._urlA === FALLBACK_WALLPAPERS[0].url)) {
+            this._urlA = first;
+          }
+          if (legacy.wallpapers?.[1]?.url) this._preload(legacy.wallpapers[1].url);
+        }
+      } catch (err) {
+        if ((err as { code?: string })?.code === "unknown_command") {
+          this._legacyPayloadUnsupported = true;
+        }
+      }
     }
+
+    this._persistCache();
   }
 
   protected render() {
-    const locale = this._cfg.locale || this.hass?.language || "en";
-    const showSeconds = this._cfg.show_seconds ?? this._settings.show_seconds ?? false;
-    const timeStr = this._now.toLocaleTimeString(locale, {
-      hour: "2-digit",
-      minute: "2-digit",
-      ...(showSeconds ? { second: "2-digit" } : {}),
+    const locale = this._cfg.locale || this.hass?.language || "de-DE";
+    const isDe = isGermanLocale(locale);
+    const snap =
+      this._lastSnapshot ??
+      buildAmbientSnapshot(this._cfg, this.hass, this._now, this._manualScenario);
+    const showSeconds =
+      this._cfg.show_seconds ?? this._settings.show_seconds ?? this._payload?.settings?.show_seconds ?? false;
+    const showWeather = this._settings.show_weather ?? this._payload?.settings?.show_weather ?? true;
+    const showSmarthome = this._settings.show_energy ?? this._payload?.settings?.show_smarthome ?? true;
+    const showMedia = this._settings.show_media ?? this._payload?.settings?.show_media ?? true;
+    const energySaver = this._settings.energy_saver ?? this._payload?.settings?.energy_saver ?? true;
+
+    const pool = this._pool();
+    const activeWp = pool[this._bgIdx % pool.length];
+    const kb = !energySaver && (this._payload?.settings?.ken_burns ?? true) && snap.scenario !== "night-clock";
+    const useMediaBg = snap.scenario === "media" && Boolean(snap.media?.picture);
+    const insights = buildInsightCards(snap, this._payload, isDe, this._cfg.commute_label);
+    const cardCount = snap.scenario === "news" ? 3 : 2;
+    const cards = Array.from(
+      { length: Math.min(cardCount, insights.length) },
+      (_, idx) => insights[(this._deckIdx + idx) % insights.length]
+    );
+    const { pinned, secondary } = buildKpis(snap, this._payload, { showSmarthome, showMedia, isDe });
+    const secPages = Math.max(1, Math.ceil(secondary.length / 3));
+    const secSlice = secondary.slice((this._secKpiPage % secPages) * 3, (this._secKpiPage % secPages) * 3 + 3);
+
+    return renderAmbientView({
+      snap,
+      isDe,
+      offline: this._isOffline(),
+      hhmm: this._now.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" }),
+      sec: `:${String(this._now.getSeconds()).padStart(2, "0")}`,
+      showSeconds,
+      dateStr: this._now.toLocaleDateString(locale, {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      }),
+      showWeather,
+      showMedia,
+      bgA: useMediaBg ? snap.media!.picture! : this._urlA,
+      bgB: useMediaBg ? snap.media!.picture! : this._urlB,
+      showingA: this._showingA,
+      kb,
+      useMediaBg,
+      dimOpacity: snap.scenario === "night-clock" ? 0.58 : this._dimOpacity(),
+      shift: this._shift,
+      payload: this._payload,
+      cards,
+      pinned,
+      secSlice,
+      creditText: [activeWp?.reason, activeWp?.title, activeWp?.source].filter(Boolean).join(" • "),
+      hourly: (this._payload?.hourly_forecast ?? []).slice(0, snap.scenario === "morning" ? 5 : 4),
     });
-    const dateStr = this._now.toLocaleDateString(locale, {
-      weekday: "long",
-      day: "numeric",
-      month: "long",
-    });
-
-    const offline = this._isOffline();
-    const snap = this._lastSnapshot ?? buildAmbientSnapshot(this._cfg, this.hass, this._now);
-    const kiosk = this._isKiosk();
-    const wpList = this._getWallpapers();
-    const bg = wpList.length ? wpList[this._wallpaperIndex % wpList.length] : undefined;
-    const rawDim = this._cfg.dim_level ?? this._settings.dim_level ?? 0;
-    const dim = Math.min(0.95, Math.max(0, Number(rawDim) || 0));
-
-    return html`
-      <div
-        class="frame ${kiosk ? "kiosk" : ""}"
-        style=${bg ? `background-image:url('${bg}')` : ""}
-      >
-        <div class="scrim"></div>
-        ${dim > 0 ? html`<div class="dim" style=${`opacity:${dim}`}></div>` : ""}
-        <div class="row">
-          <div>
-            <div class="clock">${timeStr}</div>
-            <div class="date">${dateStr}</div>
-          </div>
-          <div class="status-group">
-            ${offline
-              ? html`<span class="offline-pill" role="status" aria-live="polite">
-                  <span class="offline-dot"></span>${OFFLINE_PILL_TEXT}
-                </span>`
-              : ""}
-            <span class="badge">${SCENARIO_LABELS[snap.scenario]}</span>
-          </div>
-        </div>
-
-        <div class="chips">
-          ${snap.weather
-            ? html`<div class="chip">
-                <div class="chip-label">Weather</div>
-                <div class="chip-value">
-                  ${snap.weather.temp !== undefined ? `${snap.weather.temp}°` : snap.weather.state}
-                </div>
-              </div>`
-            : ""}
-          ${snap.rain
-            ? html`<div class="chip">
-                <div class="chip-label">Rain</div>
-                <div class="chip-value">${snap.rain.value} ${snap.rain.unit}</div>
-              </div>`
-            : ""}
-          ${snap.hasWarning
-            ? html`<div class="chip warning">
-                <div class="chip-label">Warning</div>
-                <div class="chip-value">Level ${snap.warning}</div>
-              </div>`
-            : ""}
-          ${snap.commute
-            ? html`<div
-                class="chip ${snap.commute.cancelled
-                  ? "alert"
-                  : snap.commute.delayed
-                    ? "warning"
-                    : ""}"
-              >
-                <div class="chip-label">Commute</div>
-                <div class="chip-value">
-                  ${snap.commute.value}${snap.commute.unit ? ` ${snap.commute.unit}` : ""}
-                </div>
-                ${snap.commute.cancelled
-                  ? html`<div class="chip-sub">Cancellation</div>`
-                  : snap.commute.delayed
-                    ? html`<div class="chip-sub">Delay</div>`
-                    : ""}
-              </div>`
-            : ""}
-          ${snap.media
-            ? html`<div class="chip">
-                <div class="chip-label">Now Playing</div>
-                <div class="chip-value">${snap.media.title}</div>
-                ${snap.media.artist ? html`<div class="chip-sub">${snap.media.artist}</div>` : ""}
-              </div>`
-            : ""}
-          ${snap.calendar
-            ? html`<div class="chip">
-                <div class="chip-label">Calendar</div>
-                <div class="chip-value">${snap.calendar.title}</div>
-              </div>`
-            : ""}
-          ${snap.energy
-            ? html`<div class="chip">
-                <div class="chip-label">Energy</div>
-                <div class="chip-value">${snap.energy.value} ${snap.energy.unit}</div>
-              </div>`
-            : ""}
-          <div class="chip">
-            <div class="chip-label">Lights On</div>
-            <div class="chip-value">${snap.lightsCount}</div>
-          </div>
-        </div>
-      </div>
-    `;
   }
 }
 

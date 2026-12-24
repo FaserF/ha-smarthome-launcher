@@ -1,15 +1,24 @@
-import type { HassLike } from "../../types";
+import type {
+  AmbientInsightCard,
+  AmbientScreensaverPayload,
+  AmbientWallpaper,
+  HassLike,
+} from "../../types";
 import {
   type MediaInfo,
+  type SortedCalendarInsight,
   type TvScenario,
   getActiveLights,
   getActiveMedia,
+  getSortedCalendarEvents,
   resolveActiveScenario,
 } from "./ambient-scenarios";
 
 export interface AmbientCardConfig {
   title?: string;
   locale?: string;
+  location_label?: string;
+  commute_label?: string;
   mode?: string;
   weather_entity?: string;
   rain_entity?: string;
@@ -25,7 +34,7 @@ export interface AmbientCardConfig {
   calendar_entities?: string[];
   excluded_lights?: string[];
   mode_helper_entity?: string;
-  wallpapers?: string[];
+  wallpapers?: Array<string | AmbientWallpaper>;
   wallpaper_interval_sec?: number;
   show_seconds?: boolean;
   dim_level?: number;
@@ -33,24 +42,83 @@ export interface AmbientCardConfig {
 }
 
 export interface AmbientSnapshot {
-  weather?: { temp?: string | number; state: string; condition?: string };
+  weather?: {
+    temp?: string | number;
+    state: string;
+    condition?: string;
+    icon: string;
+    label: string;
+    locationLabel: string;
+  };
   rain?: { value: string; unit: string };
   warning?: string;
   hasWarning: boolean;
-  commute?: { value: string; unit: string; delayed: boolean; cancelled: boolean };
-  energy?: { value: string; unit: string };
+  commute?: { value: string; unit: string; formatted: string; delayed: boolean; cancelled: boolean };
+  energy?: { value: string; unit: string; watts: number | null };
   media: MediaInfo | null;
   calendar?: { title: string; startTime?: string };
+  calendarEvents: SortedCalendarInsight[];
+  activeLights: string[];
   lightsCount: number;
   scenario: TvScenario;
+  isAuto: boolean;
   updatedAt: number;
 }
 
 export const OFFLINE_EVENT_NAME = "faserf-ha-offline-change";
 export const OFFLINE_PILL_TEXT = "HA startet neu / nicht erreichbar (letzter Stand)";
 
+export const FALLBACK_WALLPAPERS: AmbientWallpaper[] = [
+  {
+    url: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1920&q=85",
+    title: "Yosemite Valley Mist",
+    source: "Unsplash 4K",
+  },
+  {
+    url: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1920&q=85",
+    title: "Alpine Peaks",
+    source: "Unsplash 4K",
+  },
+  {
+    url: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1920&q=85",
+    title: "Orbital Earth Night",
+    source: "NASA / Unsplash",
+  },
+];
+
+export const COND_MAP: Record<string, [string, string, string]> = {
+  sunny: ["☀️", "Sonnig", "Sunny"],
+  "clear-night": ["🌙", "Sternenklar", "Clear night"],
+  clear: ["☀️", "Klar", "Clear"],
+  partlycloudy: ["⛅", "Teilw. bewölkt", "Partly cloudy"],
+  cloudy: ["☁️", "Bewölkt", "Cloudy"],
+  fog: ["🌫️", "Nebel", "Fog"],
+  rainy: ["🌧️", "Regen", "Rain"],
+  pouring: ["🌧️", "Starkregen", "Heavy rain"],
+  snowy: ["🌨️", "Schnee", "Snow"],
+  "snowy-rainy": ["🌨️", "Schneeregen", "Sleet"],
+  hail: ["🌨️", "Hagel", "Hail"],
+  lightning: ["⛈️", "Gewitter", "Thunderstorm"],
+  "lightning-rainy": ["⛈️", "Gewitter", "Thunderstorm"],
+  windy: ["💨", "Windig", "Windy"],
+  "windy-variant": ["💨", "Windig", "Windy"],
+};
+
+export function isGermanLocale(locale?: string): boolean {
+  return (locale ?? "").toLowerCase().startsWith("de");
+}
+
+export function formatWeatherCondition(
+  state: string | undefined,
+  isDe: boolean
+): [string, string] {
+  const entry = state ? COND_MAP[state] : undefined;
+  if (entry) return [entry[0], isDe ? entry[1] : entry[2]];
+  return ["🌤️", state ?? ""];
+}
+
 export function readStateValue(hass: HassLike | undefined, entityId?: string): string | undefined {
-  if (!entityId || !hass) return undefined;
+  if (!entityId || !hass?.states) return undefined;
   const st = hass.states[entityId];
   return st && st.state !== "unknown" && st.state !== "unavailable" ? st.state : undefined;
 }
@@ -77,49 +145,118 @@ export function isKioskLocation(search = ""): boolean {
 
 export function resolveEffectiveMode(
   cfg: AmbientCardConfig,
-  hass?: HassLike
+  hass?: HassLike,
+  manualOverride?: string
 ): string | undefined {
+  if (manualOverride && manualOverride !== "auto") return manualOverride;
   const helperMode = readStateValue(hass, cfg.mode_helper_entity);
   if (helperMode && helperMode !== "auto") return helperMode;
   if (cfg.mode && cfg.mode !== "auto") return cfg.mode;
   return undefined;
 }
 
+function resolveWarningText(
+  hass: HassLike | undefined,
+  entityId: string | undefined,
+  isDe: boolean
+): { warning?: string; hasWarning: boolean } {
+  if (!entityId || !hass?.states) return { hasWarning: false };
+  const st = hass.states[entityId];
+  if (!st || st.state === "unknown" || st.state === "unavailable") return { hasWarning: false };
+
+  const warnName =
+    typeof st.attributes?.warning_1_name === "string" ? st.attributes.warning_1_name.trim() : "";
+  if (warnName) {
+    return { warning: warnName, hasWarning: true };
+  }
+  const headline =
+    typeof st.attributes?.warning_1_headline === "string"
+      ? st.attributes.warning_1_headline.trim()
+      : "";
+  if (headline) {
+    return { warning: headline, hasWarning: true };
+  }
+
+  const raw = st.state.trim();
+  const norm = raw.toLowerCase();
+  if (!raw || norm === "0" || norm === "none" || norm === "off" || norm === "level 0") {
+    return { hasWarning: false };
+  }
+  if (/^\d+$/.test(raw)) {
+    const level = Number(raw);
+    if (level <= 0) return { hasWarning: false };
+    return {
+      warning: isDe ? `Wetterwarnung (Stufe ${level})` : `Weather warning (Level ${level})`,
+      hasWarning: true,
+    };
+  }
+  return { warning: raw, hasWarning: true };
+}
+
+export function normalizeWallpapers(
+  list: Array<string | AmbientWallpaper> | undefined
+): AmbientWallpaper[] {
+  if (!list?.length) return [];
+  return list
+    .map((item) =>
+      typeof item === "string" ? { url: item, title: "", source: "" } : item
+    )
+    .filter((item) => Boolean(item.url));
+}
+
 export function buildAmbientSnapshot(
   cfg: AmbientCardConfig,
   hass: HassLike | undefined,
-  now: Date
+  now: Date,
+  manualOverride?: string
 ): AmbientSnapshot {
+  const isDe = isGermanLocale(cfg.locale ?? hass?.language);
   const media = getActiveMedia(hass, cfg.media_entities ?? []);
-  const warning = readStateValue(hass, cfg.warning_entity);
-  const warningNorm = warning?.toLowerCase();
-  const hasWarning = Boolean(
-    warning && warningNorm !== "0" && warningNorm !== "none" && warningNorm !== "off"
-  );
-  const manual = resolveEffectiveMode(cfg, hass);
-  const { scenario } = resolveActiveScenario({
+  const { warning, hasWarning } = resolveWarningText(hass, cfg.warning_entity, isDe);
+
+  const powerEntity = cfg.power_entity ?? cfg.energy_entity;
+  const energyVal = readStateValue(hass, powerEntity);
+  const energyUnit = powerEntity
+    ? String(hass?.states[powerEntity]?.attributes?.unit_of_measurement ?? "W")
+    : "W";
+  const energyNum = energyVal !== undefined && !Number.isNaN(Number(energyVal))
+    ? Math.round(Number(energyVal))
+    : null;
+
+  const manual = resolveEffectiveMode(cfg, hass, manualOverride);
+  const { scenario, isAuto } = resolveActiveScenario({
     manual,
     hasMedia: media !== null,
     hasWarning,
     hour: now.getHours(),
+    powerWatts: energyNum ?? 0,
   });
 
   const weatherState = cfg.weather_entity ? hass?.states[cfg.weather_entity] : undefined;
-  const weather =
-    weatherState && weatherState.state !== "unknown" && weatherState.state !== "unavailable"
-      ? {
-          temp:
-            typeof weatherState.attributes?.temperature === "number" ||
-            typeof weatherState.attributes?.temperature === "string"
-              ? weatherState.attributes.temperature
-              : undefined,
-          state: weatherState.state,
-          condition:
-            typeof weatherState.attributes?.condition === "string"
-              ? weatherState.attributes.condition
-              : undefined,
-        }
-      : undefined;
+  let weather: AmbientSnapshot["weather"];
+  if (weatherState && weatherState.state !== "unknown" && weatherState.state !== "unavailable") {
+    const [icon, label] = formatWeatherCondition(weatherState.state, isDe);
+    const locationLabel =
+      cfg.location_label ??
+      (typeof weatherState.attributes?.friendly_name === "string"
+        ? weatherState.attributes.friendly_name
+        : "");
+    weather = {
+      temp:
+        typeof weatherState.attributes?.temperature === "number" ||
+        typeof weatherState.attributes?.temperature === "string"
+          ? weatherState.attributes.temperature
+          : undefined,
+      state: weatherState.state,
+      condition:
+        typeof weatherState.attributes?.condition === "string"
+          ? weatherState.attributes.condition
+          : undefined,
+      icon,
+      label,
+      locationLabel,
+    };
+  }
 
   const rainEntity = cfg.rain_entity ?? cfg.precipitation_entity;
   const rainVal = readStateValue(hass, rainEntity);
@@ -127,43 +264,50 @@ export function buildAmbientSnapshot(
     ? String(hass?.states[rainEntity]?.attributes?.unit_of_measurement ?? "%")
     : "%";
 
-  const powerEntity = cfg.power_entity ?? cfg.energy_entity;
-  const energyVal = readStateValue(hass, powerEntity);
-  const energyUnit = powerEntity
-    ? String(hass?.states[powerEntity]?.attributes?.unit_of_measurement ?? "W")
-    : "W";
-
   const commuteEntity = cfg.commute_entity ?? cfg.transit_entities?.[0];
-  const commuteVal = readStateValue(hass, commuteEntity);
+  const commuteVal = readStateValue(hass, commuteEntity)?.trim();
   const commuteUnit = commuteEntity
-    ? String(hass?.states[commuteEntity]?.attributes?.unit_of_measurement ?? "")
+    ? String(hass?.states[commuteEntity]?.attributes?.unit_of_measurement ?? "").trim()
     : "";
   const delayed = isFlagOn(hass, cfg.commute_delay_entity);
   const cancelled = isFlagOn(hass, cfg.commute_cancel_entity);
-  const commute =
-    commuteVal !== undefined || delayed || cancelled
-      ? {
-          value: commuteVal ?? (cancelled ? "Cancelled" : "Delayed"),
-          unit: commuteUnit,
-          delayed,
-          cancelled,
-        }
-      : undefined;
-
-  let calendar: AmbientSnapshot["calendar"];
-  for (const id of cfg.calendar_entities ?? []) {
-    const st = hass?.states[id];
-    if (!st || st.state === "unknown" || st.state === "unavailable") continue;
-    const msg = typeof st.attributes?.message === "string" ? st.attributes.message : undefined;
-    if (st.state === "on" || msg) {
-      calendar = {
-        title: msg ?? String(st.attributes?.friendly_name ?? id),
-        startTime:
-          typeof st.attributes?.start_time === "string" ? st.attributes.start_time : undefined,
-      };
-      break;
-    }
+  const commutePrefix = cfg.commute_label?.trim() || (isDe ? "Pendeln" : "Commute");
+  let commute: AmbientSnapshot["commute"];
+  if (commuteVal !== undefined || delayed || cancelled) {
+    const base = commuteVal
+      ? /^-?\d+([.,]\d+)?$/.test(commuteVal)
+        ? Number(commuteVal.replace(",", ".")) <= 0
+          ? isDe ? `${commutePrefix} jetzt!` : `${commutePrefix} now!`
+          : isDe
+            ? `${commutePrefix} in ${Math.round(Number(commuteVal.replace(",", ".")))} ${commuteUnit || "min"}`
+            : `${commutePrefix} in ${Math.round(Number(commuteVal.replace(",", ".")))} ${commuteUnit || "min"}`
+        : `${commutePrefix} ${commuteVal}`
+      : cancelled
+        ? isDe ? `${commutePrefix}: Ausfall` : `${commutePrefix}: Cancelled`
+        : isDe ? `${commutePrefix}: Verspätung` : `${commutePrefix}: Delayed`;
+    const suffix =
+      commuteVal && cancelled
+        ? isDe ? " · Ausfall" : " · Cancelled"
+        : commuteVal && delayed
+          ? isDe ? " · Versp." : " · Delayed"
+          : "";
+    commute = {
+      value: commuteVal ?? (cancelled ? "Cancelled" : "Delayed"),
+      unit: commuteUnit,
+      formatted: `${base}${suffix}`,
+      delayed,
+      cancelled,
+    };
   }
+
+  const calendarEvents = getSortedCalendarEvents(
+    hass,
+    cfg.calendar_entities ?? [],
+    now,
+    isDe
+  );
+  const firstCal = calendarEvents[0];
+  const activeLights = getActiveLights(hass, cfg.excluded_lights ?? []);
 
   return {
     weather,
@@ -171,11 +315,111 @@ export function buildAmbientSnapshot(
     warning,
     hasWarning,
     commute,
-    energy: energyVal !== undefined ? { value: energyVal, unit: energyUnit } : undefined,
+    energy: energyVal !== undefined ? { value: energyVal, unit: energyUnit, watts: energyNum } : undefined,
     media,
-    calendar,
-    lightsCount: getActiveLights(hass, cfg.excluded_lights ?? []).length,
+    calendar: firstCal ? { title: firstCal.title, startTime: firstCal.subtitle } : undefined,
+    calendarEvents,
+    activeLights,
+    lightsCount: activeLights.length,
     scenario,
+    isAuto,
     updatedAt: now.getTime(),
   };
+}
+
+export function buildInsightCards(
+  snap: AmbientSnapshot,
+  payload: AmbientScreensaverPayload | undefined,
+  isDe: boolean,
+  commuteLabel?: string
+): AmbientInsightCard[] {
+  const items: AmbientInsightCard[] = [];
+  if (snap.hasWarning && snap.warning) {
+    items.push({
+      category: isDe ? "WETTERWARNUNG" : "WEATHER WARNING",
+      icon: "⚠️",
+      title: snap.warning,
+      subtitle: isDe
+        ? "Aktuelle Warnlage aktiv · QR für Details"
+        : "Active weather warning · Scan QR for details",
+      accent_hex: "#EF4444",
+      qr_url: "https://www.wettergefahren.de/",
+    });
+  }
+  if (snap.commute && (snap.commute.delayed || snap.commute.cancelled)) {
+    const label = commuteLabel?.trim() || (isDe ? "ÖPNV" : "Transit");
+    items.push({
+      category: snap.commute.cancelled
+        ? isDe ? `${label} AUSFALL` : `${label} CANCELLED`
+        : isDe ? `${label} VERSPÄTUNG` : `${label} DELAYED`,
+      icon: "🚆",
+      title: snap.commute.formatted,
+      subtitle: isDe
+        ? "Störung gemeldet · Alternativen prüfen"
+        : "Disruption reported · Check alternate routes",
+      accent_hex: "#F59E0B",
+    });
+  }
+  for (const raw of payload?.insights ?? []) {
+    const qr =
+      raw.qr_url ??
+      (raw.category?.toUpperCase().includes("NEWS")
+        ? isDe
+          ? "https://news.google.com/?hl=de&gl=DE&ceid=DE:de"
+          : "https://news.google.com/"
+        : undefined);
+    items.push(qr ? { ...raw, qr_url: qr } : raw);
+  }
+  const timedCal = snap.calendarEvents.filter((c) => !c.isAllDay);
+  const allDayCal = snap.calendarEvents.filter((c) => c.isAllDay);
+  items.splice(Math.min(items.length, 1), 0, ...timedCal);
+  items.push(...allDayCal);
+
+  if (!items.length) {
+    items.push({
+      category: "SMART HOME AMBIENT",
+      icon: "✨",
+      title: isDe ? "Home Assistant Live" : "Home Assistant Live",
+      subtitle: isDe
+        ? "Bereit für Wetter, Pendeln, Medien und Briefings."
+        : "Ready for weather, commute, media, and briefings.",
+      accent_hex: "#38BDF8",
+    });
+  }
+  return items;
+}
+
+export function buildKpis(
+  snap: AmbientSnapshot,
+  payload: AmbientScreensaverPayload | undefined,
+  opts: { showSmarthome: boolean; showMedia: boolean; isDe: boolean }
+): { pinned: string[]; secondary: string[] } {
+  const pinned: string[] = [];
+  if (opts.showSmarthome) {
+    if (snap.energy) {
+      const displayVal = snap.energy.watts !== null && snap.energy.unit === "W"
+        ? `${snap.energy.watts} W`
+        : `${snap.energy.value} ${snap.energy.unit}`.trim();
+      pinned.push(`⚡ ${displayVal}`);
+    }
+    const lightWord = opts.isDe
+      ? snap.lightsCount === 1 ? "Licht" : "Lichter"
+      : snap.lightsCount === 1 ? "Light" : "Lights";
+    pinned.push(`💡 ${snap.lightsCount} ${lightWord}`);
+  }
+  if (snap.commute?.formatted) {
+    pinned.push(`🚆 ${snap.commute.formatted}`);
+  }
+  if (opts.showMedia && snap.media) {
+    pinned.push(`🎵 ${snap.media.title.slice(0, 26)}`);
+  }
+
+  const secondary: string[] = [];
+  const skipPrefixes = ["⚡", "💡", "🚆", "🎵"];
+  for (const k of payload?.kpis ?? []) {
+    if (!skipPrefixes.some((p) => k.startsWith(p)) && !secondary.includes(k)) {
+      secondary.push(k);
+    }
+  }
+  return { pinned, secondary };
 }
