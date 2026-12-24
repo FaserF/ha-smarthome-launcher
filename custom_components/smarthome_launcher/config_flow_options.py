@@ -61,7 +61,12 @@ class SmartHomeLauncherOptionsFlow(OptionsFlow):
         """Update per-device integration options."""
         if user_input is not None:
             merged = {**self.config_entry.options, **user_input}
-            from .mcp_server_base import ensure_ha_mcp_token
+            try:
+                from faserf_ha_templates.mcp_server_base import (  # type: ignore[import-not-found]
+                    ensure_ha_mcp_token,
+                )
+            except ImportError:
+                from .mcp_server_base import ensure_ha_mcp_token
 
             ensure_ha_mcp_token(merged)
             return self.async_create_entry(title="", data=merged)
