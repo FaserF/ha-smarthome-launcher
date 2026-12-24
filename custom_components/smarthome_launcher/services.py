@@ -411,5 +411,80 @@ def async_register_services(hass: HomeAssistant) -> None:
             }
         ),
     )
+
+    async def _handle_check_ext_updates(call: ServiceCall) -> None:
+        for cli in _mh_clients():
+            await cli.check_extension_updates()
+        for mh_coord in hass.data.get(DATA_MEDIA_HUB_MAP, {}).values():
+            await mh_coord.async_request_refresh()
+
+    async def _handle_update_all_ext(call: ServiceCall) -> None:
+        for cli in _mh_clients():
+            await cli.update_all_extensions()
+        for mh_coord in hass.data.get(DATA_MEDIA_HUB_MAP, {}).values():
+            await mh_coord.async_request_refresh()
+
+    async def _handle_approve_ext_update(call: ServiceCall) -> None:
+        ext_id = str(call.data["extension_id"])
+        for cli in _mh_clients():
+            await cli.approve_extension_update(ext_id)
+        for mh_coord in hass.data.get(DATA_MEDIA_HUB_MAP, {}).values():
+            await mh_coord.async_request_refresh()
+
+    async def _handle_toggle_ext(call: ServiceCall) -> None:
+        ext_id = str(call.data["extension_id"])
+        enabled = bool(call.data["enabled"])
+        for cli in _mh_clients():
+            await cli.toggle_extension(ext_id, enabled)
+        for mh_coord in hass.data.get(DATA_MEDIA_HUB_MAP, {}).values():
+            await mh_coord.async_request_refresh()
+
+    async def _handle_uninstall_ext(call: ServiceCall) -> None:
+        ext_id = str(call.data["extension_id"])
+        for cli in _mh_clients():
+            await cli.uninstall_extension(ext_id)
+        for mh_coord in hass.data.get(DATA_MEDIA_HUB_MAP, {}).values():
+            await mh_coord.async_request_refresh()
+
+    async def _handle_update_all_device(call: ServiceCall) -> None:
+        target = call.data.get("entry_id")
+        coords = hass.data.get(DATA_COORDINATOR_MAP, {})
+        targets = [coords[target]] if target and target in coords else list(coords.values())
+        for coord in targets:
+            comp = coord.config_entry.runtime_data.hub.companion
+            if comp is not None:
+                await comp.async_update_all()
+                await coord.async_request_refresh()
+
+    hass.services.async_register(
+        DOMAIN, "check_extension_updates", _handle_check_ext_updates, schema=vol.Schema({})
+    )
+    hass.services.async_register(
+        DOMAIN, "update_all_extensions", _handle_update_all_ext, schema=vol.Schema({})
+    )
+    hass.services.async_register(
+        DOMAIN,
+        "approve_extension_update",
+        _handle_approve_ext_update,
+        schema=vol.Schema({vol.Required("extension_id"): cv.string}),
+    )
+    hass.services.async_register(
+        DOMAIN,
+        "toggle_extension",
+        _handle_toggle_ext,
+        schema=vol.Schema({vol.Required("extension_id"): cv.string, vol.Required("enabled"): cv.boolean}),
+    )
+    hass.services.async_register(
+        DOMAIN,
+        "uninstall_extension",
+        _handle_uninstall_ext,
+        schema=vol.Schema({vol.Required("extension_id"): cv.string}),
+    )
+    hass.services.async_register(
+        DOMAIN,
+        "update_all_device_updates",
+        _handle_update_all_device,
+        schema=vol.Schema({vol.Optional("entry_id"): cv.string}),
+    )
     async_register_handoff_services(hass)
     hass.data[DATA_SERVICES_REGISTERED] = True

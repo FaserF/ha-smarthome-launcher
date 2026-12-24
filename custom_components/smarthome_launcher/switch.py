@@ -96,13 +96,21 @@ class PrivateDnsSwitchEntity(SmartHomeLauncherEntity, SwitchEntity):
         return self.coordinator.data.private_dns_enabled
 
     async def async_turn_on(self, **kwargs: Any) -> None:
+        hostname = str(
+            self.coordinator.config_entry.options.get(
+                "private_dns_hostname", "dns.adguard-dns.com"
+            )
+            or "dns.adguard-dns.com"
+        )
         if self.coordinator.hub.companion is not None:
-            await self.coordinator.hub.companion.async_set_tweak("private_dns", True)
+            await self.coordinator.hub.companion.async_set_tweak(
+                "private_dns", hostname
+            )
         self.coordinator.data.private_dns_enabled = True
         self.coordinator.async_set_updated_data(self.coordinator.data)
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         if self.coordinator.hub.companion is not None:
-            await self.coordinator.hub.companion.async_set_tweak("private_dns", False)
+            await self.coordinator.hub.companion.async_set_tweak("private_dns", "off")
         self.coordinator.data.private_dns_enabled = False
         self.coordinator.async_set_updated_data(self.coordinator.data)

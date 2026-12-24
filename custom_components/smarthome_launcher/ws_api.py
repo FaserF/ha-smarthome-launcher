@@ -292,7 +292,17 @@ def _register_v2_sync_commands(hass: HomeAssistant) -> None:
             vol.Optional("item_id"): str,
             vol.Optional("in_progress", default=True): bool,
             vol.Optional("percent"): vol.Any(int, float, None),
+            vol.Optional("progress"): vol.Any(int, float, None),
             vol.Optional("installed_version"): vol.Any(str, None),
+            vol.Optional("latest_version"): vol.Any(str, None),
+            vol.Optional("update_available"): vol.Any(bool, None),
+            vol.Optional("phase"): vol.Any(str, None),
+            vol.Optional("status_message"): vol.Any(str, None),
+            vol.Optional("install_method"): vol.Any(str, None),
+            vol.Optional("last_error"): vol.Any(str, None),
+            vol.Optional("last_checked"): vol.Any(str, int, float, None),
+            vol.Optional("name"): vol.Any(str, None),
+            vol.Optional("title"): vol.Any(str, None),
         }
     )
     @callback

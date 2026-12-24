@@ -92,6 +92,15 @@ class SmartHomeLauncherOptionsFlow(OptionsFlow):
                     default=bool(opts.get(CONF_PANEL_ENABLED, DEFAULT_PANEL_ENABLED)),
                 ): BooleanSelector(),
                 vol.Optional(
+                    "update_channel",
+                    default=str(opts.get("update_channel", "stable")),
+                ): SelectSelector(
+                    SelectSelectorConfig(
+                        options=["stable", "beta", "dev"],
+                        mode=SelectSelectorMode.DROPDOWN,
+                    )
+                ),
+                vol.Optional(
                     CONF_SCAN_INTERVAL,
                     default=int(opts.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)),
                 ): NumberSelector(
