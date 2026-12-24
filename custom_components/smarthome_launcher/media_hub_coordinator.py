@@ -139,7 +139,11 @@ class MediaHubCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                         if ev_type == "state_snapshot":
                             if isinstance(payload.get("playback"), dict):
                                 next_data["playback"] = payload["playback"]
-                            for k in ("automix_mode", "dsp_preset", "crossfade_duration"):
+                            for k in (
+                                "automix_mode",
+                                "dsp_preset",
+                                "crossfade_duration",
+                            ):
                                 if k in payload:
                                     next_data[k] = payload[k]
                             self.async_set_updated_data(next_data)

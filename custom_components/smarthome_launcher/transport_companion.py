@@ -254,9 +254,7 @@ class CompanionClient:
     ) -> dict[str, Any]:
         """Disable or re-enable a package via safe debloat."""
         path = "/api/v1/debloat/undo" if undo else "/api/v1/debloat/apply"
-        data = await self._request(
-            "POST", path, json_body={"packages": [package_name]}
-        )
+        data = await self._request("POST", path, json_body={"packages": [package_name]})
         return data if isinstance(data, dict) else {}
 
     async def async_install_apk_from_url(self, url: str) -> dict[str, Any]:

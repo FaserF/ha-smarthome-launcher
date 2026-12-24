@@ -449,7 +449,9 @@ def async_register_services(hass: HomeAssistant) -> None:
     async def _handle_update_all_device(call: ServiceCall) -> None:
         target = call.data.get("entry_id")
         coords = hass.data.get(DATA_COORDINATOR_MAP, {})
-        targets = [coords[target]] if target and target in coords else list(coords.values())
+        targets = (
+            [coords[target]] if target and target in coords else list(coords.values())
+        )
         for coord in targets:
             comp = coord.config_entry.runtime_data.hub.companion
             if comp is not None:
@@ -457,7 +459,10 @@ def async_register_services(hass: HomeAssistant) -> None:
                 await coord.async_request_refresh()
 
     hass.services.async_register(
-        DOMAIN, "check_extension_updates", _handle_check_ext_updates, schema=vol.Schema({})
+        DOMAIN,
+        "check_extension_updates",
+        _handle_check_ext_updates,
+        schema=vol.Schema({}),
     )
     hass.services.async_register(
         DOMAIN, "update_all_extensions", _handle_update_all_ext, schema=vol.Schema({})
@@ -472,7 +477,12 @@ def async_register_services(hass: HomeAssistant) -> None:
         DOMAIN,
         "toggle_extension",
         _handle_toggle_ext,
-        schema=vol.Schema({vol.Required("extension_id"): cv.string, vol.Required("enabled"): cv.boolean}),
+        schema=vol.Schema(
+            {
+                vol.Required("extension_id"): cv.string,
+                vol.Required("enabled"): cv.boolean,
+            }
+        ),
     )
     hass.services.async_register(
         DOMAIN,
