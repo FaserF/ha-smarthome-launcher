@@ -121,7 +121,11 @@ class SmartHomeLauncherNotifyEntity(SmartHomeLauncherEntity, NotifyEntity):
             effect=extra.get("effect"),
         )
         pending = self.hass.data.setdefault(DATA_PENDING_NOTIFICATIONS, {})
-        pending[payload["id"]] = set()
+        pending[payload["id"]] = {
+            str(action["id"])
+            for action in payload.get("actions", ())
+            if isinstance(action, dict) and action.get("id")
+        }
         async_send_device_command(
             self.hass,
             self.coordinator.data.device_id,

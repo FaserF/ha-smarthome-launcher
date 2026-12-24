@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from homeassistant.components.repairs import ConfirmRepairFlow, RepairsFlow
 from homeassistant.core import HomeAssistant
+from homeassistant.data_entry_flow import FlowResult
 from homeassistant.helpers import issue_registry as ir
 
 from .const import DOMAIN
@@ -12,7 +13,9 @@ from .const import DOMAIN
 class _RestartRequiredRepairFlow(RepairsFlow):
     """Confirm restart after integration self-update."""
 
-    async def async_step_init(self, user_input: dict | None = None):
+    async def async_step_init(
+        self, user_input: dict[str, str] | None = None
+    ) -> FlowResult:
         if user_input is not None:
             await self.hass.services.async_call("homeassistant", "restart")
             return self.async_create_entry(data={})

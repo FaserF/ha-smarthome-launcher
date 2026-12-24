@@ -40,7 +40,11 @@ async def test_mcp_list_devices_handles_real_launcher_state() -> None:
     entry = SimpleNamespace(
         entry_id="tv1",
         title="Living Room TV",
-        data={"device_id": "tv1", "device_name": "Living Room TV", "device_class": "android_tv"},
+        data={
+            "device_id": "tv1",
+            "device_name": "Living Room TV",
+            "device_class": "android_tv",
+        },
         options={"allow_privileged_actions": False},
         runtime_data=SimpleNamespace(hub=SimpleNamespace(), ambilight=None),
     )
@@ -53,14 +57,21 @@ async def test_mcp_list_devices_handles_real_launcher_state() -> None:
     )
     core = build_launcher_mcp_core(hass)  # type: ignore[arg-type]
     resp = await core.handle_jsonrpc(
-        {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "launcher_list_devices", "arguments": {}}}
+        {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "tools/call",
+            "params": {"name": "launcher_list_devices", "arguments": {}},
+        }
     )
     assert resp["result"]["isError"] is False  # type: ignore[index]
 
 
 @pytest.mark.asyncio
 async def test_companion_debloat_and_update_all() -> None:
-    client = CompanionClient(session=MagicMock(), host="127.0.0.1", port=8099, token="tok")
+    client = CompanionClient(
+        session=MagicMock(), host="127.0.0.1", port=8099, token="tok"
+    )
     client._request = AsyncMock(return_value={"ok": True})  # type: ignore[method-assign]
 
     await client.async_debloat_package("com.example.bloat")
@@ -125,13 +136,17 @@ def test_media_hub_extension_update_entity_properties() -> None:
 
 
 @pytest.mark.asyncio
-async def test_repairs_restart_required_returns_custom_flow(hass: HomeAssistant) -> None:
+async def test_repairs_restart_required_returns_custom_flow(
+    hass: HomeAssistant,
+) -> None:
     flow = await async_create_fix_flow(hass, "restart_required_0.1.2", None)
     assert type(flow).__name__ == "_RestartRequiredRepairFlow"
 
 
 @pytest.mark.asyncio
-async def test_media_hub_coordinator_handles_state_snapshot(hass: HomeAssistant) -> None:
+async def test_media_hub_coordinator_handles_state_snapshot(
+    hass: HomeAssistant,
+) -> None:
     import asyncio
 
     import aiohttp
@@ -148,7 +163,11 @@ async def test_media_hub_coordinator_handles_state_snapshot(hass: HomeAssistant)
         type = aiohttp.WSMsgType.TEXT
 
         def json(self):
-            return {"type": "state_snapshot", "playback": {"state": "playing"}, "dsp_preset": "bass"}
+            return {
+                "type": "state_snapshot",
+                "playback": {"state": "playing"},
+                "dsp_preset": "bass",
+            }
 
     class _FakeWS:
         async def __aenter__(self):

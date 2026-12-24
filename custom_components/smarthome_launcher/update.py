@@ -8,9 +8,11 @@ from homeassistant.components.update import UpdateEntity, UpdateEntityFeature
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.restore_state import RestoreEntity
 
+from .const import DOMAIN
 from .coordinator import SmartHomeLauncherCoordinator
 from .entity import SmartHomeLauncherEntity
 from .exceptions import CannotConnect
@@ -222,7 +224,9 @@ class MediaHubExtensionUpdateEntity(UpdateEntity):
     def __init__(self, coordinator: Any, ext_id: str) -> None:
         self._coord = coordinator
         self._ext_id = ext_id
-        self._attr_unique_id = f"media_hub_ext_update_{coordinator.config_entry.entry_id}_{ext_id}"
+        self._attr_unique_id = (
+            f"media_hub_ext_update_{coordinator.config_entry.entry_id}_{ext_id}"
+        )
         self._attr_has_entity_name = True
 
     def _raw(self) -> dict[str, Any] | None:
@@ -258,11 +262,11 @@ class MediaHubExtensionUpdateEntity(UpdateEntity):
         return self.installed_version
 
     @property
-    def device_info(self) -> dict[str, Any]:
-        return {
-            "identifiers": {("smarthome_launcher", self._coord.config_entry.entry_id)},
-            "name": self._coord.config_entry.title,
-        }
+    def device_info(self) -> DeviceInfo:
+        return DeviceInfo(
+            identifiers={(DOMAIN, self._coord.config_entry.entry_id)},
+            name=self._coord.config_entry.title,
+        )
 
     async def async_added_to_hass(self) -> None:
         self.async_on_remove(self._coord.async_add_listener(self.async_write_ha_state))

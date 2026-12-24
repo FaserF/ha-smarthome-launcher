@@ -76,7 +76,9 @@ def build_launcher_mcp_core(hass: HomeAssistant) -> McpServerCore:
             d = coord.data
             is_dict = isinstance(d, dict)
 
-            def _field(key: str, default: Any = None, _d: Any = d, _is_dict: bool = is_dict) -> Any:
+            def _field(
+                key: str, default: Any = None, _d: Any = d, _is_dict: bool = is_dict
+            ) -> Any:
                 if _d is None:
                     return default
                 return _d.get(key, default) if _is_dict else getattr(_d, key, default)
@@ -347,9 +349,7 @@ def build_launcher_mcp_core(hass: HomeAssistant) -> McpServerCore:
         eid = _resolve_entry_id(hass, args.get("device"))
         if eid:
             payload["entry_id"] = eid
-        await hass.services.async_call(
-            DOMAIN, "install_apk", payload, blocking=True
-        )
+        await hass.services.async_call(DOMAIN, "install_apk", payload, blocking=True)
         return {"ok": True, **payload}
 
     @core.tool(

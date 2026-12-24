@@ -76,7 +76,9 @@ async def async_sync_panel(hass: HomeAssistant) -> None:
 
         for mh_coord in hass.data.get(DATA_MEDIA_HUB_MAP, {}).values():
             if bool(
-                mh_coord.config_entry.options.get(CONF_PANEL_ENABLED, DEFAULT_PANEL_ENABLED)
+                mh_coord.config_entry.options.get(
+                    CONF_PANEL_ENABLED, DEFAULT_PANEL_ENABLED
+                )
             ):
                 active_opts = mh_coord.config_entry.options
                 break

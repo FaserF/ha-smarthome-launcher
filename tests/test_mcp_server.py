@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import importlib
 import json
+import sys
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
@@ -99,3 +102,34 @@ async def test_launcher_mcp_tools_and_readonly() -> None:
     )
     assert ro_block["result"]["isError"] is True  # type: ignore[index]
     assert DOMAIN == "smarthome_launcher"
+
+
+def test_mcp_core_fallback_and_v9_2_1_pin(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Regression for issue #2: fallback when faserf_ha_templates.mcp_core is missing and v9.2.1 pin."""
+    root = Path(__file__).resolve().parent.parent
+    manifest_text = (
+        root / "custom_components" / "smarthome_launcher" / "manifest.json"
+    ).read_text(encoding="utf-8")
+    req_text = (root / "requirements_test.txt").read_text(encoding="utf-8")
+    expected_whl = "https://github.com/FaserF/repo-template/releases/download/v9.2.1/faserf_ha_templates-9.2.1-py3-none-any.whl"
+    assert expected_whl in manifest_text
+    assert expected_whl in req_text
+
+    import custom_components.smarthome_launcher.config_flow as config_flow_mod
+    import custom_components.smarthome_launcher.mcp_server as mcp_server_mod
+    import custom_components.smarthome_launcher.mcp_tools as mcp_tools_mod
+
+    monkeypatch.setitem(sys.modules, "faserf_ha_templates.mcp_core", None)
+    monkeypatch.setitem(sys.modules, "faserf_ha_templates.mcp_server_base", None)
+    reloaded_tools = importlib.reload(mcp_tools_mod)
+    reloaded_server = importlib.reload(mcp_server_mod)
+    reloaded_flow = importlib.reload(config_flow_mod)
+
+    assert reloaded_tools.McpServerCore is not None
+    assert reloaded_server.HaMcpConfig is not None
+    assert reloaded_flow.SmartHomeLauncherConfigFlow is not None
+
+    monkeypatch.undo()
+    importlib.reload(mcp_tools_mod)
+    importlib.reload(mcp_server_mod)
+    importlib.reload(config_flow_mod)
