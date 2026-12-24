@@ -133,7 +133,5 @@ class SmartHomeLauncherAppUpdateEntity(SmartHomeLauncherEntity, UpdateEntity):
             raise CannotConnect("Companion transport required to install updates")
         resp = await companion.async_install_update(self._item_id, version)
         if isinstance(resp, dict) and resp.get("ok") is False:
-            raise HomeAssistantError(
-                str(resp.get("error") or "Update install failed")
-            )
+            raise HomeAssistantError(str(resp.get("error") or "Update install failed"))
         await self.coordinator.async_request_refresh()

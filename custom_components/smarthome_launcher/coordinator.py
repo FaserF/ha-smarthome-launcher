@@ -111,7 +111,9 @@ class SmartHomeLauncherCoordinator(DataUpdateCoordinator[LauncherState]):
             item.progress = max(0, min(100, int(pct)))
         if "phase" in payload:
             raw_phase = payload["phase"]
-            item.phase = str(raw_phase).strip() or None if raw_phase is not None else None
+            item.phase = (
+                str(raw_phase).strip() or None if raw_phase is not None else None
+            )
         if "status_message" in payload or "status" in payload:
             raw_status = (
                 payload["status_message"]
