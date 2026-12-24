@@ -120,9 +120,7 @@ class MediaHubApiClient:
 
     async def control_handoff(self, payload: dict[str, Any]) -> dict[str, Any]:
         """Send a playback or session control command for an active handoff."""
-        return await self._request(
-            "POST", "/api/v1/handoff/control", json_body=payload
-        )
+        return await self._request("POST", "/api/v1/handoff/control", json_body=payload)
 
     async def pull_handoff(self, payload: dict[str, Any]) -> dict[str, Any]:
         """Request Pull-to-Here transfer from another active device."""

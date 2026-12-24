@@ -222,7 +222,9 @@ class MediaHubExtensionUpdateEntity(UpdateEntity):
     def __init__(self, coordinator: Any, ext_id: str) -> None:
         self._coord = coordinator
         self._ext_id = ext_id
-        self._attr_unique_id = f"media_hub_ext_update_{coordinator.config_entry.entry_id}_{ext_id}"
+        self._attr_unique_id = (
+            f"media_hub_ext_update_{coordinator.config_entry.entry_id}_{ext_id}"
+        )
         self._attr_has_entity_name = True
 
     def _raw(self) -> dict[str, Any] | None:
