@@ -342,7 +342,7 @@ export function buildInsightCards(
       subtitle: isDe
         ? "Aktuelle Warnlage aktiv · QR für Details"
         : "Active weather warning · Scan QR for details",
-      accent_hex: "#EF4444",
+      accent_hex: "oklch(0.66 0.21 25)",
       qr_url: "https://www.wettergefahren.de/",
     });
   }
@@ -357,7 +357,7 @@ export function buildInsightCards(
       subtitle: isDe
         ? "Störung gemeldet · Alternativen prüfen"
         : "Disruption reported · Check alternate routes",
-      accent_hex: "#F59E0B",
+      accent_hex: "oklch(0.77 0.16 70)",
     });
   }
   for (const raw of payload?.insights ?? []) {
@@ -383,7 +383,7 @@ export function buildInsightCards(
       subtitle: isDe
         ? "Bereit für Wetter, Pendeln, Medien und Briefings."
         : "Ready for weather, commute, media, and briefings.",
-      accent_hex: "#38BDF8",
+      accent_hex: "oklch(0.75 0.14 235)",
     });
   }
   return items;

@@ -1,4 +1,4 @@
-// ../../AegisBot/frontend/node_modules/@lit/reactive-element/css-tag.js
+// ../../repo-template/frontend-template/node_modules/@lit/reactive-element/css-tag.js
 var e = globalThis, t = e.ShadowRoot && (e.ShadyCSS === void 0 || e.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, n = Symbol(), r = /* @__PURE__ */ new WeakMap(), i = class {
 	constructor(e, t, r) {
 		if (this._$cssResult$ = !0, r !== n) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
@@ -252,7 +252,7 @@ var C = class extends HTMLElement {
 	firstUpdated(e) {}
 };
 C.elementStyles = [], C.shadowRootOptions = { mode: "open" }, C[y("elementProperties")] = /* @__PURE__ */ new Map(), C[y("finalized")] = /* @__PURE__ */ new Map(), v?.({ ReactiveElement: C }), (h.reactiveElementVersions ??= []).push("2.1.2");
-// ../../AegisBot/frontend/node_modules/lit-html/lit-html.js
+// ../../repo-template/frontend-template/node_modules/lit-html/lit-html.js
 var w = globalThis, T = (e) => e, E = w.trustedTypes, D = E ? E.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, O = "$lit$", k = `lit$${Math.random().toFixed(9).slice(2)}$`, ee = "?" + k, te = `<${ee}>`, A = document, j = () => A.createComment(""), M = (e) => e === null || typeof e != "object" && typeof e != "function", N = Array.isArray, ne = (e) => N(e) || typeof e?.[Symbol.iterator] == "function", re = "[ 	\n\f\r]", P = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, ie = /-->/g, ae = />/g, F = RegExp(`>|${re}(?:([^\\s"'>=/]+)(${re}*=${re}*(?:[^ 	
 \r"'\`<>=]|("|')|))|$)`, "g"), oe = /'/g, se = /"/g, ce = /^(?:script|style|textarea|title)$/i, I = ((e) => (t, ...n) => ({
 	_$litType$: e,
@@ -506,7 +506,7 @@ var ot = (e, t, n) => {
 	}
 };
 U._$litElement$ = !0, U.finalized = !0, st.litElementHydrateSupport?.({ LitElement: U }), (0, st.litElementPolyfillSupport)?.({ LitElement: U }), (st.litElementVersions ??= []).push("4.2.2");
-// ../../AegisBot/frontend/node_modules/@lit/reactive-element/decorators/custom-element.js
+// ../../repo-template/frontend-template/node_modules/@lit/reactive-element/decorators/custom-element.js
 var ct = (e) => (t, n) => {
 	n === void 0 ? customElements.define(e, t) : n.addInitializer(() => {
 		customElements.define(e, t);
@@ -546,7 +546,7 @@ function W(e) {
 		return t.constructor.createProperty(n, e), r ? Object.getOwnPropertyDescriptor(t, n) : void 0;
 	})(e, t, n);
 }
-// ../../AegisBot/frontend/node_modules/@lit/reactive-element/decorators/state.js
+// ../../repo-template/frontend-template/node_modules/@lit/reactive-element/decorators/state.js
 function G(e) {
 	return W({
 		...e,
@@ -555,7 +555,7 @@ function G(e) {
 	});
 }
 // dashboard/src/ambient-chrome.ts
-var dt = "smarthome-tv-kiosk-css", en = "\n  app-header,\n  ha-top-app-bar-fixed,\n  .header,\n  sl-tab-group,\n  hui-sections-view::part(header),\n  notification-manager,\n  ha-toast,\n  mwc-snackbar,\n  ha-connection-status,\n  ha-notification-manager {\n    display: none !important;\n    height: 0 !important;\n    min-height: 0 !important;\n    max-height: 0 !important;\n    opacity: 0 !important;\n    visibility: hidden !important;\n    pointer-events: none !important;\n  }\n  body,\n  home-assistant {\n    background: #020617 !important;\n  }\n", tn = "\n  :host {\n    --header-height: 0px !important;\n    --mdc-top-app-bar-height: 0px !important;\n  }\n  app-header,\n  ha-top-app-bar-fixed,\n  .header,\n  sl-tab-group,\n  hui-sections-view::part(header),\n  notification-manager,\n  ha-toast,\n  mwc-snackbar,\n  ha-connection-status,\n  ha-notification-manager {\n    display: none !important;\n    height: 0 !important;\n    min-height: 0 !important;\n    max-height: 0 !important;\n    opacity: 0 !important;\n    visibility: hidden !important;\n    pointer-events: none !important;\n  }\n  #view,\n  .view-container {\n    min-height: 100vh !important;\n    height: 100vh !important;\n    padding-top: 0 !important;\n    margin-top: 0 !important;\n  }\n  home-assistant,\n  home-assistant-main,\n  ha-panel-lovelace,\n  hui-root {\n    background: #020617 !important;\n  }\n", nn = [
+var dt = "smarthome-tv-kiosk-css", en = "\n  app-header,\n  ha-top-app-bar-fixed,\n  .header,\n  sl-tab-group,\n  hui-sections-view::part(header),\n  notification-manager,\n  ha-toast,\n  mwc-snackbar,\n  ha-connection-status,\n  ha-notification-manager {\n    display: none !important;\n    height: 0 !important;\n    min-height: 0 !important;\n    max-height: 0 !important;\n    opacity: 0 !important;\n    visibility: hidden !important;\n    pointer-events: none !important;\n  }\n  body,\n  home-assistant {\n    background: oklch(0.11 0.02 260) !important;\n  }\n", tn = "\n  :host {\n    --header-height: 0px !important;\n    --mdc-top-app-bar-height: 0px !important;\n  }\n  app-header,\n  ha-top-app-bar-fixed,\n  .header,\n  sl-tab-group,\n  hui-sections-view::part(header),\n  notification-manager,\n  ha-toast,\n  mwc-snackbar,\n  ha-connection-status,\n  ha-notification-manager {\n    display: none !important;\n    height: 0 !important;\n    min-height: 0 !important;\n    max-height: 0 !important;\n    opacity: 0 !important;\n    visibility: hidden !important;\n    pointer-events: none !important;\n  }\n  #view,\n  .view-container {\n    min-height: 100vh !important;\n    height: 100vh !important;\n    padding-top: 0 !important;\n    margin-top: 0 !important;\n  }\n  home-assistant,\n  home-assistant-main,\n  ha-panel-lovelace,\n  hui-root {\n    background: oklch(0.11 0.02 260) !important;\n  }\n", nn = [
 	"home-assistant",
 	"home-assistant-main",
 	"ha-panel-lovelace",
@@ -798,8 +798,8 @@ function ur(e, t, n = /* @__PURE__ */ new Date(), r = !1) {
 		if (!t || t.state === "unknown" || t.state === "unavailable" || typeof c != "string" || !c.trim()) continue;
 		let l = c.trim(), { label: u, isAllDay: d, sortMs: f } = lr(typeof t.attributes?.start_time == "string" ? t.attributes.start_time : "", !!t.attributes?.all_day, r), p = sr(l);
 		if (p && f !== 2 ** 53 - 1 && cr(f, n) && a >= 9) continue;
-		let m = [typeof t.attributes?.description == "string" ? t.attributes.description.trim() : "", typeof t.attributes?.location == "string" ? t.attributes.location.trim() : ""].filter(Boolean).join(" · "), h = d ? r ? "KALENDER • GANZTÄGIG" : "CALENDAR • ALL DAY" : r ? "KALENDER" : "CALENDAR", g = [u || s.replace("calendar.", ""), m].filter(Boolean).join(" · "), _ = "#A78BFA";
-		p && f !== 2 ** 53 - 1 && cr(f, n) && a < 9 ? (h = r ? "HEUTE FRÜH • ABFUHR" : "TODAY MORNING • PICKUP", g = r ? `Abholung heute Morgen · ${u}` : `Pickup this morning · ${u}`, _ = "#F97316") : p && f !== 2 ** 53 - 1 && cr(f, i) && a >= 17 && (h = r ? "MORGEN FRÜH • ABFUHR" : "TOMORROW • PICKUP", g = r ? `Tonne rausstellen · ${u}` : `Put bin out · ${u}`, _ = "#FB923C"), o.push({
+		let m = [typeof t.attributes?.description == "string" ? t.attributes.description.trim() : "", typeof t.attributes?.location == "string" ? t.attributes.location.trim() : ""].filter(Boolean).join(" · "), h = d ? r ? "KALENDER • GANZTÄGIG" : "CALENDAR • ALL DAY" : r ? "KALENDER" : "CALENDAR", g = [u || s.replace("calendar.", ""), m].filter(Boolean).join(" · "), _ = "oklch(0.76 0.14 295)";
+		p && f !== 2 ** 53 - 1 && cr(f, n) && a < 9 ? (h = r ? "HEUTE FRÜH • ABFUHR" : "TODAY MORNING • PICKUP", g = r ? `Abholung heute Morgen · ${u}` : `Pickup this morning · ${u}`, _ = "oklch(0.72 0.18 45)") : p && f !== 2 ** 53 - 1 && cr(f, i) && a >= 17 && (h = r ? "MORGEN FRÜH • ABFUHR" : "TOMORROW • PICKUP", g = r ? `Tonne rausstellen · ${u}` : `Put bin out · ${u}`, _ = "oklch(0.76 0.16 55)"), o.push({
 			category: h,
 			icon: "📅",
 			title: l,
@@ -1061,7 +1061,7 @@ function ea(e, t, n, r) {
 		icon: "⚠️",
 		title: e.warning,
 		subtitle: n ? "Aktuelle Warnlage aktiv · QR für Details" : "Active weather warning · Scan QR for details",
-		accent_hex: "#EF4444",
+		accent_hex: "oklch(0.66 0.21 25)",
 		qr_url: "https://www.wettergefahren.de/"
 	}), e.commute && (e.commute.delayed || e.commute.cancelled)) {
 		let t = r?.trim() || (n ? "ÖPNV" : "Transit");
@@ -1070,7 +1070,7 @@ function ea(e, t, n, r) {
 			icon: "🚆",
 			title: e.commute.formatted,
 			subtitle: n ? "Störung gemeldet · Alternativen prüfen" : "Disruption reported · Check alternate routes",
-			accent_hex: "#F59E0B"
+			accent_hex: "oklch(0.77 0.16 70)"
 		});
 	}
 	for (let e of t?.insights ?? []) {
@@ -1086,7 +1086,7 @@ function ea(e, t, n, r) {
 		icon: "✨",
 		title: "Home Assistant Live",
 		subtitle: n ? "Bereit für Wetter, Pendeln, Medien und Briefings." : "Ready for weather, commute, media, and briefings.",
-		accent_hex: "#38BDF8"
+		accent_hex: "oklch(0.75 0.14 235)"
 	}), i;
 }
 function ta(e, t, n) {
@@ -1133,12 +1133,12 @@ function ra(e, t) {
 	return I`
     <div class="energy-grid">
       <div class="card" style="border-color:rgba(52,211,153,.45)">
-        <div class="cat" style="color:#34d399">⚡ ${t ? "ENERGIE LIVE" : "ENERGY LIVE"}</div>
+        <div class="cat" style="color:var(--ambient-ok)">⚡ ${t ? "ENERGIE LIVE" : "ENERGY LIVE"}</div>
         <div class="power-big">${n}</div>
         <div class="csub">${e.lightsCount} ${r}</div>
       </div>
       <div class="card" style="border-color:rgba(251,191,36,.4)">
-        <div class="cat" style="color:#fbbf24">
+        <div class="cat" style="color:var(--ambient-warn)">
           💡 ${t ? "AKTIVE LICHTER & GERÄTE" : "ACTIVE LIGHTS & DEVICES"}
         </div>
         <div class="list-pills">
@@ -1163,10 +1163,10 @@ function ia(e) {
       ${i.map((e) => {
 		let t = rr(e.qr_url);
 		return I`
-          <div class="card" style=${`border-color:${e.accent_hex || "#38BDF8"}66`}>
+          <div class="card" style=${`border-color:${e.accent_hex || "var(--ambient-accent)"}`}>
             <div class="card-row">
               <div class="card-body">
-                <div class="cat" style=${`color:${e.accent_hex || "#38BDF8"}`}>
+                <div class="cat" style=${`color:${e.accent_hex || "var(--ambient-accent)"}`}>
                   ${e.icon || "✨"} ${e.category}
                 </div>
                 <div class="ctitle">${e.title}</div>
@@ -1263,10 +1263,21 @@ function aa(e) {
 var oa = o`
   :host {
     display: block;
-    color: #f8fafc;
-    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: var(--ambient-fg, oklch(0.985 0.005 250));
+    font-family: var(--faserf-font-sans, system-ui, -apple-system, "Segoe UI", sans-serif);
     overflow: hidden;
-    background: #020617;
+    background: var(--ambient-bg, oklch(0.11 0.02 260));
+    --ambient-bg: oklch(0.11 0.02 260);
+    --ambient-fg: oklch(0.985 0.005 250);
+    --ambient-fg-muted: oklch(0.86 0.015 255);
+    --ambient-surface: oklch(0.17 0.025 260 / 0.46);
+    --ambient-border: oklch(1 0 0 / 0.14);
+    --ambient-accent: var(--faserf-info, oklch(0.75 0.14 235));
+    --ambient-ok: var(--faserf-ok, oklch(0.76 0.15 160));
+    --ambient-warn: var(--faserf-warn, oklch(0.82 0.15 80));
+    --ambient-media: oklch(0.76 0.14 295);
+    --ambient-pure-white: oklch(1 0 0);
+    --ambient-pure-black: oklch(0 0 0);
   }
   :host([panel]),
   :host(.kiosk) {
@@ -1282,7 +1293,7 @@ var oa = o`
     height: 100%;
     min-height: 360px;
     overflow: hidden;
-    background: #020617;
+    background: var(--ambient-bg);
   }
   :host([panel]) .stage,
   :host(.kiosk) .stage {
@@ -1319,7 +1330,7 @@ var oa = o`
   .dim {
     position: absolute;
     inset: 0;
-    background: #000;
+    background: var(--ambient-pure-black);
     pointer-events: none;
     transition: opacity 1s ease;
   }
@@ -1371,7 +1382,7 @@ var oa = o`
     border-radius: 999px;
     background: rgba(15, 23, 42, 0.74);
     border: 1px solid rgba(251, 191, 36, 0.45);
-    color: #fde68a;
+    color: var(--ambient-warn);
     font-size: 0.72rem;
     font-weight: 600;
     letter-spacing: 0.01em;
@@ -1381,7 +1392,7 @@ var oa = o`
     width: 7px;
     height: 7px;
     border-radius: 999px;
-    background: #fbbf24;
+    background: var(--ambient-warn);
     box-shadow: 0 0 8px rgba(251, 191, 36, 0.8);
     animation: pulse-dot 2s ease-in-out infinite;
   }
@@ -1445,12 +1456,12 @@ var oa = o`
     padding: 0.3rem 0.72rem;
     border-radius: 10px;
     font-size: 0.94rem;
-    color: #f1f5f9;
+    color: var(--ambient-fg);
   }
   .warn {
     background: rgba(185, 28, 28, 0.76);
     border-color: rgba(248, 113, 113, 0.78);
-    color: #fff;
+    color: var(--ambient-pure-white);
     font-weight: 700;
   }
   .mid {
@@ -1468,7 +1479,7 @@ var oa = o`
     padding: 0.7rem 1.25rem;
     font-size: clamp(1rem, 1.45vw, 1.22rem);
     font-weight: 600;
-    color: #f8fafc;
+    color: var(--ambient-fg);
     max-width: 48vw;
   }
   .pill.media { border-color: rgba(167, 139, 250, 0.55); }
@@ -1506,7 +1517,7 @@ var oa = o`
     width: 68px;
     height: 68px;
     border-radius: 8px;
-    background: #fff;
+    background: var(--ambient-pure-white);
     padding: 2px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
     image-rendering: pixelated;
@@ -1529,7 +1540,7 @@ var oa = o`
     font-size: clamp(1.12rem, 1.65vw, 1.5rem);
     font-weight: 700;
     margin: 0.35rem 0 0.3rem;
-    color: #fff;
+    color: var(--ambient-pure-white);
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
@@ -1568,19 +1579,19 @@ var oa = o`
     font-size: 0.85rem;
     text-transform: uppercase;
     letter-spacing: 0.1em;
-    color: #c4b5fd;
+    color: var(--ambient-media);
     font-weight: 700;
     margin-bottom: 0.45rem;
   }
   .media-title {
     font-size: clamp(1.6rem, 2.8vw, 2.5rem);
     font-weight: 800;
-    color: #fff;
+    color: var(--ambient-pure-white);
     line-height: 1.12;
   }
   .media-sub {
     font-size: clamp(1.05rem, 1.5vw, 1.35rem);
-    color: #cbd5e1;
+    color: var(--ambient-fg-muted);
     margin-top: 0.4rem;
   }
   .progress-wrap {
@@ -1592,7 +1603,7 @@ var oa = o`
   }
   .progress-fill {
     height: 100%;
-    background: linear-gradient(90deg, #38bdf8, #a78bfa);
+    background: linear-gradient(90deg, var(--ambient-accent), var(--ambient-media));
     border-radius: 999px;
     transition: width 1s linear;
   }
@@ -1606,7 +1617,7 @@ var oa = o`
   .power-big {
     font-size: clamp(3rem, 5.8vw, 5rem);
     font-weight: 800;
-    color: #34d399;
+    color: var(--ambient-ok);
     line-height: 1;
     margin: 0.5rem 0;
   }
@@ -1643,7 +1654,7 @@ var oa = o`
     padding: 0.4rem 0.85rem;
     font-size: 0.98rem;
     font-weight: 600;
-    color: #f1f5f9;
+    color: var(--ambient-fg);
     white-space: nowrap;
   }
   .kpi.pinned {
@@ -1921,8 +1932,10 @@ var ua = class extends U {
       display: block;
     }
     .card {
-      background: var(--ha-card-background, var(--card-background-color, #1e293b));
-      border-radius: 16px;
+      background: var(--ha-card-background, var(--faserf-surface));
+      color: var(--faserf-text);
+      border: 1px solid var(--faserf-border);
+      border-radius: var(--faserf-radius-lg, 16px);
       padding: 16px;
       display: flex;
       flex-direction: column;
@@ -1958,8 +1971,8 @@ var ua = class extends U {
       background: rgba(255, 255, 255, 0.14);
     }
     .ok {
-      background: var(--primary-color, #38bdf8);
-      color: #0b1120;
+      background: var(--faserf-accent, var(--primary-color));
+      color: var(--faserf-on-accent);
       border-color: transparent;
       font-weight: 700;
     }

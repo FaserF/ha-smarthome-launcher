@@ -63,12 +63,12 @@ export function renderEnergyBody(snap: AmbientSnapshot, isDe: boolean) {
   return html`
     <div class="energy-grid">
       <div class="card" style="border-color:rgba(52,211,153,.45)">
-        <div class="cat" style="color:#34d399">⚡ ${isDe ? "ENERGIE LIVE" : "ENERGY LIVE"}</div>
+        <div class="cat" style="color:var(--ambient-ok)">⚡ ${isDe ? "ENERGIE LIVE" : "ENERGY LIVE"}</div>
         <div class="power-big">${powerDisplay}</div>
         <div class="csub">${snap.lightsCount} ${lampWord}</div>
       </div>
       <div class="card" style="border-color:rgba(251,191,36,.4)">
-        <div class="cat" style="color:#fbbf24">
+        <div class="cat" style="color:var(--ambient-warn)">
           💡 ${isDe ? "AKTIVE LICHTER & GERÄTE" : "ACTIVE LIGHTS & DEVICES"}
         </div>
         <div class="list-pills">
@@ -101,10 +101,10 @@ function renderInsightsGrid(ctx: AmbientRenderContext) {
       ${cards.map((c) => {
         const qrSrc = buildQrDataUrl(c.qr_url);
         return html`
-          <div class="card" style=${`border-color:${c.accent_hex || "#38BDF8"}66`}>
+          <div class="card" style=${`border-color:${c.accent_hex || "var(--ambient-accent)"}`}>
             <div class="card-row">
               <div class="card-body">
-                <div class="cat" style=${`color:${c.accent_hex || "#38BDF8"}`}>
+                <div class="cat" style=${`color:${c.accent_hex || "var(--ambient-accent)"}`}>
                   ${c.icon || "✨"} ${c.category}
                 </div>
                 <div class="ctitle">${c.title}</div>

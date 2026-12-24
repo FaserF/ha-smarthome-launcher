@@ -16,8 +16,10 @@ export class SmartHomeLauncherRemoteCard extends LitElement {
       display: block;
     }
     .card {
-      background: var(--ha-card-background, var(--card-background-color, #1e293b));
-      border-radius: 16px;
+      background: var(--ha-card-background, var(--faserf-surface));
+      color: var(--faserf-text);
+      border: 1px solid var(--faserf-border);
+      border-radius: var(--faserf-radius-lg, 16px);
       padding: 16px;
       display: flex;
       flex-direction: column;
@@ -53,8 +55,8 @@ export class SmartHomeLauncherRemoteCard extends LitElement {
       background: rgba(255, 255, 255, 0.14);
     }
     .ok {
-      background: var(--primary-color, #38bdf8);
-      color: #0b1120;
+      background: var(--faserf-accent, var(--primary-color));
+      color: var(--faserf-on-accent);
       border-color: transparent;
       font-weight: 700;
     }

@@ -21,7 +21,7 @@ const DOCUMENT_CHROME_CSS = `
   }
   body,
   home-assistant {
-    background: #020617 !important;
+    background: oklch(0.11 0.02 260) !important;
   }
 `;
 
@@ -59,7 +59,7 @@ const SHADOW_CHROME_CSS = `
   home-assistant-main,
   ha-panel-lovelace,
   hui-root {
-    background: #020617 !important;
+    background: oklch(0.11 0.02 260) !important;
   }
 `;
 

@@ -3,10 +3,21 @@ import { css } from "lit";
 export const ambientCardStyles = css`
   :host {
     display: block;
-    color: #f8fafc;
-    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: var(--ambient-fg, oklch(0.985 0.005 250));
+    font-family: var(--faserf-font-sans, system-ui, -apple-system, "Segoe UI", sans-serif);
     overflow: hidden;
-    background: #020617;
+    background: var(--ambient-bg, oklch(0.11 0.02 260));
+    --ambient-bg: oklch(0.11 0.02 260);
+    --ambient-fg: oklch(0.985 0.005 250);
+    --ambient-fg-muted: oklch(0.86 0.015 255);
+    --ambient-surface: oklch(0.17 0.025 260 / 0.46);
+    --ambient-border: oklch(1 0 0 / 0.14);
+    --ambient-accent: var(--faserf-info, oklch(0.75 0.14 235));
+    --ambient-ok: var(--faserf-ok, oklch(0.76 0.15 160));
+    --ambient-warn: var(--faserf-warn, oklch(0.82 0.15 80));
+    --ambient-media: oklch(0.76 0.14 295);
+    --ambient-pure-white: oklch(1 0 0);
+    --ambient-pure-black: oklch(0 0 0);
   }
   :host([panel]),
   :host(.kiosk) {
@@ -22,7 +33,7 @@ export const ambientCardStyles = css`
     height: 100%;
     min-height: 360px;
     overflow: hidden;
-    background: #020617;
+    background: var(--ambient-bg);
   }
   :host([panel]) .stage,
   :host(.kiosk) .stage {
@@ -59,7 +70,7 @@ export const ambientCardStyles = css`
   .dim {
     position: absolute;
     inset: 0;
-    background: #000;
+    background: var(--ambient-pure-black);
     pointer-events: none;
     transition: opacity 1s ease;
   }
@@ -111,7 +122,7 @@ export const ambientCardStyles = css`
     border-radius: 999px;
     background: rgba(15, 23, 42, 0.74);
     border: 1px solid rgba(251, 191, 36, 0.45);
-    color: #fde68a;
+    color: var(--ambient-warn);
     font-size: 0.72rem;
     font-weight: 600;
     letter-spacing: 0.01em;
@@ -121,7 +132,7 @@ export const ambientCardStyles = css`
     width: 7px;
     height: 7px;
     border-radius: 999px;
-    background: #fbbf24;
+    background: var(--ambient-warn);
     box-shadow: 0 0 8px rgba(251, 191, 36, 0.8);
     animation: pulse-dot 2s ease-in-out infinite;
   }
@@ -185,12 +196,12 @@ export const ambientCardStyles = css`
     padding: 0.3rem 0.72rem;
     border-radius: 10px;
     font-size: 0.94rem;
-    color: #f1f5f9;
+    color: var(--ambient-fg);
   }
   .warn {
     background: rgba(185, 28, 28, 0.76);
     border-color: rgba(248, 113, 113, 0.78);
-    color: #fff;
+    color: var(--ambient-pure-white);
     font-weight: 700;
   }
   .mid {
@@ -208,7 +219,7 @@ export const ambientCardStyles = css`
     padding: 0.7rem 1.25rem;
     font-size: clamp(1rem, 1.45vw, 1.22rem);
     font-weight: 600;
-    color: #f8fafc;
+    color: var(--ambient-fg);
     max-width: 48vw;
   }
   .pill.media { border-color: rgba(167, 139, 250, 0.55); }
@@ -246,7 +257,7 @@ export const ambientCardStyles = css`
     width: 68px;
     height: 68px;
     border-radius: 8px;
-    background: #fff;
+    background: var(--ambient-pure-white);
     padding: 2px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
     image-rendering: pixelated;
@@ -269,7 +280,7 @@ export const ambientCardStyles = css`
     font-size: clamp(1.12rem, 1.65vw, 1.5rem);
     font-weight: 700;
     margin: 0.35rem 0 0.3rem;
-    color: #fff;
+    color: var(--ambient-pure-white);
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
@@ -308,19 +319,19 @@ export const ambientCardStyles = css`
     font-size: 0.85rem;
     text-transform: uppercase;
     letter-spacing: 0.1em;
-    color: #c4b5fd;
+    color: var(--ambient-media);
     font-weight: 700;
     margin-bottom: 0.45rem;
   }
   .media-title {
     font-size: clamp(1.6rem, 2.8vw, 2.5rem);
     font-weight: 800;
-    color: #fff;
+    color: var(--ambient-pure-white);
     line-height: 1.12;
   }
   .media-sub {
     font-size: clamp(1.05rem, 1.5vw, 1.35rem);
-    color: #cbd5e1;
+    color: var(--ambient-fg-muted);
     margin-top: 0.4rem;
   }
   .progress-wrap {
@@ -332,7 +343,7 @@ export const ambientCardStyles = css`
   }
   .progress-fill {
     height: 100%;
-    background: linear-gradient(90deg, #38bdf8, #a78bfa);
+    background: linear-gradient(90deg, var(--ambient-accent), var(--ambient-media));
     border-radius: 999px;
     transition: width 1s linear;
   }
@@ -346,7 +357,7 @@ export const ambientCardStyles = css`
   .power-big {
     font-size: clamp(3rem, 5.8vw, 5rem);
     font-weight: 800;
-    color: #34d399;
+    color: var(--ambient-ok);
     line-height: 1;
     margin: 0.5rem 0;
   }
@@ -383,7 +394,7 @@ export const ambientCardStyles = css`
     padding: 0.4rem 0.85rem;
     font-size: 0.98rem;
     font-weight: 600;
-    color: #f1f5f9;
+    color: var(--ambient-fg);
     white-space: nowrap;
   }
   .kpi.pinned {

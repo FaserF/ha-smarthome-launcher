@@ -236,16 +236,16 @@ export function getSortedCalendarEvents(
       ? isDe ? "KALENDER • GANZTÄGIG" : "CALENDAR • ALL DAY"
       : isDe ? "KALENDER" : "CALENDAR";
     let subtitle = [label || calId.replace("calendar.", ""), extra].filter(Boolean).join(" · ");
-    let accent_hex = "#A78BFA";
+    let accent_hex = "oklch(0.76 0.14 295)";
 
     if (waste && sortMs !== Number.MAX_SAFE_INTEGER && isSameDay(sortMs, now) && hour < 9) {
       category = isDe ? "HEUTE FRÜH • ABFUHR" : "TODAY MORNING • PICKUP";
       subtitle = isDe ? `Abholung heute Morgen · ${label}` : `Pickup this morning · ${label}`;
-      accent_hex = "#F97316";
+      accent_hex = "oklch(0.72 0.18 45)";
     } else if (waste && sortMs !== Number.MAX_SAFE_INTEGER && isSameDay(sortMs, tomorrow) && hour >= 17) {
       category = isDe ? "MORGEN FRÜH • ABFUHR" : "TOMORROW • PICKUP";
       subtitle = isDe ? `Tonne rausstellen · ${label}` : `Put bin out · ${label}`;
-      accent_hex = "#FB923C";
+      accent_hex = "oklch(0.76 0.16 55)";
     }
     events.push({ category, icon: "📅", title, subtitle, accent_hex, isAllDay, sortMs });
   }
