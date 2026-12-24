@@ -1,7 +1,8 @@
-"""Generic HA-native briefing and ambient insight builder (zero hardcoded entities)."""
+"""Generic HA-native briefing and Du-Form HTML insight builder (zero hardcoded entities)."""
 
 from __future__ import annotations
 
+import html
 from typing import Any
 
 from homeassistant.core import HomeAssistant
@@ -17,6 +18,32 @@ from .const import (
     DATA_COORDINATOR_MAP,
 )
 from .integrations_discovery import discover_installed_integrations
+
+CANONICAL_TOPICS: tuple[str, ...] = (
+    "infra",
+    "code",
+    "smarthome",
+    "comms",
+    "qa",
+    "finance",
+    "devices",
+    "commute",
+    "janitor",
+    "assistant",
+)
+
+TOPIC_BADGES: dict[str, str] = {
+    "infra": "🛡️ Infra",
+    "code": "💻 Code",
+    "smarthome": "🏠 Smart Home",
+    "comms": "📬 Comms & Office",
+    "qa": "🔍 QA",
+    "finance": "💶 Finance",
+    "devices": "🎮 Devices",
+    "commute": "🚆 Mobility & Wetter",
+    "janitor": "🧹 Janitor",
+    "assistant": "✨ Assistenz",
+}
 
 
 def _state_summary(hass: HomeAssistant, entity_id: str | None) -> dict[str, Any] | None:
@@ -35,6 +62,28 @@ def _state_summary(hass: HomeAssistant, entity_id: str | None) -> dict[str, Any]
             if isinstance(v, (str, int, float, bool)) or v is None
         },
     }
+
+
+def _normalize_du_form(text: str) -> str:
+    """Ensure German user-facing strings stay in informal Du-Form."""
+    replacements = (
+        ("Können Sie", "Kannst du"),
+        ("Möchten Sie", "Möchtest du"),
+        ("Haben Sie", "Hast du"),
+        ("Wollen Sie", "Willst du"),
+        ("Bitte prüfen Sie", "Bitte prüfe"),
+        ("für Sie", "für dich"),
+        ("Ihnen", "dir"),
+        ("Ihre ", "deine "),
+        ("Ihrer ", "deiner "),
+        ("Ihrem ", "deinem "),
+        ("Ihren ", "deinen "),
+        ("Ihr ", "dein "),
+    )
+    out = text
+    for formal, informal in replacements:
+        out = out.replace(formal, informal)
+    return out
 
 
 def build_briefing_context(
@@ -94,7 +143,7 @@ def build_briefing_context(
             {
                 "id": "warning",
                 "title": warning["name"],
-                "detail": f"Level {warning['state']}",
+                "detail": f"Stufe {warning['state']}",
             }
         )
     if energy is not None:
@@ -110,8 +159,8 @@ def build_briefing_context(
         insights.append(
             {
                 "id": "updates",
-                "title": "Pending Updates",
-                "detail": f"{len(pending_updates)} available",
+                "title": "Offene Updates",
+                "detail": f"{len(pending_updates)} verfügbar",
             }
         )
 
@@ -125,5 +174,55 @@ def build_briefing_context(
         "media": media,
         "pending_updates": pending_updates,
         "insights": insights,
+        "topics": list(CANONICAL_TOPICS),
         "integrations_discovery": discover_installed_integrations(hass),
     }
+
+
+def build_du_form_briefing_html(
+    context: dict[str, Any],
+    *,
+    topic: str = "smarthome",
+    heading: str = "Dein Smart-Home-Briefing",
+) -> str:
+    """Render a compact Telegram/Launcher-ready Du-Form HTML card with expandable details."""
+    safe_topic = topic if topic in CANONICAL_TOPICS else "assistant"
+    badge = TOPIC_BADGES.get(safe_topic, "✨ Assistenz")
+    insights = context.get("insights") or []
+    summary_parts = [
+        f"• <b>{html.escape(str(item.get('title') or ''))}</b>: "
+        f"{html.escape(str(item.get('detail') or ''))}"
+        for item in insights[:5]
+    ]
+    lead = (
+        "\n".join(summary_parts)
+        if summary_parts
+        else "Alles ruhig – aktuell keine Auffälligkeiten für dich."
+    )
+
+    detail_lines: list[str] = []
+    for key, label in (
+        ("transit", "ÖPNV"),
+        ("calendars", "Termine"),
+        ("media", "Medien"),
+    ):
+        entries = context.get(key) or []
+        if entries:
+            names = ", ".join(
+                html.escape(str(e.get("name") or e.get("entity_id") or ""))
+                for e in entries[:4]
+            )
+            detail_lines.append(f"{label}: {names}")
+    updates = context.get("pending_updates") or []
+    if updates:
+        detail_lines.append(f"Updates bereit: {len(updates)}")
+
+    header = f"<b>{html.escape(badge)} · {html.escape(_normalize_du_form(heading))}</b>"
+    body = _normalize_du_form(lead)
+    if not detail_lines:
+        return f"{header}\n{body}"
+    details_html = _normalize_du_form("\n".join(detail_lines))
+    return (
+        f"{header}\n{body}\n"
+        f"<blockquote expandable>{details_html}</blockquote>"
+    )
