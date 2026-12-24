@@ -1,7 +1,7 @@
 import { existsSync, statSync } from "node:fs";
 import { join } from "node:path";
 
-const PANEL_FILE = "../custom_components/rclone_backup/static/panel/rclone-backup-panel.js";
+const PANEL_FILE = "../custom_components/smarthome_launcher/static/panel/smarthome-launcher-panel.js";
 const MAX_BR_KB = 95;
 
 const gz = join(process.cwd(), `${PANEL_FILE}.gz`);
@@ -12,7 +12,7 @@ if (!existsSync(gz) || !existsSync(br)) {
 }
 const brKb = statSync(br).size / 1024;
 const gzKb = statSync(gz).size / 1024;
-console.log(`rclone-backup-panel: ${brKb.toFixed(2)} KB br (budget ${MAX_BR_KB} KB), gz=${gzKb.toFixed(2)} KB`);
+console.log(`smarthome-launcher-panel: ${brKb.toFixed(2)} KB br (budget ${MAX_BR_KB} KB), gz=${gzKb.toFixed(2)} KB`);
 if (brKb > MAX_BR_KB) {
   console.error(`Bundle exceeds ${MAX_BR_KB} KB Brotli budget`);
   process.exit(1);
