@@ -238,6 +238,10 @@ class CompanionClient:
         )
         return data if isinstance(data, dict) else {}
 
+    async def async_update_all(self) -> dict[str, Any]:
+        """Trigger updates for all pending Update Store items."""
+        return await self.async_install_update("all")
+
     async def async_set_tweak(self, key: str, value: Any) -> dict[str, Any]:
         """Apply a device tweak (e.g. private_dns, animation_scale, clear_caches)."""
         data = await self._request(
@@ -250,11 +254,30 @@ class CompanionClient:
     ) -> dict[str, Any]:
         """Disable or re-enable a package via safe debloat."""
         path = "/api/v1/debloat/undo" if undo else "/api/v1/debloat/apply"
-        data = await self._request("POST", path, json_body={"package": package_name})
+        data = await self._request(
+            "POST", path, json_body={"packages": [package_name]}
+        )
         return data if isinstance(data, dict) else {}
 
     async def async_install_apk_from_url(self, url: str) -> dict[str, Any]:
-        """Install an APK/split-APK bundle referenced by path or URL."""
+        """Install an APK/split-APK bundle referenced by local path or HTTP(S) URL."""
+        if url.startswith(("http://", "https://")):
+            async with self._session.get(
+                url, timeout=aiohttp.ClientTimeout(total=120)
+            ) as dl:
+                dl.raise_for_status()
+                apk_bytes = await dl.read()
+            headers = self._auth_headers()
+            headers["Content-Type"] = "application/vnd.android.package-archive"
+            async with self._session.post(
+                f"{self.base_url}/api/v1/install",
+                data=apk_bytes,
+                headers=headers,
+                timeout=aiohttp.ClientTimeout(total=120),
+            ) as resp:
+                resp.raise_for_status()
+                data = await resp.json(content_type=None)
+                return data if isinstance(data, dict) else {}
         data = await self._request(
             "POST", "/api/v1/install/from_path", json_body={"path": url}, timeout=120
         )

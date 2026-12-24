@@ -454,3 +454,44 @@ handoff_proximity:
       name: Auto switch
       selector:
         boolean:
+check_extension_updates:
+  name: Check extension updates
+  description: Refresh pending updates for all Media Hub extensions.
+update_all_extensions:
+  name: Update all extensions
+  description: Install all pending Media Hub extension updates.
+approve_extension_update:
+  name: Approve extension update
+  description: Approve and apply a pending update for a Media Hub extension.
+  fields:
+    extension_id:
+      name: Extension ID
+      required: true
+      selector: { text: }
+toggle_extension:
+  name: Toggle extension
+  description: Enable or disable a Media Hub extension.
+  fields:
+    extension_id:
+      name: Extension ID
+      required: true
+      selector: { text: }
+    enabled:
+      name: Enabled
+      required: true
+      selector: { boolean: }
+uninstall_extension:
+  name: Uninstall extension
+  description: Uninstall a Media Hub extension.
+  fields:
+    extension_id:
+      name: Extension ID
+      required: true
+      selector: { text: }
+update_all_device_updates:
+  name: Update all device updates
+  description: Trigger Update All via Companion on one or all launcher devices.
+  fields:
+    entry_id:
+      name: Device entry ID
+      selector: { text: }

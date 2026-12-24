@@ -93,6 +93,31 @@ class MediaHubApiClient:
             "POST", "/api/v1/extensions/install", json_body={"id": ext_id, "url": url}
         )
 
+    async def check_extension_updates(self) -> dict[str, Any]:
+        """Check all configured Media Hub extension repositories for updates."""
+        return await self._request("POST", "/api/v1/extensions/check-updates")
+
+    async def update_all_extensions(self) -> dict[str, Any]:
+        """Apply all non-escalating pending Media Hub extension updates."""
+        return await self._request("POST", "/api/v1/extensions/update-all")
+
+    async def approve_extension_update(self, ext_id: str) -> dict[str, Any]:
+        """Approve and install a pending update for a Media Hub extension."""
+        return await self._request(
+            "POST", f"/api/v1/extensions/{ext_id}/approve-update"
+        )
+
+    async def toggle_extension(self, ext_id: str, enabled: bool) -> dict[str, Any]:
+        """Enable or disable a Media Hub extension."""
+        flag = "true" if enabled else "false"
+        return await self._request(
+            "POST", f"/api/v1/extensions/{ext_id}/toggle?enabled={flag}"
+        )
+
+    async def uninstall_extension(self, ext_id: str) -> dict[str, Any]:
+        """Uninstall a Media Hub extension."""
+        return await self._request("DELETE", f"/api/v1/extensions/{ext_id}")
+
     async def get_library(self, section: str = "playlists") -> dict[str, Any]:
         """Fetch library section (playlists, liked, etc.)."""
         return await self._request(

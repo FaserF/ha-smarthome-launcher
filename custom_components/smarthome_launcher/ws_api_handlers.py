@@ -66,11 +66,19 @@ def ws_devices_snapshot(
                         "id": u.item_id,
                         "name": u.name,
                         "source": u.source,
+                        "package_name": u.package_name,
                         "installed_version": u.installed_version,
                         "latest_version": u.latest_version,
                         "update_available": u.update_available,
                         "in_progress": u.in_progress,
                         "progress": u.progress,
+                        "phase": u.phase,
+                        "status_message": u.status_message,
+                        "install_method": u.install_method,
+                        "last_error": u.last_error,
+                        "release_summary": u.release_summary,
+                        "release_url": u.release_url,
+                        "last_checked": u.last_checked,
                     }
                     for u in d.updates.values()
                 ],
@@ -168,10 +176,48 @@ async def ws_device_action(
         await hub.async_send_key(str(data.get("key", "HOME")))
     elif action == "launch_app":
         await hub.async_launch_app(str(data["package"]))
-    elif action == "check_updates" and hub.companion is not None:
+    elif action == "check_updates":
+        if hub.companion is None:
+            connection.send_error(
+                msg["id"], "companion_unavailable", "Companion API not configured"
+            )
+            return
         await hub.companion.async_check_updates()
-    elif action == "install_update" and hub.companion is not None:
-        await hub.companion.async_install_update(str(data["id"]), data.get("version"))
+        await coord.async_request_refresh()
+    elif action == "install_update":
+        if hub.companion is None:
+            connection.send_error(
+                msg["id"], "companion_unavailable", "Companion API not configured"
+            )
+            return
+        item_id = data.get("id")
+        if not item_id:
+            connection.send_error(msg["id"], "missing_id", "Missing update item id")
+            return
+        resp = await hub.companion.async_install_update(
+            str(item_id), data.get("version")
+        )
+        if resp.get("ok") is False:
+            connection.send_error(
+                msg["id"], "install_failed", str(resp.get("error") or "Install failed")
+            )
+            return
+        await coord.async_request_refresh()
+    elif action == "update_all":
+        if hub.companion is None:
+            connection.send_error(
+                msg["id"], "companion_unavailable", "Companion API not configured"
+            )
+            return
+        resp = await hub.companion.async_update_all()
+        if resp.get("ok") is False:
+            connection.send_error(
+                msg["id"],
+                "update_all_failed",
+                str(resp.get("error") or "Update all failed"),
+            )
+            return
+        await coord.async_request_refresh()
     elif action == "send_text":
         await hub.async_send_text(str(data.get("text", "")))
     else:

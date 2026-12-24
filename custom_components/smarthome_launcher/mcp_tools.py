@@ -73,19 +73,26 @@ def build_launcher_mcp_core(hass: HomeAssistant) -> McpServerCore:
         devices: list[dict[str, Any]] = []
         for eid, coord in _iter_devices(hass, args.get("device")):
             entry = coord.config_entry
-            d = coord.data or {}
+            d = coord.data
+            is_dict = isinstance(d, dict)
+
+            def _field(key: str, default: Any = None, _d: Any = d, _is_dict: bool = is_dict) -> Any:
+                if _d is None:
+                    return default
+                return _d.get(key, default) if _is_dict else getattr(_d, key, default)
+
             devices.append(
                 {
                     "entry_id": eid,
                     "device_id": entry.data.get("device_id", eid),
                     "name": entry.data.get("device_name") or entry.title,
                     "device_class": entry.data.get("device_class"),
-                    "online": bool(d.get("online", coord.last_update_success)),
-                    "screen_on": d.get("screen_on"),
-                    "foreground_app": d.get("foreground_app"),
-                    "media_playing": d.get("media_playing"),
-                    "active_transport": d.get("active_transport"),
-                    "pending_updates": d.get("pending_updates"),
+                    "online": bool(_field("online", coord.last_update_success)),
+                    "screen_on": _field("screen_on"),
+                    "foreground_app": _field("foreground_app"),
+                    "media_playing": _field("media_playing"),
+                    "active_transport": _field("active_transport"),
+                    "pending_updates": _field("pending_updates"),
                     "privileged_actions": bool(
                         entry.options.get("allow_privileged_actions", False)
                     ),
@@ -273,8 +280,77 @@ def build_launcher_mcp_core(hass: HomeAssistant) -> McpServerCore:
         return {
             "ok": True,
             "entry_id": eid,
-            "briefing": build_briefing_context(hass, coord.config_entry),
+            "briefing": build_briefing_context(hass, dict(coord.config_entry.options)),
         }
+
+    @core.tool(
+        "launcher_check_updates",
+        "Trigger a Store & OS update check on a Smart Home Launcher device.",
+        {"type": "object", "properties": {"device": {"type": "string"}}},
+        read_only=False,
+        category="updates",
+    )
+    async def _check_updates(args: dict[str, Any]) -> dict[str, Any]:
+        found = _iter_devices(hass, args.get("device"))
+        if not found:
+            return {"ok": False, "error": "device_not_found"}
+        eid, coord = found[0]
+        companion = coord.config_entry.runtime_data.hub.companion
+        if companion is None:
+            return {"ok": False, "error": "companion_unavailable"}
+        await companion.async_check_updates()
+        await coord.async_request_refresh()
+        return {"ok": True, "entry_id": eid}
+
+    @core.tool(
+        "launcher_install_update",
+        "Install a pending update (or 'all') on a Smart Home Launcher device.",
+        {
+            "type": "object",
+            "properties": {
+                "device": {"type": "string"},
+                "item_id": {"type": "string"},
+                "version": {"type": "string"},
+            },
+            "required": ["item_id"],
+        },
+        read_only=False,
+        category="updates",
+    )
+    async def _install_update(args: dict[str, Any]) -> dict[str, Any]:
+        found = _iter_devices(hass, args.get("device"))
+        if not found:
+            return {"ok": False, "error": "device_not_found"}
+        eid, coord = found[0]
+        companion = coord.config_entry.runtime_data.hub.companion
+        if companion is None:
+            return {"ok": False, "error": "companion_unavailable"}
+        resp = await companion.async_install_update(
+            str(args["item_id"]), args.get("version")
+        )
+        await coord.async_request_refresh()
+        return {"ok": resp.get("ok", True), "entry_id": eid, "result": resp}
+
+    @core.tool(
+        "launcher_install_apk",
+        "Install an APK by local path or HTTP(S) URL on a Smart Home Launcher device (requires allow_privileged_actions).",
+        {
+            "type": "object",
+            "properties": {"device": {"type": "string"}, "url": {"type": "string"}},
+            "required": ["url"],
+        },
+        read_only=False,
+        category="apps",
+    )
+    async def _install_apk(args: dict[str, Any]) -> dict[str, Any]:
+        payload: dict[str, Any] = {"url": str(args["url"])}
+        eid = _resolve_entry_id(hass, args.get("device"))
+        if eid:
+            payload["entry_id"] = eid
+        await hass.services.async_call(
+            DOMAIN, "install_apk", payload, blocking=True
+        )
+        return {"ok": True, **payload}
 
     @core.tool(
         "launcher_ambilight_control",

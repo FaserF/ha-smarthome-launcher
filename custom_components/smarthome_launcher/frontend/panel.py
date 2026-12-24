@@ -71,6 +71,15 @@ async def async_sync_panel(hass: HomeAssistant) -> None:
         ):
             active_opts = coord.config_entry.options
             break
+    if active_opts is None:
+        from ..const import DATA_MEDIA_HUB_MAP
+
+        for mh_coord in hass.data.get(DATA_MEDIA_HUB_MAP, {}).values():
+            if bool(
+                mh_coord.config_entry.options.get(CONF_PANEL_ENABLED, DEFAULT_PANEL_ENABLED)
+            ):
+                active_opts = mh_coord.config_entry.options
+                break
 
     panel_path = STATIC_DIR / "panel" / PANEL_ENTRY
     cache_key = await hass.async_add_executor_job(_file_cache_key, panel_path)
