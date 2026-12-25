@@ -1,4 +1,4 @@
-// node_modules/@lit/reactive-element/css-tag.js
+// ../../repo-template/frontend-template/node_modules/@lit/reactive-element/css-tag.js
 var e = globalThis, t = e.ShadowRoot && (e.ShadyCSS === void 0 || e.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, n = Symbol(), r = /* @__PURE__ */ new WeakMap(), i = class {
 	constructor(e, t, r) {
 		if (this._$cssResult$ = !0, r !== n) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
@@ -252,7 +252,7 @@ var x = class extends HTMLElement {
 	firstUpdated(e) {}
 };
 x.elementStyles = [], x.shadowRootOptions = { mode: "open" }, x[v("elementProperties")] = /* @__PURE__ */ new Map(), x[v("finalized")] = /* @__PURE__ */ new Map(), ee?.({ ReactiveElement: x }), (h.reactiveElementVersions ??= []).push("2.1.2");
-// node_modules/lit-html/lit-html.js
+// ../../repo-template/frontend-template/node_modules/lit-html/lit-html.js
 var S = globalThis, ne = (e) => e, re = S.trustedTypes, ie = re ? re.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, ae = "$lit$", oe = `lit$${Math.random().toFixed(9).slice(2)}$`, C = "?" + oe, se = `<${C}>`, ce = document, le = () => ce.createComment(""), ue = (e) => e === null || typeof e != "object" && typeof e != "function", de = Array.isArray, fe = (e) => de(e) || typeof e?.[Symbol.iterator] == "function", pe = "[ 	\n\f\r]", me = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, he = /-->/g, ge = />/g, _e = RegExp(`>|${pe}(?:([^\\s"'>=/]+)(${pe}*=${pe}*(?:[^ 	
 \r"'\`<>=]|("|')|))|$)`, "g"), et = /'/g, tt = /"/g, nt = /^(?:script|style|textarea|title)$/i, rt = (e) => (t, ...n) => ({
 	_$litType$: e,
@@ -506,7 +506,7 @@ var gt = (e, t, n) => {
 	}
 };
 k._$litElement$ = !0, k.finalized = !0, _t.litElementHydrateSupport?.({ LitElement: k }), (0, _t.litElementPolyfillSupport)?.({ LitElement: k }), (_t.litElementVersions ??= []).push("4.2.2");
-// node_modules/@lit/reactive-element/decorators/custom-element.js
+// ../../repo-template/frontend-template/node_modules/@lit/reactive-element/decorators/custom-element.js
 var en = (e) => (t, n) => {
 	n === void 0 ? customElements.define(e, t) : n.addInitializer(() => {
 		customElements.define(e, t);
@@ -546,7 +546,7 @@ function A(e) {
 		return t.constructor.createProperty(n, e), r ? Object.getOwnPropertyDescriptor(t, n) : void 0;
 	})(e, t, n);
 }
-// node_modules/@lit/reactive-element/decorators/state.js
+// ../../repo-template/frontend-template/node_modules/@lit/reactive-element/decorators/state.js
 function j(e) {
 	return A({
 		...e,
@@ -554,7 +554,7 @@ function j(e) {
 		attribute: !1
 	});
 }
-// node_modules/@lit/reactive-element/decorators/base.js
+// ../../repo-template/frontend-template/node_modules/@lit/reactive-element/decorators/base.js
 var rn = (e, t, n) => (n.configurable = !0, n.enumerable = !0, Reflect.decorate && typeof t != "object" && Object.defineProperty(e, t, n), n), an = "faserf-theme", on = "faserf-oled", sn = "data-faserf-eco", cn = "data-faserf-brand", ln = "data-faserf-theme", un = "data-faserf-oled", dn = [
 	"faserf_addon_theme",
 	"faserf_theme",
@@ -834,7 +834,7 @@ function ur(e, t = "Unexpected error") {
 	}
 	return P(e, { fallback: t });
 }
-// node_modules/@faserf/ui-core/dist/components/states.js
+// ../../repo-template/frontend-template/ui-core/dist/components/states.js
 var dr, fr, pr, F = function(e, t, n, r) {
 	var i = arguments.length, a = i < 3 ? t : r === null ? r = Object.getOwnPropertyDescriptor(t, n) : r, o;
 	if (typeof Reflect == "object" && typeof Reflect.decorate == "function") a = Reflect.decorate(e, t, n, r);
@@ -1048,7 +1048,7 @@ pr = gr, pr.styles = o`
       }
     }
   `, F([A({ type: Number })], gr.prototype, "count", void 0), F([A({ type: String })], gr.prototype, "height", void 0), F([A({ type: String })], gr.prototype, "label", void 0), customElements.get("faserf-empty-state") || customElements.define("faserf-empty-state", mr), customElements.get("faserf-error-state") || customElements.define("faserf-error-state", hr), customElements.get("faserf-skeleton") || customElements.define("faserf-skeleton", gr);
-// node_modules/@faserf/ui-core/dist/view-state.js
+// ../../repo-template/frontend-template/ui-core/dist/view-state.js
 function _r(e) {
 	if (!e || typeof e != "object") return !1;
 	let t = e.status;
@@ -1119,12 +1119,12 @@ function ni(e, t) {
 		data: (e) => t.renderData(e)
 	});
 }
-// node_modules/@faserf/ui-core/dist/motion.js
+// ../../repo-template/frontend-template/ui-core/dist/motion.js
 function ri(e, t, n = 1) {
 	return Number((2 * e * Math.sqrt(t * n)).toFixed(2));
 }
 ri(.78, 520), ri(.86, 320), ri(.58, 420);
-// node_modules/@faserf/ui-core/dist/components/connector-badge.js
+// ../../repo-template/frontend-template/ui-core/dist/components/connector-badge.js
 var ii, ai = function(e, t, n, r) {
 	var i = arguments.length, a = i < 3 ? t : r === null ? r = Object.getOwnPropertyDescriptor(t, n) : r, o;
 	if (typeof Reflect == "object" && typeof Reflect.decorate == "function") a = Reflect.decorate(e, t, n, r);
@@ -1296,7 +1296,7 @@ ii = si, ii.styles = o`
 	type: String,
 	attribute: "action-label"
 })], si.prototype, "actionLabel", void 0), customElements.get("faserf-connector-badge") || customElements.define("faserf-connector-badge", si);
-// node_modules/@faserf/ui-core/dist/components/peer-onboarding.js
+// ../../repo-template/frontend-template/ui-core/dist/components/peer-onboarding.js
 var ci, li = function(e, t, n, r) {
 	var i = arguments.length, a = i < 3 ? t : r === null ? r = Object.getOwnPropertyDescriptor(t, n) : r, o;
 	if (typeof Reflect == "object" && typeof Reflect.decorate == "function") a = Reflect.decorate(e, t, n, r);
@@ -1528,7 +1528,7 @@ ci = ui, ci.styles = o`
 	type: Boolean,
 	attribute: "allow-manual"
 })], ui.prototype, "allowManual", void 0), li([j()], ui.prototype, "_manualUrl", void 0), li([j()], ui.prototype, "_manualError", void 0), customElements.get("faserf-peer-onboarding") || customElements.define("faserf-peer-onboarding", ui);
-// node_modules/@faserf/ui-core/dist/components/app-shell.js
+// ../../repo-template/frontend-template/ui-core/dist/components/app-shell.js
 var di, fi = function(e, t, n, r) {
 	var i = arguments.length, a = i < 3 ? t : r === null ? r = Object.getOwnPropertyDescriptor(t, n) : r, o;
 	if (typeof Reflect == "object" && typeof Reflect.decorate == "function") a = Reflect.decorate(e, t, n, r);
@@ -1705,7 +1705,7 @@ di = pi, di.styles = o`
 	type: Number,
 	attribute: "heading-level"
 })], pi.prototype, "headingLevel", void 0), customElements.get("faserf-app-shell") || customElements.define("faserf-app-shell", pi);
-// node_modules/@faserf/ui-core/dist/components/footer.js
+// ../../repo-template/frontend-template/ui-core/dist/components/footer.js
 var mi, L = function(e, t, n, r) {
 	var i = arguments.length, a = i < 3 ? t : r === null ? r = Object.getOwnPropertyDescriptor(t, n) : r, o;
 	if (typeof Reflect == "object" && typeof Reflect.decorate == "function") a = Reflect.decorate(e, t, n, r);
@@ -1807,7 +1807,7 @@ mi = ea, mi.styles = o`
 	type: String,
 	attribute: "ai-notice"
 })], ea.prototype, "aiNotice", void 0), customElements.get("faserf-footer") || customElements.define("faserf-footer", ea);
-// node_modules/@faserf/ui-core/dist/components/theme-switch.js
+// ../../repo-template/frontend-template/ui-core/dist/components/theme-switch.js
 var ta, na = function(e, t, n, r) {
 	var i = arguments.length, a = i < 3 ? t : r === null ? r = Object.getOwnPropertyDescriptor(t, n) : r, o;
 	if (typeof Reflect == "object" && typeof Reflect.decorate == "function") a = Reflect.decorate(e, t, n, r);
@@ -1976,7 +1976,7 @@ ta = ra, ta.styles = o`
 	type: Boolean,
 	attribute: "hide-oled"
 })], ra.prototype, "hideOled", void 0), customElements.get("faserf-theme-switch") || customElements.define("faserf-theme-switch", ra);
-// node_modules/@faserf/ui-core/dist/components/about-sheet.js
+// ../../repo-template/frontend-template/ui-core/dist/components/about-sheet.js
 var ia, aa = function(e, t, n, r) {
 	var i = arguments.length, a = i < 3 ? t : r === null ? r = Object.getOwnPropertyDescriptor(t, n) : r, o;
 	if (typeof Reflect == "object" && typeof Reflect.decorate == "function") a = Reflect.decorate(e, t, n, r);
@@ -2189,7 +2189,7 @@ ia = oa, ia.styles = o`
 		} });
 	};
 }("dialog")], oa.prototype, "_dialog", void 0), customElements.get("faserf-about-sheet") || customElements.define("faserf-about-sheet", oa);
-// node_modules/@faserf/ui-core/dist/components/status-banner.js
+// ../../repo-template/frontend-template/ui-core/dist/components/status-banner.js
 var sa, ca = function(e, t, n, r) {
 	var i = arguments.length, a = i < 3 ? t : r === null ? r = Object.getOwnPropertyDescriptor(t, n) : r, o;
 	if (typeof Reflect == "object" && typeof Reflect.decorate == "function") a = Reflect.decorate(e, t, n, r);
@@ -2302,7 +2302,7 @@ sa = la, sa.styles = o`
 	type: Boolean,
 	attribute: "auto-listen"
 })], la.prototype, "autoListen", void 0), ca([j()], la.prototype, "_updateCallback", void 0), customElements.get("faserf-status-banner") || customElements.define("faserf-status-banner", la);
-// node_modules/@faserf/ui-core/dist/components/toast.js
+// ../../repo-template/frontend-template/ui-core/dist/components/toast.js
 var ua, R = function(e, t, n, r) {
 	var i = arguments.length, a = i < 3 ? t : r === null ? r = Object.getOwnPropertyDescriptor(t, n) : r, o;
 	if (typeof Reflect == "object" && typeof Reflect.decorate == "function") a = Reflect.decorate(e, t, n, r);
@@ -2403,7 +2403,7 @@ ua = da, ua.styles = o`
 	type: String,
 	attribute: "action-label"
 })], da.prototype, "actionLabel", void 0), customElements.get("faserf-toast") || customElements.define("faserf-toast", da);
-// node_modules/@faserf/ui-core/dist/components/faserf-live-card.js
+// ../../repo-template/frontend-template/ui-core/dist/components/faserf-live-card.js
 var fa, z = function(e, t, n, r) {
 	var i = arguments.length, a = i < 3 ? t : r === null ? r = Object.getOwnPropertyDescriptor(t, n) : r, o;
 	if (typeof Reflect == "object" && typeof Reflect.decorate == "function") a = Reflect.decorate(e, t, n, r);
@@ -2596,7 +2596,7 @@ fa = B, fa.styles = o`
 	type: String,
 	attribute: "undo-label"
 })], B.prototype, "undoLabel", void 0), z([A({ type: Boolean })], B.prototype, "dismissible", void 0), customElements.get("faserf-live-card") || customElements.define("faserf-live-card", B);
-// node_modules/@faserf/ui-core/dist/components/card.js
+// ../../repo-template/frontend-template/ui-core/dist/components/card.js
 var pa, ma = function(e, t, n, r) {
 	var i = arguments.length, a = i < 3 ? t : r === null ? r = Object.getOwnPropertyDescriptor(t, n) : r, o;
 	if (typeof Reflect == "object" && typeof Reflect.decorate == "function") a = Reflect.decorate(e, t, n, r);
@@ -2667,7 +2667,7 @@ pa = ha, pa.styles = o`
 	type: Boolean,
 	reflect: !0
 })], ha.prototype, "interactive", void 0), customElements.get("faserf-card") || customElements.define("faserf-card", ha);
-// node_modules/@faserf/ui-core/dist/components/stat.js
+// ../../repo-template/frontend-template/ui-core/dist/components/stat.js
 var ga, _a = function(e, t, n, r) {
 	var i = arguments.length, a = i < 3 ? t : r === null ? r = Object.getOwnPropertyDescriptor(t, n) : r, o;
 	if (typeof Reflect == "object" && typeof Reflect.decorate == "function") a = Reflect.decorate(e, t, n, r);
@@ -2745,7 +2745,7 @@ ga = eo, ga.styles = o`
       background: var(--faserf-err-soft, rgba(239, 68, 68, 0.14));
     }
   `, _a([A({ type: String })], eo.prototype, "label", void 0), _a([A({ type: String })], eo.prototype, "value", void 0), _a([A({ type: String })], eo.prototype, "delta", void 0), _a([A({ type: String })], eo.prototype, "trend", void 0), _a([A({ type: String })], eo.prototype, "subtitle", void 0), customElements.get("faserf-stat") || customElements.define("faserf-stat", eo);
-// node_modules/@faserf/ui-core/dist/components/data-table.js
+// ../../repo-template/frontend-template/ui-core/dist/components/data-table.js
 var to, no = function(e, t, n, r) {
 	var i = arguments.length, a = i < 3 ? t : r === null ? r = Object.getOwnPropertyDescriptor(t, n) : r, o;
 	if (typeof Reflect == "object" && typeof Reflect.decorate == "function") a = Reflect.decorate(e, t, n, r);
@@ -2882,7 +2882,7 @@ to = ro, to.styles = o`
 	type: String,
 	attribute: "empty-description"
 })], ro.prototype, "emptyDescription", void 0), no([A({ type: String })], ro.prototype, "caption", void 0), customElements.get("faserf-data-table") || customElements.define("faserf-data-table", ro);
-// node_modules/@faserf/ui-core/dist/components/charts.js
+// ../../repo-template/frontend-template/ui-core/dist/components/charts.js
 function io(e, t = 64, n = 22, r = 2) {
 	let i = e.filter((e) => typeof e == "number" && Number.isFinite(e));
 	if (i.length < 2) return "";
@@ -2948,7 +2948,7 @@ function oo(e, t = {}) {
     </div>
   `;
 }
-// node_modules/@faserf/ha-ui/dist/ha-ui/panel-shell/styles.js
+// ../../repo-template/frontend-template/ha-ui/dist/ha-ui/panel-shell/styles.js
 var so = o`
   ${o`
   :host {
@@ -3258,12 +3258,14 @@ var so = o`
   .ha-nav-strip {
     pointer-events: auto;
     flex: 1 1 auto;
+    min-width: 0;
     max-width: 480px;
+    overflow: hidden;
     display: flex;
     align-items: stretch;
     justify-content: space-around;
-    gap: 4px;
-    padding: 5px;
+    gap: 2px;
+    padding: 4px;
     border-radius: 999px;
     background: var(--ha-ui-glass-elevated, var(--surface));
     border: 1px solid var(--ha-ui-glass-border, var(--border));
@@ -3804,7 +3806,7 @@ o`
     font-variant-numeric: tabular-nums;
   }
 `;
-// node_modules/lit-html/directive.js
+// ../../repo-template/frontend-template/node_modules/lit-html/directive.js
 var _o = {
 	ATTRIBUTE: 1,
 	CHILD: 2,
@@ -4206,6 +4208,54 @@ var rs = es(ns), is = o`
       transform: translate3d(100%, 0, 0);
     }
   }
+
+  /* Shared layout, typography, and compact control utilities */
+  .ha-stack { display: flex; flex-direction: column; gap: 12px; }
+  .ha-stack-sm { display: flex; flex-direction: column; gap: 8px; }
+  .ha-stack-xs { display: flex; flex-direction: column; gap: 4px; }
+  .ha-row { display: flex; align-items: center; gap: 8px; }
+  .ha-row-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .ha-row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .ha-row-around { display: flex; justify-content: space-around; align-items: center; flex-wrap: wrap; gap: 16px; }
+  .ha-flex-1 { flex: 1; min-width: 0; }
+  .ha-divider-top { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--ha-ui-glass-border); }
+  .ha-heading-sm { margin: 0; font-size: 0.96rem; font-weight: 600; }
+  .ha-muted { color: var(--muted); font-size: 0.85rem; }
+  .ha-caption { color: var(--muted); font-size: 0.76rem; }
+  .ha-mono { font-family: var(--faserf-font-mono, "IBM Plex Mono", ui-monospace, monospace); }
+  .ha-truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ha-text-pos { color: var(--pos); }
+  .ha-text-warn { color: var(--warn); }
+  .ha-text-neg { color: var(--neg); }
+  .ha-text-accent { color: var(--accent); }
+  .ha-check-label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 0.82rem; }
+  .ha-card-danger { border-color: color-mix(in srgb, var(--neg) 45%, transparent); }
+  .ha-ui-btn.sm { min-height: 28px; padding: 3px 9px; font-size: 0.74rem; border-radius: 8px; }
+  .ha-ui-btn.danger { color: var(--neg); }
+  .ha-ui-input-code {
+    width: 100%; box-sizing: border-box; font-family: var(--faserf-font-mono, "IBM Plex Mono", ui-monospace, monospace);
+    font-size: 0.78rem; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--ha-ui-glass-border);
+    background: var(--surface-2); color: inherit;
+  }
+  a.ha-ui-btn { text-decoration: none; }
+  .ha-card-warn { border-color: color-mix(in srgb, var(--warn) 45%, transparent); }
+  .ha-kpi-value { font-size: 1.35rem; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .ha-kpi-value.lg { font-size: 1.45rem; }
+  .ha-kpi-value.sm { font-size: 1.15rem; }
+  .ha-kpi-label { font-size: 0.74rem; color: var(--muted); }
+  .ha-code-block {
+    margin: 0; padding: 10px; border-radius: 10px;
+    background: var(--surface-2); overflow: auto; font-size: 0.76rem;
+    font-family: var(--faserf-font-mono, "IBM Plex Mono", ui-monospace, monospace);
+  }
+  .ha-input {
+    border: 1px solid var(--ha-ui-glass-border); border-radius: 10px;
+    background: var(--surface-2); color: inherit; padding: 6px 10px;
+    font-size: 0.82rem; font-weight: 400; text-align: left; box-sizing: border-box;
+  }
+  .ha-input.full { width: 100%; }
+  .ha-btn-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .ha-btn-row.end { justify-content: flex-end; }
 `;
 function os(e, t = "neutral") {
 	return w`<span class="ha-ui-pill ${t === "neutral" ? "" : t}">${e}</span>`;
@@ -4250,7 +4300,7 @@ function us(e) {
     </div>
   `;
 }
-// node_modules/@faserf/ha-ui/dist/ha-ui/about-view.js
+// ../../repo-template/frontend-template/ha-ui/dist/ha-ui/about-view.js
 var ds = 3e5, fs = /* @__PURE__ */ new Map();
 async function ps(e, t = !1, n) {
 	if (!e) return [];
@@ -4509,7 +4559,7 @@ function gs(e, t, n, r, i) {
 		onAction: n ? () => window.open(n, "_blank", "noopener,noreferrer") : void 0
 	});
 }
-// node_modules/dompurify/dist/purify.es.mjs
+// ../../repo-template/frontend-template/node_modules/dompurify/dist/purify.es.mjs
 function _s(e, t) {
 	this.v = e, this.k = t;
 }
@@ -5517,7 +5567,7 @@ function X(e, t, n) {
 		writable: !0
 	}) : e[t] = n, e;
 }
-// node_modules/marked/lib/marked.esm.js
+// ../../repo-template/frontend-template/node_modules/marked/lib/marked.esm.js
 var tp;
 function np() {
 	return {
@@ -7285,7 +7335,7 @@ $.options = $.setOptions = function(e) {
       border-radius: 6px;
     }
   `;
-// node_modules/@faserf/ha-ui/dist/ha-ui/config-view/styles.js
+// ../../repo-template/frontend-template/ha-ui/dist/ha-ui/config-view/styles.js
 var a_ = o`
   .ha-cfg-appearance-bar {
     display: flex;
@@ -7584,7 +7634,7 @@ var a_ = o`
     }
   }
 `;
-// node_modules/@faserf/ha-ui/dist/ha-ui/config-view/api.js
+// ../../repo-template/frontend-template/ha-ui/dist/ha-ui/config-view/api.js
 function o_(e, t) {
 	if (!e) return !1;
 	let n = /* @__PURE__ */ new Set([...Object.keys(e), ...Object.keys(t)]);
@@ -7686,7 +7736,7 @@ function g_(e, t) {
 async function __(e, t) {
 	await e.callApi("POST", `config/config_entries/entry/${encodeURIComponent(t)}/reload`);
 }
-// node_modules/@faserf/ha-ui/dist/ha-ui/config-view/fields.js
+// ../../repo-template/frontend-template/ha-ui/dist/ha-ui/config-view/fields.js
 function e1(e) {
 	return e.replace(/_/g, " ").replace(/\b\w/g, (e) => e.toUpperCase());
 }
@@ -8005,7 +8055,7 @@ function a1(e, t, n, r, i, a, o) {
     </div>
   `;
 }
-// node_modules/@faserf/ha-ui/dist/ha-ui/config-view/view.js
+// ../../repo-template/frontend-template/ha-ui/dist/ha-ui/config-view/view.js
 function o1(e, t, n, r, i, a, o) {
 	let s = a === "de", c = t.menu_options ?? [], l = Array.isArray(c) ? c.map((e) => [e, e1(e)]) : Object.entries(c).map(([e, t]) => [e, String(t)]);
 	return w`
@@ -8196,7 +8246,7 @@ function s1(e, t, n, r, i, a, o) {
     </div>
   `;
 }
-// node_modules/@faserf/ha-ui/dist/ha-ui/controls.js
+// ../../repo-template/frontend-template/ha-ui/dist/ha-ui/controls.js
 var c1 = o`
   .ha-filter-bar {
     display: flex;
@@ -8469,7 +8519,7 @@ function u1(e, t = "info", n, r, i) {
     </div>
   ` : E;
 }
-// node_modules/@faserf/ha-ui/dist/ha-ui/overview-view-sections.js
+// ../../repo-template/frontend-template/ha-ui/dist/ha-ui/overview-view-sections.js
 function d1(e, t) {
 	let n = e.toLowerCase();
 	return n === "unavailable" || n === "unknown" || n === "error" || n === "problem" ? "neg" : n === "on" || n === "connected" || n === "ok" || n === "home" || n === "active" ? "pos" : n === "off" || n === "idle" || n === "standby" || n === "not_home" ? "neutral" : t === "update" && n === "on" ? "warn" : "accent";
@@ -8661,7 +8711,7 @@ function t0(e, t, n, r, i, a, o) {
     </div>
   `;
 }
-// node_modules/@faserf/ha-ui/dist/ha-ui/overview-view.js
+// ../../repo-template/frontend-template/ha-ui/dist/ha-ui/overview-view.js
 var n0 = o`
   .ha-ov-kpi-row {
     display: grid;
@@ -8902,7 +8952,7 @@ function i0(e, t, n, r, i) {
     </div>
   `;
 }
-// node_modules/@faserf/pwa-core/dist/offline-queue.js
+// ../../repo-template/frontend-template/pwa-core/dist/offline-queue.js
 var a0 = [
 	"/auth/",
 	"/health",
@@ -9080,7 +9130,7 @@ function l0(e) {
 function u0(e) {
 	return e instanceof Error ? e.code === "ERR_NETWORK" || e.name === "TypeError" || /network error|failed to fetch|load failed/i.test(e.message) : !1;
 }
-// node_modules/@faserf/pwa-core/dist/network-supervisor.js
+// ../../repo-template/frontend-template/pwa-core/dist/network-supervisor.js
 var d0 = class {
 	constructor(e = {}) {
 		this.listeners = /* @__PURE__ */ new Set(), this.status = "online", this.isRetrying = !1, this.lastError = null, this.tickTimer = null, this.started = !1, this.handleOnline = () => {
@@ -9265,7 +9315,7 @@ Object.freeze({
 		h: 265
 	}
 }), Object.freeze({ type: "SKIP_WAITING" });
-// node_modules/@faserf/ha-ui/dist/ha-ui/resilience.js
+// ../../repo-template/frontend-template/ha-ui/dist/ha-ui/resilience.js
 var p0 = class {
 	constructor(e, t) {
 		this.queue = new c0({ appId: `ha-${e}` }), this.perfEngine = new f0({ storageKey: `faserf_ha_perf:${e}` }), this.supervisor = new d0({ onStatusChange: (e) => t?.(this.buildState(e)) });
@@ -9952,7 +10002,7 @@ o`
   }
 
   .ha-disclosure > summary::after {
-    content: "â–¾";
+    content: "▾";
     font-size: 0.82rem;
     transition: transform 160ms ease;
   }
@@ -10239,7 +10289,7 @@ o`
     color: var(--muted);
   }
 `;
-// node_modules/@faserf/ha-ui/dist/ha-ui/panel-base-helpers.js
+// ../../repo-template/frontend-template/ha-ui/dist/ha-ui/panel-base-helpers.js
 function g0() {
 	return {
 		entities: [],
@@ -10346,7 +10396,7 @@ function av(e, t, n, r, i) {
 		activePrimary: n === "system" ? "" : n
 	};
 }
-// node_modules/@faserf/ha-ui/dist/ha-ui/panel-base.js
+// ../../repo-template/frontend-template/ha-ui/dist/ha-ui/panel-base.js
 var ov, sv = function(e, t, n, r) {
 	var i = arguments.length, a = i < 3 ? t : r === null ? r = Object.getOwnPropertyDescriptor(t, n) : r, o;
 	if (typeof Reflect == "object" && typeof Reflect.decorate == "function") a = Reflect.decorate(e, t, n, r);
@@ -10663,7 +10713,7 @@ ov = cv, ov.baseStyles = [
 	a_,
 	m0
 ], sv([A({ attribute: !1 })], cv.prototype, "hass", void 0), sv([A({ attribute: !1 })], cv.prototype, "route", void 0), sv([A({ type: Boolean })], cv.prototype, "narrow", void 0), sv([A({ type: Boolean })], cv.prototype, "standalone", void 0), sv([j()], cv.prototype, "_tab", void 0), sv([j()], cv.prototype, "_sysTab", void 0), sv([j()], cv.prototype, "_preferredEntryId", void 0), sv([j()], cv.prototype, "_toast", void 0), sv([j()], cv.prototype, "_overview", void 0), sv([j()], cv.prototype, "_about", void 0), sv([j()], cv.prototype, "_cfg", void 0), sv([j()], cv.prototype, "_resilienceState", void 0);
-// node_modules/@faserf/ha-ui/dist/ha-ui/charts.js
+// ../../repo-template/frontend-template/ha-ui/dist/ha-ui/charts.js
 var lv = o`
   .ha-chart-card {
     padding: var(--faserf-space-md, 1rem);
