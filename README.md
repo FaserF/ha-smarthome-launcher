@@ -28,9 +28,9 @@ Native Home Assistant integration for Smart Home Launcher & Revera Media Hub —
 <!-- readme:header-end -->
 
 <!-- readme:docs-start -->
-## 📖 Website, Live Demo & Documentation
+## 📖 Documentation & Guides
 
-> Explore the website & interactive documentation at **[https://faserf.github.io/ha-smarthome-launcher/](https://faserf.github.io/ha-smarthome-launcher/)** — featuring full-text search, dark/light mode, configuration guides, and FAQ.
+> Browse the interactive documentation UI at **[https://faserf.github.io/ha-smarthome-launcher/](https://faserf.github.io/ha-smarthome-launcher/)** — featuring full-text search, dark/light mode, configuration guides, and FAQ.
 
 [📦 Installation](https://faserf.github.io/ha-smarthome-launcher/installation/) · [⚙️ Configuration](https://faserf.github.io/ha-smarthome-launcher/configuration/) · [🛠️ Troubleshooting](https://faserf.github.io/ha-smarthome-launcher/troubleshooting/) · [🧪 Development](https://faserf.github.io/ha-smarthome-launcher/development/) · [🛡️ Security](https://faserf.github.io/ha-smarthome-launcher/security/) · [📄 Mcp](https://faserf.github.io/ha-smarthome-launcher/mcp/) · [📄 Media Hub](https://faserf.github.io/ha-smarthome-launcher/media-hub/)
 <!-- readme:docs-end -->
@@ -47,67 +47,6 @@ Native Home Assistant integration for Smart Home Launcher & Revera Media Hub —
 - **Opt-In MCP Server**: Exposes `/api/smarthome_launcher/mcp` (`mcp_enabled`, `mcp_api_token`, `mcp_read_only`) powered by centralized `faserf-ha-templates`.
 - **Security by Default**: Raw `adb_command`, screenshot `camera`, APK sideload, uninstall, and package debloat require explicit per-device opt-in (`allow_privileged_actions`).
 <!-- readme:custom-end -->
-
-<!-- readme:auto-start -->
-
-## 🏗️ Architecture Overview
-
-Unified local-push Home Assistant integration built on centralized **`faserf-ha-templates` (`v8.6.0`)** with modular transports, dynamic update entities, Media Hub coordinator, and Lit 3 frontend bundles.
-
-- **Type:** `ha-integration` (`device`, `local_push`)
-- **Repository:** `https://github.com/FaserF/ha-smarthome-launcher`
-- **HA Domain:** `smarthome_launcher` (`2026.12.0+`)
-- **Quality Scale:** `platinum`
-
-## 📋 Prerequisites
-
-- Home Assistant `2026.12.0+`
-- Home Assistant Marketplace (fka HACS) recommended, or manual installation
-- Network access to Smart Home Launcher Companion (`:8765`), Android TV Remote v2, ADB, or Revera Media Hub (`:8198`)
-
-## 🚀 Quickstart
-
-1. Install **Smart Home Launcher** via Home Assistant Marketplace (or extract `smarthome_launcher.zip` into `/config/custom_components/smarthome_launcher/`).
-2. Restart Home Assistant.
-3. Open **Settings → Devices & Services → Add Integration → Smart Home Launcher** and pick your setup mode (`Companion`, `Android TV Remote v2`, `ADB`, `Media Hub`, or `Media Hub Companion`).
-
-## ⚙️ Configuration
-
-| Key | Scope | Type | Description |
-| :--- | :--- | :--- | :--- |
-| `host` | `config` | `string` | Device or Media Hub IP / hostname |
-| `port` | `config` | `int` | Companion (`8765`), Media Hub (`8198`), or ADB port |
-| `api_key` | `config:media_hub` | `password` | Media Hub `X-Auth-Token` (auto-detected if local) |
-| `allow_privileged_actions` | `options` | `bool` | Opt-in gate for ADB shell, camera, sideload, uninstall, debloat |
-| `parent_pin` | `options` | `password` | Optional parental control PIN |
-| `panel_enabled` | `options` | `bool` | Show/hide the sidebar control panel |
-| `scan_interval` | `options` | `int` | Fallback polling interval in seconds (`10–300`) |
-| `audio_format` | `options` | `select` | Media Hub audio stream format (`flac`, `mp3`, `pcm`) |
-| `ambilight_enabled` | `options` | `bool` | Enable native Ambilight & wallpaper light sync |
-| `mcp_enabled` | `options` | `bool` | Enable opt-in `/api/smarthome_launcher/mcp` server |
-
-## 🔌 Services & Endpoints
-
-- **Launcher Services:** `adb_command`, `launch_app`, `stop_process`, `install_apk`, `uninstall_app`, `set_tweak`, `debloat_package`, `open_camera`, `send_notification`, `send_text`, `send_pointer`, `push_wallpapers`, `sync_settings`, `backup_config`, `get_briefing_context`
-- **Media Hub Services:** `play_uri`, `play_deep_link`, `install_extension`, `create_together_session`, `join_together_session`, `transfer_playlist`
-- **WebSocket API:** `smarthome_launcher/*` (with `flick_tv/*` deprecation alias)
-
-## 🔗 Automatic FaserF Ecosystem Connectors
-
-| Connector | Protocol | Integration |
-| :--- | :--- | :--- |
-| **Home Assistant Supervisor / Core** | `native` | Centralized `faserf-ha-templates` (`logging_base`, `config_flow_base`, `ha_sentinel_discovery`, `mcp_server_base`) |
-| **Revera Media Hub Add-on** | `http/ws` | Built-in `hassio` + `_revera-hub._tcp.local.` discovery & companion webhook |
-| **HA Sentinel** | `native` | Auto-registered via `ha_sentinel_discovery` |
-
-## 🛠️ Troubleshooting
-
-- `cannot_connect`: Verify target host/port reachability from Home Assistant.
-- `invalid_auth`: Verify Media Hub `X-Auth-Token` or local `/data/.api_token`.
-- `pairing_failed`: Regenerate the pairing PIN on the target TV/device and retry.
-- See [`docs/troubleshooting.md`](docs/troubleshooting.md) for full diagnostics instructions.
-
-<!-- readme:auto-end -->
 
 <!-- readme:install-start -->
 <!-- ha-marketplace:exclude-start -->
