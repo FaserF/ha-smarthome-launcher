@@ -323,7 +323,10 @@ class AmbientSnapshotView(HomeAssistantView):
 
 
 def async_register_ambient_http_view(hass: HomeAssistant) -> None:
-    """Idempotently register the ambient snapshot REST HTTP view."""
+    """Idempotently register the ambient snapshot and HA apps REST HTTP views."""
+    from .ha_apps_api import async_register_ha_apps_http_view
+
+    async_register_ha_apps_http_view(hass)
     if getattr(hass, "http", None) is None or hass.data.get(
         DATA_AMBIENT_VIEW_REGISTERED
     ):
