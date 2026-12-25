@@ -229,9 +229,7 @@ def resolve_commute(
     st = hass.states.get(commute_eid) if commute_eid else None
     unit = str(st.attributes.get("unit_of_measurement") or "").strip() if st else ""
     prefix = (label or "Pendeln").strip()
-    formatted = (
-        f"{prefix} {val}{f' {unit}' if unit else ''}".strip() if val else prefix
-    )
+    formatted = f"{prefix} {val}{f' {unit}' if unit else ''}".strip() if val else prefix
     if cancelled:
         formatted = f"{formatted} · Ausfall"
     elif delayed:

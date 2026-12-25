@@ -169,9 +169,7 @@ async def test_ambient_snapshot_ws_and_rest_and_paused_grace(
     hass.states.async_set(
         "weather.demo", "sunny", {"temperature": 21, "friendly_name": "Demo City"}
     )
-    hass.states.async_set(
-        "sensor.demo_power", "450", {"unit_of_measurement": "W"}
-    )
+    hass.states.async_set("sensor.demo_power", "450", {"unit_of_measurement": "W"})
     hass.states.async_set("light.lamp", "on", {"friendly_name": "Lamp"})
     hass.states.async_set("light.excluded", "on", {"friendly_name": "Excluded"})
     hass.states.async_set(
@@ -214,9 +212,7 @@ async def test_ambient_snapshot_ws_and_rest_and_paused_grace(
 
     # REST endpoint GET /api/smarthome_launcher/ambient_snapshot?device_id=tv-living
     http_client = await hass_client()
-    resp = await http_client.get(
-        f"/api/{DOMAIN}/ambient_snapshot?device_id=tv-living"
-    )
+    resp = await http_client.get(f"/api/{DOMAIN}/ambient_snapshot?device_id=tv-living")
     assert resp.status == 200
     rest_json = await resp.json()
     assert rest_json["ok"] is True

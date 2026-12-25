@@ -207,13 +207,17 @@ async def async_build_ambient_snapshot(
         ]
     )
 
-    weather_eid = card_cfg.get("weather_entity") or opts.get(CONF_BRIEFING_WEATHER_ENTITY)
+    weather_eid = card_cfg.get("weather_entity") or opts.get(
+        CONF_BRIEFING_WEATHER_ENTITY
+    )
     rain_eid = (
         card_cfg.get("rain_entity")
         or card_cfg.get("precipitation_entity")
         or opts.get(CONF_BRIEFING_PRECIP_ENTITY)
     )
-    warning_eid = card_cfg.get("warning_entity") or opts.get(CONF_BRIEFING_WARNING_ENTITY)
+    warning_eid = card_cfg.get("warning_entity") or opts.get(
+        CONF_BRIEFING_WARNING_ENTITY
+    )
     power_eid = (
         card_cfg.get("power_entity")
         or card_cfg.get("energy_entity")

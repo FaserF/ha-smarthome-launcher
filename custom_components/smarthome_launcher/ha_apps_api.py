@@ -26,7 +26,9 @@ class HaAppsCatalogView(HomeAssistantView):
 
 def async_register_ha_apps_http_view(hass: HomeAssistant) -> None:
     """Idempotently register the HA Apps catalog REST HTTP view."""
-    if getattr(hass, "http", None) is None or hass.data.get(DATA_HA_APPS_VIEW_REGISTERED):
+    if getattr(hass, "http", None) is None or hass.data.get(
+        DATA_HA_APPS_VIEW_REGISTERED
+    ):
         return
     hass.http.register_view(HaAppsCatalogView())
     hass.data[DATA_HA_APPS_VIEW_REGISTERED] = True

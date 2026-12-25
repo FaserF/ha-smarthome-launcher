@@ -6,8 +6,20 @@ from typing import Any
 
 # Generic integration catalog: domain -> (panel_path, entity_prefix, mode, title, category)
 INTEGRATION_CATALOG: dict[str, tuple[str | None, str, str, str, str]] = {
-    "finance_hub": ("finance-hub", "finance_hub", "ha_bridge", "Finance Hub", "productivity"),
-    "antigravity": ("antigravity", "antigravity", "ha_ingress", "Antigravity", "ai_agent"),
+    "finance_hub": (
+        "finance-hub",
+        "finance_hub",
+        "ha_bridge",
+        "Finance Hub",
+        "productivity",
+    ),
+    "antigravity": (
+        "antigravity",
+        "antigravity",
+        "ha_ingress",
+        "Antigravity",
+        "ai_agent",
+    ),
     "drillisch": (None, "drillisch", "ha_native", "Drillisch", "network"),
     "openwrt": ("openwrt", "openwrt", "ha_bridge", "OpenWrt", "network"),
     "shielddns": ("shielddns", "shielddns", "hybrid", "ShieldDNS", "network"),
@@ -24,7 +36,22 @@ INTEGRATION_CATALOG: dict[str, tuple[str | None, str, str, str, str]] = {
 
 _CONTROLLABLE_DOMAINS = frozenset({"switch", "button", "script", "input_boolean"})
 _SKIP_STATES = frozenset({"unknown", "unavailable", ""})
-_IGNORED_PANEL_PATHS = frozenset({"lovelace", "map", "logbook", "history", "config", "profile", "developer-tools", "media-browser", "energy", "calendar", "todo", "notfound"})
+_IGNORED_PANEL_PATHS = frozenset(
+    {
+        "lovelace",
+        "map",
+        "logbook",
+        "history",
+        "config",
+        "profile",
+        "developer-tools",
+        "media-browser",
+        "energy",
+        "calendar",
+        "todo",
+        "notfound",
+    }
+)
 
 
 def discover_installed_integrations(hass: Any) -> dict[str, dict[str, Any]]:
@@ -49,7 +76,9 @@ def discover_installed_integrations(hass: Any) -> dict[str, dict[str, Any]]:
     return discovered
 
 
-def discover_ha_apps(hass: Any, max_kpis: int = 8, max_controls: int = 6) -> list[dict[str, Any]]:
+def discover_ha_apps(
+    hass: Any, max_kpis: int = 8, max_controls: int = 6
+) -> list[dict[str, Any]]:
     """Discover HA Integration, Custom Panel, and Supervisor Ingress web UI apps.
 
     Returns sanitized app blueprints enriched with live mapped KPI entities and
@@ -60,17 +89,29 @@ def discover_ha_apps(hass: Any, max_kpis: int = 8, max_controls: int = 6) -> lis
     panels = _frontend_panels(hass)
 
     apps_by_id: dict[str, dict[str, Any]] = {}
-    for domain, (panel_path, prefix, mode, title, category) in INTEGRATION_CATALOG.items():
+    for domain, (
+        panel_path,
+        prefix,
+        mode,
+        title,
+        category,
+    ) in INTEGRATION_CATALOG.items():
         matched_states = [st for st in states if prefix in st.entity_id.lower()]
         if domain not in components and not matched_states:
             continue
-        kpis, controls = _extract_kpis_and_controls(matched_states, max_kpis, max_controls)
-        resolved_panel = panel_path if (panel_path and panel_path in panels) else panel_path
+        kpis, controls = _extract_kpis_and_controls(
+            matched_states, max_kpis, max_controls
+        )
+        resolved_panel = (
+            panel_path if (panel_path and panel_path in panels) else panel_path
+        )
         source = _mode_to_source(mode)
         apps_by_id[domain] = {
             "id": domain,
             "title": title,
-            "subtitle": f"{len(kpis)} live HA metrics" if kpis else f"Home Assistant {title}",
+            "subtitle": f"{len(kpis)} live HA metrics"
+            if kpis
+            else f"Home Assistant {title}",
             "category": category,
             "source": source,
             "icon_key": domain,
@@ -87,17 +128,25 @@ def discover_ha_apps(hass: Any, max_kpis: int = 8, max_controls: int = 6) -> lis
         if not clean_path or clean_path.lower() in _IGNORED_PANEL_PATHS:
             continue
         app_id = clean_path.lower().replace("-", "_").replace("/", "_")
-        if app_id in apps_by_id or any(a.get("ha_panel_path") == clean_path for a in apps_by_id.values()):
+        if app_id in apps_by_id or any(
+            a.get("ha_panel_path") == clean_path for a in apps_by_id.values()
+        ):
             continue
         is_ingress = _is_ingress_panel(panel)
         title = _panel_title(panel, clean_path)
         prefix = app_id.removeprefix("hassio_ingress_")
-        matched_states = [st for st in states if len(prefix) >= 3 and prefix in st.entity_id.lower()]
-        kpis, controls = _extract_kpis_and_controls(matched_states, max_kpis, max_controls)
+        matched_states = [
+            st for st in states if len(prefix) >= 3 and prefix in st.entity_id.lower()
+        ]
+        kpis, controls = _extract_kpis_and_controls(
+            matched_states, max_kpis, max_controls
+        )
         apps_by_id[app_id] = {
             "id": app_id,
             "title": title,
-            "subtitle": "Supervisor Ingress add-on" if is_ingress else "HA Custom Panel",
+            "subtitle": "Supervisor Ingress add-on"
+            if is_ingress
+            else "HA Custom Panel",
             "category": "productivity",
             "source": "ha_ingress" if is_ingress else "ha_panel",
             "icon_key": "apps",
@@ -113,7 +162,10 @@ def discover_ha_apps(hass: Any, max_kpis: int = 8, max_controls: int = 6) -> lis
 
 def _loaded_components(hass: Any) -> set[str]:
     config = getattr(hass, "config", None)
-    return {str(c).split(".", 1)[0].strip().lower() for c in (getattr(config, "components", None) or ())}
+    return {
+        str(c).split(".", 1)[0].strip().lower()
+        for c in (getattr(config, "components", None) or ())
+    }
 
 
 def _all_states(hass: Any) -> list[Any]:
@@ -170,25 +222,35 @@ def _extract_kpis_and_controls(
             continue
         domain = eid.split(".", 1)[0].lower()
         attrs = getattr(st, "attributes", None) or {}
-        label = str(attrs.get("friendly_name") or eid.split(".", 1)[1].replace("_", " ").title()).strip()
+        label = str(
+            attrs.get("friendly_name") or eid.split(".", 1)[1].replace("_", " ").title()
+        ).strip()
         raw_state = str(getattr(st, "state", "") or "").strip()
         unit = str(attrs.get("unit_of_measurement") or "").strip()
         if domain in _CONTROLLABLE_DOMAINS and len(controls) < max_controls:
-            service = "press" if domain == "button" else ("turn_on" if domain == "script" else "toggle")
-            controls.append({
-                "id": eid,
-                "label": label[:32],
-                "domain": domain,
-                "service": service,
-                "entity_id": eid,
-                "icon_key": "bolt" if domain != "switch" else "toggle",
-            })
+            service = (
+                "press"
+                if domain == "button"
+                else ("turn_on" if domain == "script" else "toggle")
+            )
+            controls.append(
+                {
+                    "id": eid,
+                    "label": label[:32],
+                    "domain": domain,
+                    "service": service,
+                    "entity_id": eid,
+                    "icon_key": "bolt" if domain != "switch" else "toggle",
+                }
+            )
         elif raw_state.lower() not in _SKIP_STATES and len(kpis) < max_kpis:
-            kpis.append({
-                "entity_id": eid,
-                "label": label[:28],
-                "state": raw_state[:32],
-                "unit": unit[:12],
-                "domain": domain,
-            })
+            kpis.append(
+                {
+                    "entity_id": eid,
+                    "label": label[:28],
+                    "state": raw_state[:32],
+                    "unit": unit[:12],
+                    "domain": domain,
+                }
+            )
     return kpis, controls

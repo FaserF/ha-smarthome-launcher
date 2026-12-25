@@ -20,18 +20,28 @@ discover_ha_apps = _MOD.discover_ha_apps
 discover_installed_integrations = _MOD.discover_installed_integrations
 
 
-def _state(entity_id: str, state: str, friendly_name: str = "", unit: str = "") -> SimpleNamespace:
+def _state(
+    entity_id: str, state: str, friendly_name: str = "", unit: str = ""
+) -> SimpleNamespace:
     attrs = {"friendly_name": friendly_name}
     if unit:
         attrs["unit_of_measurement"] = unit
     return SimpleNamespace(entity_id=entity_id, state=state, attributes=attrs)
 
 
-def _panel(title: str, component_name: str = "custom", config: dict | None = None) -> SimpleNamespace:
-    return SimpleNamespace(sidebar_title=title, component_name=component_name, config=config or {})
+def _panel(
+    title: str, component_name: str = "custom", config: dict | None = None
+) -> SimpleNamespace:
+    return SimpleNamespace(
+        sidebar_title=title, component_name=component_name, config=config or {}
+    )
 
 
-def _make_hass(components: list[str], states: list[SimpleNamespace], panels: dict[str, SimpleNamespace]) -> SimpleNamespace:
+def _make_hass(
+    components: list[str],
+    states: list[SimpleNamespace],
+    panels: dict[str, SimpleNamespace],
+) -> SimpleNamespace:
     return SimpleNamespace(
         config=SimpleNamespace(components=components),
         states=SimpleNamespace(
