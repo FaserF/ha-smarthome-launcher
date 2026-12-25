@@ -58,11 +58,7 @@ export function formatMediaTime(seconds: number): string {
   return hrs > 0 ? `${hrs}:${pad(mins)}:${pad(secs)}` : `${pad(mins)}:${pad(secs)}`;
 }
 
-type QrGeneratorFn = (typeNumber: number, errorCorrectionLevel: string) => {
-  addData(data: string): void;
-  make(): void;
-  createDataURL(cellSize?: number, margin?: number): string;
-};
+import { encodeQrSvgDataUrl } from "./qr-encoder";
 
 const _qrCache = new Map<string, string>();
 
@@ -71,13 +67,8 @@ export function buildQrDataUrl(url: string | undefined): string {
   const hit = _qrCache.get(url);
   if (hit) return hit;
   try {
-    const g = globalThis as { qrcode?: QrGeneratorFn; __smarthomeQr?: QrGeneratorFn };
-    const qrFn = g.qrcode ?? g.__smarthomeQr;
-    if (typeof qrFn !== "function") return "";
-    const qr = qrFn(0, "M");
-    qr.addData(url);
-    qr.make();
-    const dataUrl = qr.createDataURL(3, 2);
+    const dataUrl = encodeQrSvgDataUrl(url);
+    if (!dataUrl) return "";
     if (_qrCache.size > 40) _qrCache.clear();
     _qrCache.set(url, dataUrl);
     return dataUrl;
