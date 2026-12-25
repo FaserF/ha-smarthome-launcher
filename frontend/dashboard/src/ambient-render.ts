@@ -1,6 +1,6 @@
 import { html, nothing } from "lit";
 import type { AmbientInsightCard, AmbientScreensaverPayload } from "../../types";
-import { type MediaInfo, buildQrDataUrl, getScenarioLabel } from "./ambient-scenarios";
+import { type MediaInfo, buildQrDataUrl, formatMediaTime, getScenarioLabel } from "./ambient-scenarios";
 import { type AmbientSnapshot, OFFLINE_PILL_TEXT } from "./ambient-snapshot";
 
 export interface AmbientRenderContext {
@@ -28,18 +28,42 @@ export interface AmbientRenderContext {
   hourly: Array<{ time: string; icon: string; temp: string }>;
 }
 
-export function renderMediaHero(media: MediaInfo) {
+export function renderMediaHero(media: MediaInfo, isDe = true) {
+  const isPaused = media.state === "paused";
+  const statusLabel = isPaused
+    ? isDe ? "Pausiert" : "Paused"
+    : isDe ? "Wiedergabe" : "Playing";
+  const showProgress = media.durationSec > 0 || media.progressPct > 0;
   return html`
-    <div class="media-hero">
-      ${media.picture ? html`<img class="media-art" src=${media.picture} alt="" />` : nothing}
+    <div class="media-hero ${isPaused ? "is-paused" : "is-playing"}">
+      ${media.picture
+        ? html`<img class="media-art" src=${media.picture} alt=${media.title} />`
+        : nothing}
       <div class="media-meta">
-        <div class="media-src">🎬 ${media.source}</div>
+        <div class="media-badges">
+          <span class="media-src">🎬 ${media.source}</span>
+          <span class="media-status ${isPaused ? "paused" : "playing"}">
+            <span class="status-dot"></span>${statusLabel}
+          </span>
+        </div>
         <div class="media-title">${media.title}</div>
         ${media.subtitle ? html`<div class="media-sub">${media.subtitle}</div>` : nothing}
-        ${media.progressPct > 0
-          ? html`<div class="progress-wrap">
-              <div class="progress-fill" style=${`width:${media.progressPct}%`}></div>
-            </div>`
+        ${showProgress
+          ? html`
+              <div class="media-progress">
+                <div class="progress-wrap">
+                  <div class="progress-fill" style=${`width:${media.progressPct}%`}></div>
+                </div>
+                ${media.durationSec > 0
+                  ? html`
+                      <div class="progress-times">
+                        <span>${formatMediaTime(media.positionSec)}</span>
+                        <span>${formatMediaTime(media.durationSec)}</span>
+                      </div>
+                    `
+                  : nothing}
+              </div>
+            `
           : nothing}
       </div>
     </div>
@@ -202,7 +226,7 @@ export function renderAmbientView(ctx: AmbientRenderContext) {
               </div>
             `
           : snap.scenario === "media" && snap.media
-            ? renderMediaHero(snap.media)
+            ? renderMediaHero(snap.media, isDe)
             : snap.scenario === "energy"
               ? renderEnergyBody(snap, isDe)
               : renderInsightsGrid(ctx)}

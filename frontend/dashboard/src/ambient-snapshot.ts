@@ -208,10 +208,11 @@ export function buildAmbientSnapshot(
   cfg: AmbientCardConfig,
   hass: HassLike | undefined,
   now: Date,
-  manualOverride?: string
+  manualOverride?: string,
+  extraMediaEntities: string[] = []
 ): AmbientSnapshot {
   const isDe = isGermanLocale(cfg.locale ?? hass?.language);
-  const media = getActiveMedia(hass, cfg.media_entities ?? []);
+  const media = getActiveMedia(hass, cfg.media_entities ?? [], extraMediaEntities, now.getTime());
   const { warning, hasWarning } = resolveWarningText(hass, cfg.warning_entity, isDe);
 
   const powerEntity = cfg.power_entity ?? cfg.energy_entity;

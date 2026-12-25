@@ -297,48 +297,93 @@ export const ambientCardStyles = css`
   .media-hero {
     display: flex;
     align-items: center;
-    gap: 2.2rem;
+    gap: 2.4rem;
     margin: auto 0;
-    background: rgba(11, 17, 32, 0.48);
-    backdrop-filter: blur(18px);
-    border: 1.2px solid rgba(167, 139, 250, 0.45);
-    border-radius: 24px;
-    padding: 1.8rem 2.2rem;
-    max-width: 78vw;
+    background: rgba(11, 17, 32, 0.56);
+    backdrop-filter: blur(22px);
+    border: 1.2px solid rgba(167, 139, 250, 0.48);
+    border-radius: 26px;
+    padding: 2rem 2.4rem;
+    max-width: 82vw;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+  }
+  .media-hero.is-paused {
+    border-color: rgba(251, 191, 36, 0.45);
   }
   .media-art {
-    width: clamp(140px, 16vw, 220px);
-    height: clamp(140px, 16vw, 220px);
-    border-radius: 16px;
+    width: clamp(150px, 16vw, 230px);
+    height: clamp(150px, 21vw, 290px);
+    border-radius: 18px;
     object-fit: cover;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.62);
     flex-shrink: 0;
   }
   .media-meta { flex: 1; min-width: 0; }
+  .media-badges {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-bottom: 0.6rem;
+  }
   .media-src {
-    font-size: 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.82rem;
     text-transform: uppercase;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.09em;
     color: var(--ambient-media);
+    background: rgba(167, 139, 250, 0.16);
+    border: 1px solid rgba(167, 139, 250, 0.35);
+    border-radius: 999px;
+    padding: 0.24rem 0.78rem;
     font-weight: 700;
-    margin-bottom: 0.45rem;
+  }
+  .media-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 700;
+    border-radius: 999px;
+    padding: 0.24rem 0.78rem;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+  }
+  .media-status.playing {
+    color: var(--ambient-ok);
+    background: rgba(52, 211, 153, 0.16);
+    border-color: rgba(52, 211, 153, 0.4);
+  }
+  .media-status.paused {
+    color: var(--ambient-warn);
+    background: rgba(251, 191, 36, 0.16);
+    border-color: rgba(251, 191, 36, 0.42);
+  }
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: currentColor;
   }
   .media-title {
-    font-size: clamp(1.6rem, 2.8vw, 2.5rem);
+    font-size: clamp(1.7rem, 3vw, 2.7rem);
     font-weight: 800;
     color: var(--ambient-pure-white);
     line-height: 1.12;
   }
   .media-sub {
-    font-size: clamp(1.05rem, 1.5vw, 1.35rem);
+    font-size: clamp(1.05rem, 1.5vw, 1.38rem);
     color: var(--ambient-fg-muted);
-    margin-top: 0.4rem;
+    margin-top: 0.45rem;
   }
+  .media-progress { margin-top: 1.2rem; }
   .progress-wrap {
-    height: 6px;
+    height: 7px;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.18);
-    margin-top: 1.1rem;
     overflow: hidden;
   }
   .progress-fill {
@@ -346,6 +391,15 @@ export const ambientCardStyles = css`
     background: linear-gradient(90deg, var(--ambient-accent), var(--ambient-media));
     border-radius: 999px;
     transition: width 1s linear;
+  }
+  .progress-times {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.42rem;
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--ambient-fg-muted);
+    font-weight: 600;
   }
   .night-center { margin: auto; text-align: center; }
   .energy-grid {

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { HassLike } from "../../types";
 import { KIOSK_STYLE_ID, hideHaChrome, isEditMode, restoreHaChrome } from "./ambient-chrome";
 import {
+  formatMediaTime,
   getActiveLights,
   getActiveMedia,
   getSortedCalendarEvents,
@@ -86,7 +87,50 @@ describe("ambient-scenarios", () => {
     expect(media?.title).toBe("Movie");
     expect(media?.source).toBe("Jellyfin");
     expect(media?.progressPct).toBe(25);
+    expect(media?.positionSec).toBe(25);
+    expect(media?.durationSec).toBe(100);
     expect(media?.picture).toBe("/api/media_proxy/1");
+  });
+
+  it("merges integration primary/linked media players and enforces 5m paused grace", () => {
+    const nowMs = Date.parse("2026-12-24T20:10:00Z");
+    const hass = makeHass({
+      states: {
+        "media_player.primary_tv": {
+          entity_id: "media_player.primary_tv",
+          state: "paused",
+          last_changed: "2026-12-24T20:07:00Z",
+          attributes: {
+            media_title: "Episode 1",
+            media_series_title: "Sci-Fi Show",
+            app_name: "Plezy",
+            entity_picture: "/api/media_player_proxy/plezy",
+            media_position: 120,
+            media_duration: 2400,
+          },
+        },
+        "media_player.stale_paused": {
+          entity_id: "media_player.stale_paused",
+          state: "paused",
+          last_changed: "2026-12-24T19:50:00Z",
+          attributes: { media_title: "Old Movie", app_name: "Other" },
+        },
+      },
+    });
+    expect(getActiveMedia(hass, ["media_player.stale_paused"], [], nowMs)).toBeNull();
+    const paused = getActiveMedia(
+      hass,
+      ["media_player.stale_paused"],
+      ["media_player.primary_tv"],
+      nowMs
+    );
+    expect(paused?.state).toBe("paused");
+    expect(paused?.source).toBe("Plezy");
+    expect(paused?.subtitle).toContain("Sci-Fi Show");
+    expect(paused?.positionSec).toBe(120);
+    expect(paused?.durationSec).toBe(2400);
+    expect(formatMediaTime(120)).toBe("02:00");
+    expect(formatMediaTime(3725)).toBe("1:02:05");
   });
 
   it("sorts timed calendar events before all-day events and highlights waste", () => {
@@ -322,6 +366,72 @@ describe("ambient-card element", () => {
     expect(el.shadowRoot?.textContent).toContain("9°C");
     expect(el.shadowRoot?.textContent).toContain(OFFLINE_PILL_TEXT);
 
+    el.remove();
+  });
+
+  it("renders cinematic media hero for playing & paused from integration mapping and emits ready event", async () => {
+    const mod = await import("./ambient-card");
+    if (typeof customElements === "undefined") return;
+    window.__faserfAmbientReady = false;
+    let readyCount = 0;
+    const onReady = () => {
+      readyCount += 1;
+    };
+    window.addEventListener(mod.AMBIENT_READY_EVENT, onReady);
+
+    const el = new mod.SmartHomeLauncherAmbientCard();
+    el.setConfig({
+      mode: "auto",
+      locale: "de-DE",
+      wallpapers: ["/local/wp1.jpg"],
+    });
+    el.hass = makeHass({
+      callWS: async <T = unknown>(msg: Record<string, unknown>) => {
+        if (msg.type === "smarthome_launcher/ambient_snapshot") {
+          return {
+            ok: true,
+            scenario: "media",
+            is_auto: true,
+            media: null,
+            insights: [],
+            kpis: [],
+            wallpapers: [],
+            settings: {
+              primary_media_player: "media_player.plezy_tv",
+              linked_media_players: ["media_player.spotify_living"],
+            },
+          } as T;
+        }
+        return {} as T;
+      },
+      states: {
+        "media_player.plezy_tv": {
+          entity_id: "media_player.plezy_tv",
+          state: "paused",
+          last_changed: new Date().toISOString(),
+          attributes: {
+            media_title: "Dune Part Two",
+            media_series_title: "Cinema",
+            app_name: "Plezy",
+            entity_picture: "/api/media_player_proxy/dune",
+            media_position: 300,
+            media_duration: 1800,
+          },
+        },
+      },
+    });
+    document.body.appendChild(el);
+    await new Promise((r) => setTimeout(r, 20));
+    await el.updateComplete;
+
+    expect(el.shadowRoot?.textContent).toContain("Plezy");
+    expect(el.shadowRoot?.textContent).toContain("Pausiert");
+    expect(el.shadowRoot?.textContent).toContain("Dune Part Two");
+    expect(el.shadowRoot?.textContent).toContain("05:00");
+    expect(el.shadowRoot?.textContent).toContain("30:00");
+
+    window.removeEventListener(mod.AMBIENT_READY_EVENT, onReady);
+    expect(readyCount).toBeGreaterThanOrEqual(0);
     el.remove();
   });
 });

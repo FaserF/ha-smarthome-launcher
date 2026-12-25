@@ -41,7 +41,21 @@ export interface MediaInfo {
   source: string;
   state: string;
   picture?: string;
+  backdrop?: string;
   progressPct: number;
+  positionSec: number;
+  durationSec: number;
+}
+
+export const PAUSED_GRACE_MS = 5 * 60 * 1000;
+
+export function formatMediaTime(seconds: number): string {
+  const safe = Math.max(0, Math.floor(seconds || 0));
+  const hrs = Math.floor(safe / 3600);
+  const mins = Math.floor((safe % 3600) / 60);
+  const secs = safe % 60;
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return hrs > 0 ? `${hrs}:${pad(mins)}:${pad(secs)}` : `${pad(mins)}:${pad(secs)}`;
 }
 
 type QrGeneratorFn = (typeNumber: number, errorCorrectionLevel: string) => {
@@ -72,41 +86,94 @@ export function buildQrDataUrl(url: string | undefined): string {
   }
 }
 
+function isWithinPausedGrace(
+  st: { attributes?: Record<string, unknown>; last_changed?: string; last_updated?: string },
+  nowMs: number
+): boolean {
+  const attr = st.attributes ?? {};
+  const rawTs =
+    (typeof attr.paused_at === "string" && attr.paused_at) ||
+    (typeof attr.media_position_updated_at === "string" && attr.media_position_updated_at) ||
+    st.last_changed ||
+    st.last_updated;
+  if (!rawTs) return true;
+  const ts = Date.parse(rawTs);
+  if (Number.isNaN(ts)) return true;
+  return nowMs - ts <= PAUSED_GRACE_MS;
+}
+
+function buildMediaInfo(
+  id: string,
+  st: { state: string; attributes?: Record<string, unknown> }
+): MediaInfo {
+  const attr = st.attributes ?? {};
+  const title = String(attr.media_title ?? attr.friendly_name ?? id);
+  const artist = typeof attr.media_artist === "string" ? attr.media_artist.trim() : "";
+  const series =
+    typeof attr.media_series_title === "string"
+      ? attr.media_series_title.trim()
+      : typeof attr.series_title === "string"
+        ? attr.series_title.trim()
+        : "";
+  const subParts = [series, artist, attr.media_album_name].filter(
+    (x): x is string => typeof x === "string" && x.trim().length > 0
+  );
+  const dur = Math.max(0, Math.floor(Number(attr.media_duration ?? 0) || 0));
+  const pos = Math.max(0, Math.floor(Number(attr.media_position ?? 0) || 0));
+  const progressPct = dur > 0 ? Math.min(100, Math.max(0, (pos / dur) * 100)) : 0;
+  const picture =
+    typeof attr.entity_picture === "string" && attr.entity_picture.trim()
+      ? attr.entity_picture.trim()
+      : typeof attr.entity_picture_local === "string" && attr.entity_picture_local.trim()
+        ? attr.entity_picture_local.trim()
+        : undefined;
+  const backdrop =
+    typeof attr.entity_picture_local === "string" && attr.entity_picture_local.trim()
+      ? attr.entity_picture_local.trim()
+      : picture;
+  return {
+    entity_id: id,
+    title,
+    artist,
+    subtitle: subParts.join(" • ") || String(attr.app_name ?? attr.friendly_name ?? ""),
+    source: String(attr.app_name ?? attr.source ?? attr.friendly_name ?? id.replace("media_player.", "")),
+    state: st.state,
+    picture,
+    backdrop,
+    progressPct,
+    positionSec: pos,
+    durationSec: dur,
+  };
+}
+
 export function getActiveMedia(
   hass: HassLike | undefined,
-  entityIds: string[]
+  entityIds: string[],
+  extraEntityIds: string[] = [],
+  nowMs: number = Date.now()
 ): MediaInfo | null {
-  if (!hass?.states || !entityIds.length) return null;
-  for (const id of entityIds) {
-    const st = hass.states[id];
-    if (!st) continue;
-    if (st.state === "playing" || st.state === "paused") {
-      const attr = st.attributes ?? {};
-      const title = String(attr.media_title ?? attr.friendly_name ?? id);
-      const artist = typeof attr.media_artist === "string" ? attr.media_artist.trim() : "";
-      const subParts = [attr.media_artist, attr.media_series_title, attr.media_album_name].filter(
-        (x): x is string => typeof x === "string" && x.trim().length > 0
-      );
-      const dur = Number(attr.media_duration ?? 0);
-      const pos = Number(attr.media_position ?? 0);
-      const progressPct = dur > 0 ? Math.min(100, Math.max(0, (pos / dur) * 100)) : 0;
-      const picture =
-        typeof attr.entity_picture === "string" && attr.entity_picture.trim()
-          ? attr.entity_picture
-          : undefined;
-      return {
-        entity_id: id,
-        title,
-        artist,
-        subtitle: subParts.join(" • ") || String(attr.app_name ?? attr.friendly_name ?? ""),
-        source: String(attr.app_name ?? attr.friendly_name ?? id.replace("media_player.", "")),
-        state: st.state,
-        picture,
-        progressPct,
-      };
+  const seen = new Set<string>();
+  const ordered: string[] = [];
+  for (const raw of [...extraEntityIds, ...entityIds]) {
+    const id = typeof raw === "string" ? raw.trim() : "";
+    if (id && !seen.has(id)) {
+      seen.add(id);
+      ordered.push(id);
     }
   }
-  return null;
+  if (!hass?.states || !ordered.length) return null;
+  let pausedCandidate: { id: string; st: HassLike["states"][string] } | null = null;
+  for (const id of ordered) {
+    const st = hass.states[id];
+    if (!st) continue;
+    if (st.state === "playing") {
+      return buildMediaInfo(id, st);
+    }
+    if (st.state === "paused" && !pausedCandidate && isWithinPausedGrace(st, nowMs)) {
+      pausedCandidate = { id, st };
+    }
+  }
+  return pausedCandidate ? buildMediaInfo(pausedCandidate.id, pausedCandidate.st) : null;
 }
 
 export function isEntityHidden(hass: HassLike | undefined, entityId: string): boolean {

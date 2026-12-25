@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
+from datetime import datetime
 from typing import TYPE_CHECKING, Any
 
 from .const import (
@@ -138,12 +139,15 @@ class MediaState:
     state: str = "idle"
     title: str | None = None
     artist: str | None = None
+    series_title: str | None = None
     album: str | None = None
     artwork_url: str | None = None
     app_id: str | None = None
     app_name: str | None = None
     duration: int | None = None
     position: int | None = None
+    position_updated_at: datetime | None = None
+    paused_at: datetime | None = None
     volume_level: float | None = None
     is_volume_muted: bool | None = None
 

@@ -133,6 +133,8 @@ def _register_for_prefix(hass: HomeAssistant, prefix: str) -> None:
             vol.Optional("theme"): vol.Any(str, None),
             vol.Optional("capabilities"): list,
             vol.Optional("updates"): list,
+            vol.Optional("media"): vol.Any(dict, None),
+            vol.Optional("now_playing"): vol.Any(dict, None),
         }
     )
     @callback

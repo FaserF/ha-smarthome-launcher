@@ -2,6 +2,7 @@ import { LitElement, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
   AmbientScreensaverPayload,
+  AmbientServerSnapshot,
   AmbientSettings,
   AmbientWallpaper,
   HassLike,
@@ -29,15 +30,18 @@ export type { AmbientCardConfig, AmbientSnapshot } from "./ambient-snapshot";
 declare global {
   interface Window {
     __faserfHaOffline?: boolean;
+    __faserfAmbientReady?: boolean;
   }
 }
 
 const CACHE_KEY = "smarthome_tv_ambient_v1";
+export const AMBIENT_READY_EVENT = "faserf-ambient-ready";
 
 interface CachedState {
   payload?: AmbientScreensaverPayload;
   settings?: Partial<AmbientSettings>;
   snapshot?: AmbientSnapshot;
+  mediaEntities?: string[];
 }
 
 @customElement("smarthome-launcher-ambient-card")
@@ -60,6 +64,7 @@ export class SmartHomeLauncherAmbientCard extends LitElement {
   @state() private _secKpiPage = 0;
   @state() private _shift = { x: 0, y: 0 };
   @state() private _manualScenario?: string;
+  @state() private _integrationMediaEntities: string[] = [];
 
   private _lastSnapshot?: AmbientSnapshot;
   private _timers: number[] = [];
@@ -68,6 +73,9 @@ export class SmartHomeLauncherAmbientCard extends LitElement {
   private _releaseChrome?: () => void;
   private _loadedOnce = false;
   private _legacyPayloadUnsupported = false;
+  private _loadedWallpapers = new Set<string>();
+  private _wallpaperReady = false;
+  private _readyDispatched = false;
 
   private readonly _onOfflineChange = (ev: Event): void => {
     const detail = (ev as CustomEvent<{ offline?: boolean }>).detail;
@@ -90,6 +98,7 @@ export class SmartHomeLauncherAmbientCard extends LitElement {
     if (pool[0]?.url) {
       this._urlA = pool[0].url;
       this._showingA = true;
+      this._ensureWallpaperLoaded(this._urlA);
     }
     this._resetDynamicTimers();
   }
@@ -133,6 +142,7 @@ export class SmartHomeLauncherAmbientCard extends LitElement {
     );
 
     this._resetDynamicTimers();
+    this._ensureWallpaperLoaded(this._urlA);
     if (this.hass && !this._loadedOnce) {
       void this._fetchPayload();
     }
@@ -167,15 +177,23 @@ export class SmartHomeLauncherAmbientCard extends LitElement {
         this._releaseChrome = undefined;
       }
     }
+    const activeBg = this._showingA ? this._urlA : this._urlB;
+    if (activeBg) this._ensureWallpaperLoaded(activeBg);
+    this._maybeMarkReady();
   }
 
   protected willUpdate(changed: PropertyValues<this>): void {
     super.willUpdate(changed);
-    if (!this._isOffline() && this.hass) {
-      this._lastSnapshot = buildAmbientSnapshot(this._cfg, this.hass, this._now, this._manualScenario);
-      this._persistCache();
-    } else if (!this._lastSnapshot) {
-      this._lastSnapshot = buildAmbientSnapshot(this._cfg, undefined, this._now, this._manualScenario);
+    const hassRef = !this._isOffline() && this.hass ? this.hass : undefined;
+    if (hassRef || !this._lastSnapshot) {
+      this._lastSnapshot = buildAmbientSnapshot(
+        this._cfg,
+        hassRef,
+        this._now,
+        this._manualScenario,
+        this._integrationMediaEntities
+      );
+      if (hassRef) this._persistCache();
     }
   }
 
@@ -251,7 +269,45 @@ export class SmartHomeLauncherAmbientCard extends LitElement {
   private _preload(url: string): void {
     if (!url || typeof Image === "undefined") return;
     const img = new Image();
+    img.onload = () => {
+      this._loadedWallpapers.add(url);
+    };
     img.src = url;
+  }
+
+  private _ensureWallpaperLoaded(url: string): void {
+    if (!url) return;
+    if (this._loadedWallpapers.has(url) || typeof Image === "undefined") {
+      this._wallpaperReady = true;
+      this._maybeMarkReady();
+      return;
+    }
+    const img = new Image();
+    const finish = () => {
+      this._loadedWallpapers.add(url);
+      this._wallpaperReady = true;
+      this._maybeMarkReady();
+    };
+    img.onload = finish;
+    img.onerror = finish;
+    img.src = url;
+    if (img.complete) finish();
+  }
+
+  private _maybeMarkReady(): void {
+    if (this._readyDispatched || !this._wallpaperReady || !this._lastSnapshot) return;
+    this._readyDispatched = true;
+    if (typeof window !== "undefined") {
+      window.__faserfAmbientReady = true;
+      window.dispatchEvent(
+        new CustomEvent(AMBIENT_READY_EVENT, {
+          detail: {
+            scenario: this._lastSnapshot.scenario,
+            hasMedia: Boolean(this._lastSnapshot.media),
+          },
+        })
+      );
+    }
   }
 
   private _rotateWallpaper(): void {
@@ -279,6 +335,9 @@ export class SmartHomeLauncherAmbientCard extends LitElement {
       if (parsed.snapshot && !this._lastSnapshot) {
         this._lastSnapshot = parsed.snapshot;
       }
+      if (Array.isArray(parsed.mediaEntities)) {
+        this._integrationMediaEntities = parsed.mediaEntities;
+      }
     } catch {
       // Ignore storage errors.
     }
@@ -290,6 +349,7 @@ export class SmartHomeLauncherAmbientCard extends LitElement {
         payload: this._payload,
         settings: this._settings,
         snapshot: this._lastSnapshot,
+        mediaEntities: this._integrationMediaEntities,
       };
       window.localStorage.setItem(CACHE_KEY, JSON.stringify(data));
     } catch {
@@ -301,16 +361,42 @@ export class SmartHomeLauncherAmbientCard extends LitElement {
     if (!this.hass || this._isOffline()) return;
     this._loadedOnce = true;
 
+    let gotSnapshot = false;
     try {
-      const res = await this.hass.callWS<{ ok?: boolean; settings?: AmbientSettings }>({
-        type: "smarthome_launcher/ambient_config",
+      const snapRes = await this.hass.callWS<AmbientServerSnapshot>({
+        type: "smarthome_launcher/ambient_snapshot",
       });
-      if (res?.settings) {
-        this._settings = res.settings;
-        this._resetDynamicTimers();
+      if (snapRes?.ok) {
+        gotSnapshot = true;
+        if (snapRes.settings) {
+          this._settings = snapRes.settings;
+          this._integrationMediaEntities = [
+            ...(snapRes.settings.primary_media_player ? [snapRes.settings.primary_media_player] : []),
+            ...(snapRes.settings.linked_media_players ?? []),
+          ];
+          this._resetDynamicTimers();
+        }
+        if (snapRes.wallpapers?.length && (!this._urlA || this._urlA === FALLBACK_WALLPAPERS[0].url)) {
+          this._urlA = snapRes.wallpapers[0].url;
+          this._ensureWallpaperLoaded(this._urlA);
+        }
       }
     } catch {
-      // Optional settings command; fall back to card config.
+      // Fall back to ambient_config if ambient_snapshot is unavailable.
+    }
+
+    if (!gotSnapshot) {
+      try {
+        const res = await this.hass.callWS<{ ok?: boolean; settings?: AmbientSettings }>({
+          type: "smarthome_launcher/ambient_config",
+        });
+        if (res?.settings) {
+          this._settings = res.settings;
+          this._resetDynamicTimers();
+        }
+      } catch {
+        // Optional settings command; fall back to card config.
+      }
     }
 
     if (!this._legacyPayloadUnsupported) {
@@ -341,7 +427,7 @@ export class SmartHomeLauncherAmbientCard extends LitElement {
     const isDe = isGermanLocale(locale);
     const snap =
       this._lastSnapshot ??
-      buildAmbientSnapshot(this._cfg, this.hass, this._now, this._manualScenario);
+      buildAmbientSnapshot(this._cfg, this.hass, this._now, this._manualScenario, this._integrationMediaEntities);
     const showSeconds =
       this._cfg.show_seconds ?? this._settings.show_seconds ?? this._payload?.settings?.show_seconds ?? false;
     const showWeather = this._settings.show_weather ?? this._payload?.settings?.show_weather ?? true;
@@ -352,7 +438,8 @@ export class SmartHomeLauncherAmbientCard extends LitElement {
     const pool = this._pool();
     const activeWp = pool[this._bgIdx % pool.length];
     const kb = !energySaver && (this._payload?.settings?.ken_burns ?? true) && snap.scenario !== "night-clock";
-    const useMediaBg = snap.scenario === "media" && Boolean(snap.media?.picture);
+    const mediaBgUrl = snap.media?.backdrop || snap.media?.picture;
+    const useMediaBg = snap.scenario === "media" && Boolean(mediaBgUrl);
     const insights = buildInsightCards(snap, this._payload, isDe, this._cfg.commute_label);
     const cardCount = snap.scenario === "news" ? 3 : 2;
     const cards = Array.from(
@@ -378,8 +465,8 @@ export class SmartHomeLauncherAmbientCard extends LitElement {
       }),
       showWeather,
       showMedia,
-      bgA: useMediaBg ? snap.media!.picture! : this._urlA,
-      bgB: useMediaBg ? snap.media!.picture! : this._urlB,
+      bgA: useMediaBg ? mediaBgUrl! : this._urlA,
+      bgB: useMediaBg ? mediaBgUrl! : this._urlB,
       showingA: this._showingA,
       kb,
       useMediaBg,

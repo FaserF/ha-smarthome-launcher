@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Any
 
 from homeassistant.components.media_player import (
@@ -100,8 +101,34 @@ class SmartHomeLauncherMediaPlayer(SmartHomeLauncherEntity, MediaPlayerEntity):
         return self.coordinator.data.media.album
 
     @property
+    def media_series_title(self) -> str | None:
+        return self.coordinator.data.media.series_title
+
+    @property
+    def media_duration(self) -> int | None:
+        return self.coordinator.data.media.duration
+
+    @property
+    def media_position(self) -> int | None:
+        return self.coordinator.data.media.position
+
+    @property
+    def media_position_updated_at(self) -> datetime | None:
+        return self.coordinator.data.media.position_updated_at
+
+    @property
     def media_image_url(self) -> str | None:
         return self.coordinator.data.media.artwork_url
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        attrs: dict[str, Any] = {}
+        media = self.coordinator.data.media
+        if media.paused_at is not None:
+            attrs["paused_at"] = media.paused_at.isoformat()
+        if media.series_title:
+            attrs["series_title"] = media.series_title
+        return attrs
 
     @property
     def volume_level(self) -> float | None:

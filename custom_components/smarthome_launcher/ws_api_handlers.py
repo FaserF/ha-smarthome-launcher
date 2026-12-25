@@ -8,6 +8,7 @@ import voluptuous as vol
 from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
 
+from .ambient_api import async_build_ambient_snapshot
 from .briefing import build_briefing_context
 from .const import DATA_COORDINATOR_MAP, DOMAIN
 from .exceptions import CannotConnect, InvalidAuth
@@ -106,6 +107,30 @@ async def ws_ambient_config(
     else:
         current = await async_load_ambient_settings(hass)
         connection.send_result(msg["id"], {"ok": True, "settings": current})
+
+
+@_ws(
+    {
+        vol.Required("type"): f"{DOMAIN}/ambient_snapshot",
+        vol.Optional("device_id"): str,
+        vol.Optional("entry_id"): str,
+        vol.Optional("mode"): str,
+    }
+)
+@websocket_api.async_response
+async def ws_ambient_snapshot(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Return SSoT ambient snapshot (dashboard config + entry media-player mapping)."""
+    snapshot = await async_build_ambient_snapshot(
+        hass,
+        device_id=msg.get("device_id"),
+        entry_id=msg.get("entry_id"),
+        mode_override=msg.get("mode"),
+    )
+    connection.send_result(msg["id"], snapshot)
 
 
 @_ws({vol.Required("type"): f"{DOMAIN}/ambient_payload"})
@@ -293,6 +318,7 @@ async def ws_handoff_send(
 UI_WS_HANDLERS = (
     ws_devices_snapshot,
     ws_ambient_config,
+    ws_ambient_snapshot,
     ws_ambient_payload,
     ws_briefing_context,
     ws_device_action,

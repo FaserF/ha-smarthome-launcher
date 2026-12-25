@@ -25,6 +25,7 @@ from .const import (
     AMBILIGHT_MODES,
     AUDIO_FORMATS,
     CONF_ALLOW_PRIVILEGED_ACTIONS,
+    CONF_AMBIENT_DASHBOARD_PATH,
     CONF_AMBILIGHT_ENABLED,
     CONF_AMBILIGHT_FALLBACK_LIGHT,
     CONF_AMBILIGHT_GUARD_ENTITIES,
@@ -40,16 +41,27 @@ from .const import (
     CONF_BRIEFING_TRANSIT_ENTITIES,
     CONF_BRIEFING_WARNING_ENTITY,
     CONF_BRIEFING_WEATHER_ENTITY,
+    CONF_LINKED_MEDIA_PLAYERS,
     CONF_PANEL_ENABLED,
     CONF_PARENT_PIN,
+    CONF_PRIMARY_MEDIA_PLAYER,
     CONF_SCAN_INTERVAL,
     DEFAULT_ALLOW_PRIVILEGED_ACTIONS,
+    DEFAULT_AMBIENT_DASHBOARD_PATH,
     DEFAULT_AMBILIGHT_MIN_INTERVAL,
     DEFAULT_AMBILIGHT_MODE,
     DEFAULT_AUDIO_FORMAT,
     DEFAULT_PANEL_ENABLED,
     DEFAULT_SCAN_INTERVAL,
 )
+
+
+def _opt_entity_key(opts: dict[str, Any], key: str) -> vol.Optional:
+    """Return an optional voluptuous key without a None default for EntitySelector."""
+    val = opts.get(key)
+    if val:
+        return vol.Optional(key, description={"suggested_value": val})
+    return vol.Optional(key)
 
 
 class SmartHomeLauncherOptionsFlow(OptionsFlow):
@@ -138,10 +150,9 @@ class SmartHomeLauncherOptionsFlow(OptionsFlow):
                     CONF_AMBILIGHT_SEGMENTS,
                     default=list(opts.get(CONF_AMBILIGHT_SEGMENTS, [])),
                 ): EntitySelector(EntitySelectorConfig(domain="light", multiple=True)),
-                vol.Optional(
-                    CONF_AMBILIGHT_FALLBACK_LIGHT,
-                    default=opts.get(CONF_AMBILIGHT_FALLBACK_LIGHT),
-                ): EntitySelector(EntitySelectorConfig(domain="light")),
+                _opt_entity_key(opts, CONF_AMBILIGHT_FALLBACK_LIGHT): EntitySelector(
+                    EntitySelectorConfig(domain="light")
+                ),
                 vol.Optional(
                     CONF_AMBILIGHT_MIN_INTERVAL,
                     default=float(
@@ -158,22 +169,36 @@ class SmartHomeLauncherOptionsFlow(OptionsFlow):
                     CONF_AMBILIGHT_GUARD_ENTITIES,
                     default=list(opts.get(CONF_AMBILIGHT_GUARD_ENTITIES, [])),
                 ): EntitySelector(EntitySelectorConfig(multiple=True)),
+                _opt_entity_key(opts, CONF_PRIMARY_MEDIA_PLAYER): EntitySelector(
+                    EntitySelectorConfig(domain="media_player")
+                ),
                 vol.Optional(
-                    CONF_BRIEFING_WEATHER_ENTITY,
-                    default=opts.get(CONF_BRIEFING_WEATHER_ENTITY),
-                ): EntitySelector(EntitySelectorConfig(domain="weather")),
+                    CONF_LINKED_MEDIA_PLAYERS,
+                    default=list(opts.get(CONF_LINKED_MEDIA_PLAYERS, [])),
+                ): EntitySelector(
+                    EntitySelectorConfig(domain="media_player", multiple=True)
+                ),
                 vol.Optional(
-                    CONF_BRIEFING_PRECIP_ENTITY,
-                    default=opts.get(CONF_BRIEFING_PRECIP_ENTITY),
-                ): EntitySelector(EntitySelectorConfig(domain="sensor")),
-                vol.Optional(
-                    CONF_BRIEFING_WARNING_ENTITY,
-                    default=opts.get(CONF_BRIEFING_WARNING_ENTITY),
-                ): EntitySelector(EntitySelectorConfig(domain="sensor")),
-                vol.Optional(
-                    CONF_BRIEFING_ENERGY_ENTITY,
-                    default=opts.get(CONF_BRIEFING_ENERGY_ENTITY),
-                ): EntitySelector(EntitySelectorConfig(domain="sensor")),
+                    CONF_AMBIENT_DASHBOARD_PATH,
+                    default=str(
+                        opts.get(
+                            CONF_AMBIENT_DASHBOARD_PATH,
+                            DEFAULT_AMBIENT_DASHBOARD_PATH,
+                        )
+                    ),
+                ): TextSelector(),
+                _opt_entity_key(opts, CONF_BRIEFING_WEATHER_ENTITY): EntitySelector(
+                    EntitySelectorConfig(domain="weather")
+                ),
+                _opt_entity_key(opts, CONF_BRIEFING_PRECIP_ENTITY): EntitySelector(
+                    EntitySelectorConfig(domain="sensor")
+                ),
+                _opt_entity_key(opts, CONF_BRIEFING_WARNING_ENTITY): EntitySelector(
+                    EntitySelectorConfig(domain="sensor")
+                ),
+                _opt_entity_key(opts, CONF_BRIEFING_ENERGY_ENTITY): EntitySelector(
+                    EntitySelectorConfig(domain="sensor")
+                ),
                 vol.Optional(
                     CONF_BRIEFING_CALENDARS,
                     default=list(opts.get(CONF_BRIEFING_CALENDARS, [])),

@@ -12,6 +12,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
+from .ambient_api import async_register_ambient_http_view
 from .ambilight_sync import AmbilightSyncCoordinator
 from .auth_manager import async_revoke_device_token
 from .const import (
@@ -114,6 +115,7 @@ async def _async_setup_media_hub_entry(hass: HomeAssistant, entry: ConfigEntry) 
             )
 
     async_register_ws_commands(hass)
+    async_register_ambient_http_view(hass)
     async_register_services(hass)
     async_setup_mcp_server(hass)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
@@ -181,6 +183,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await coordinator.async_config_entry_first_refresh()
 
     async_register_ws_commands(hass)
+    async_register_ambient_http_view(hass)
     async_register_services(hass)
     async_setup_mcp_server(hass)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)

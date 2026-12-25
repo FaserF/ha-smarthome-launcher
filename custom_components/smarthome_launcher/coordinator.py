@@ -10,6 +10,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from homeassistant.util import dt as dt_util
 
 try:
     from homeassistant.helpers.update_coordinator import (  # type: ignore[attr-defined,no-redef]
@@ -218,6 +219,10 @@ class SmartHomeLauncherCoordinator(DataUpdateCoordinator[LauncherState]):
             self._state.themes = [str(t) for t in payload["themes"]]
         if payload.get("theme"):
             self._state.active_theme = str(payload["theme"])
+        if isinstance(payload.get("media"), dict) or isinstance(
+            payload.get("now_playing"), dict
+        ):
+            self._merge_common_fields(payload)
         if isinstance(payload.get("updates"), list):
             self.apply_updates_snapshot(payload["updates"])
             return
@@ -308,6 +313,7 @@ class SmartHomeLauncherCoordinator(DataUpdateCoordinator[LauncherState]):
         )
         if media_raw is not None:
             m = media_raw
+            prev_state = (self._state.media.state or "").lower()
             for key in (
                 "state",
                 "title",
@@ -319,8 +325,38 @@ class SmartHomeLauncherCoordinator(DataUpdateCoordinator[LauncherState]):
             ):
                 if key in m:
                     setattr(self._state.media, key, m[key])
+            if "series_title" in m:
+                self._state.media.series_title = (
+                    str(m["series_title"]) if m["series_title"] else None
+                )
+            elif "series" in m:
+                self._state.media.series_title = (
+                    str(m["series"]) if m["series"] else None
+                )
             if "app_id" not in m and "package" in m:
                 self._state.media.app_id = m["package"]
+            if "duration" in m:
+                raw_dur = m["duration"]
+                self._state.media.duration = (
+                    max(0, int(raw_dur))
+                    if isinstance(raw_dur, (int, float))
+                    and not isinstance(raw_dur, bool)
+                    else None
+                )
+            if "position" in m:
+                raw_pos = m["position"]
+                if isinstance(raw_pos, (int, float)) and not isinstance(raw_pos, bool):
+                    self._state.media.position = max(0, int(raw_pos))
+                    self._state.media.position_updated_at = dt_util.utcnow()
+                else:
+                    self._state.media.position = None
+                    self._state.media.position_updated_at = None
+            new_state = (self._state.media.state or "idle").lower()
+            if new_state == "paused":
+                if prev_state != "paused" or self._state.media.paused_at is None:
+                    self._state.media.paused_at = dt_util.utcnow()
+            else:
+                self._state.media.paused_at = None
             if isinstance(m.get("volume_level"), (int, float)):
                 self._state.media.volume_level = max(
                     0.0, min(1.0, float(m["volume_level"]))

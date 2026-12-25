@@ -92,8 +92,69 @@ export interface AmbientScreensaverPayload {
   commute_status?: string;
 }
 
+export interface AmbientServerMedia {
+  entity_id: string;
+  title: string;
+  artist: string;
+  subtitle: string;
+  source: string;
+  state: string;
+  picture?: string | null;
+  backdrop?: string | null;
+  progress_pct: number;
+  position_sec: number;
+  duration_sec: number;
+}
+
+export interface AmbientServerSnapshot {
+  ok: boolean;
+  scenario: string;
+  is_auto: boolean;
+  weather?: {
+    formatted: string;
+    subtitle: string;
+    condition?: string | null;
+    location: string;
+    hourly_forecast: AmbientHourlyForecast[];
+    warning?: string | null;
+  };
+  commute?: {
+    value: string;
+    unit: string;
+    formatted: string;
+    delayed: boolean;
+    cancelled: boolean;
+  } | null;
+  energy?: {
+    value: string | null;
+    unit: string;
+    watts: number | null;
+    lights_count: number;
+    active_lights: string[];
+  };
+  media: AmbientServerMedia | null;
+  insights: AmbientInsightCard[];
+  kpis: string[];
+  wallpapers: AmbientWallpaper[];
+  settings?: Partial<AmbientSettings> & {
+    primary_media_player?: string | null;
+    linked_media_players?: string[];
+    media_entities?: string[];
+    ambient_dashboard_path?: string;
+  };
+}
+
 export interface HassLike {
-  states: Record<string, { entity_id: string; state: string; attributes: Record<string, unknown> }>;
+  states: Record<
+    string,
+    {
+      entity_id: string;
+      state: string;
+      attributes: Record<string, unknown>;
+      last_changed?: string;
+      last_updated?: string;
+    }
+  >;
   entities?: Record<string, { hidden?: boolean; hidden_by?: string | null; area_id?: string | null }>;
   callWS: <T = unknown>(msg: Record<string, unknown>) => Promise<T>;
   callService: (domain: string, service: string, data?: Record<string, unknown>) => Promise<unknown>;
