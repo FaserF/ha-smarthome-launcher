@@ -103,7 +103,7 @@ async def _async_setup_media_hub_entry(hass: HomeAssistant, entry: ConfigEntry) 
             async with asyncio.timeout(budget):
                 await mh_coord.async_refresh()
         except TimeoutError:
-            _LOGGER.warning(
+            _LOGGER.info(
                 "Media Hub %s startup refresh exceeded %.1fs; continuing in background",
                 entry.entry_id,
                 budget,
