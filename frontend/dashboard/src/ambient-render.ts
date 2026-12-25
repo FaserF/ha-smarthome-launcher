@@ -1,7 +1,7 @@
 import { html, nothing } from "lit";
 import type { AmbientInsightCard, AmbientScreensaverPayload } from "../../types";
 import { type MediaInfo, buildQrDataUrl, formatMediaTime, getScenarioLabel } from "./ambient-scenarios";
-import { type AmbientSnapshot, OFFLINE_PILL_TEXT } from "./ambient-snapshot";
+import { type AmbientSnapshot, getOfflinePillText } from "./ambient-snapshot";
 
 export interface AmbientRenderContext {
   snap: AmbientSnapshot;
@@ -28,7 +28,7 @@ export interface AmbientRenderContext {
   hourly: Array<{ time: string; icon: string; temp: string }>;
 }
 
-export function renderMediaHero(media: MediaInfo, isDe = true) {
+export function renderMediaHero(media: MediaInfo, isDe = false) {
   const isPaused = media.state === "paused";
   const statusLabel = isPaused
     ? isDe ? "Pausiert" : "Paused"
@@ -174,7 +174,7 @@ export function renderAmbientView(ctx: AmbientRenderContext) {
               </span>
               ${offline
                 ? html`<span class="offline-pill" role="status" aria-live="polite">
-                    <span class="offline-dot"></span>${OFFLINE_PILL_TEXT}
+                    <span class="offline-dot"></span>${getOfflinePillText(isDe)}
                   </span>`
                 : nothing}
             </div>

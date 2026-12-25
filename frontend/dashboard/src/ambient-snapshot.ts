@@ -37,6 +37,7 @@ export interface AmbientCardConfig {
   wallpapers?: Array<string | AmbientWallpaper>;
   wallpaper_interval_sec?: number;
   show_seconds?: boolean;
+  time_format?: "24h" | "12h";
   dim_level?: number;
   refresh_sec?: number;
 }
@@ -66,7 +67,13 @@ export interface AmbientSnapshot {
 }
 
 export const OFFLINE_EVENT_NAME = "faserf-ha-offline-change";
-export const OFFLINE_PILL_TEXT = "HA startet neu / nicht erreichbar (letzter Stand)";
+export const OFFLINE_PILL_TEXT = "HA restarting / unreachable (last state)";
+
+export function getOfflinePillText(isDe: boolean): string {
+  return isDe
+    ? "HA startet neu / nicht erreichbar (letzter Stand)"
+    : OFFLINE_PILL_TEXT;
+}
 
 export const FALLBACK_WALLPAPERS: AmbientWallpaper[] = [
   {
@@ -202,6 +209,30 @@ export function normalizeWallpapers(
       typeof item === "string" ? { url: item, title: "", source: "" } : item
     )
     .filter((item) => Boolean(item.url));
+}
+
+export function mergeWallpaperPool(
+  configured: Array<string | AmbientWallpaper> | undefined,
+  customUrl: string | undefined,
+  snapshotWallpapers: AmbientWallpaper[] | undefined,
+  payloadWallpapers: AmbientWallpaper[] | undefined
+): AmbientWallpaper[] {
+  const seen = new Set<string>();
+  const merged: AmbientWallpaper[] = [];
+  const add = (wp?: AmbientWallpaper) => {
+    const url = wp?.url?.trim();
+    if (!url || seen.has(url)) return;
+    seen.add(url);
+    merged.push({ ...wp!, url });
+  };
+  for (const wp of normalizeWallpapers(configured)) add(wp);
+  if (customUrl) add({ url: customUrl, title: "", source: "Custom" });
+  for (const wp of snapshotWallpapers ?? []) add(wp);
+  for (const wp of payloadWallpapers ?? []) add(wp);
+  if (merged.length < 2) {
+    for (const wp of FALLBACK_WALLPAPERS) add(wp);
+  }
+  return merged.length > 0 ? merged : FALLBACK_WALLPAPERS;
 }
 
 export function buildAmbientSnapshot(

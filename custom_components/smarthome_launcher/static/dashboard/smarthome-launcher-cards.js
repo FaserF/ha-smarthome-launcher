@@ -863,7 +863,7 @@ function ai(e) {
 	};
 }
 // dashboard/src/ambient-snapshot.ts
-var oi = "faserf-ha-offline-change", si = "HA startet neu / nicht erreichbar (letzter Stand)", J = [
+var oi = "faserf-ha-offline-change", si = "HA restarting / unreachable (last state)", J = [
 	{
 		url: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1920&q=85",
 		title: "Yosemite Valley Mist",
@@ -1020,7 +1020,26 @@ function na(e) {
 		source: ""
 	} : e).filter((e) => !!e.url) : [];
 }
-function ra(e, t, n, r, i = []) {
+function ra(e, t, n, r) {
+	let i = /* @__PURE__ */ new Set(), a = [], o = (e) => {
+		let t = e?.url?.trim();
+		t && !i.has(t) && (i.add(t), a.push({
+			...e,
+			url: t
+		}));
+	};
+	for (let t of na(e)) o(t);
+	t && o({
+		url: t,
+		title: "",
+		source: "Custom"
+	});
+	for (let e of n ?? []) o(e);
+	for (let e of r ?? []) o(e);
+	if (a.length < 2) for (let e of J) o(e);
+	return a.length > 0 ? a : J;
+}
+function ia(e, t, n, r, i = []) {
 	let a = li(e.locale ?? t?.language), o = ur(t, e.media_entities ?? [], i, n.getTime()), { warning: s, hasWarning: c } = ta(t, e.warning_entity, a), l = e.power_entity ?? e.energy_entity, u = Y(t, l), d = l ? String(t?.states[l]?.attributes?.unit_of_measurement ?? "W") : "W", f = u !== void 0 && !Number.isNaN(Number(u)) ? Math.round(Number(u)) : null, { scenario: p, isAuto: m } = ai({
 		manual: ea(e, t, r),
 		hasMedia: o !== null,
@@ -1081,7 +1100,7 @@ function ra(e, t, n, r, i = []) {
 		updatedAt: n.getTime()
 	};
 }
-function ia(e, t, n, r) {
+function aa(e, t, n, r) {
 	let i = [];
 	if (e.hasWarning && e.warning && i.push({
 		category: n ? "WETTERWARNUNG" : "WEATHER WARNING",
@@ -1116,7 +1135,7 @@ function ia(e, t, n, r) {
 		accent_hex: "oklch(0.75 0.14 235)"
 	}), i;
 }
-function aa(e, t, n) {
+function oa(e, t, n) {
 	let r = [];
 	if (n.showSmarthome) {
 		if (e.energy) {
@@ -1140,7 +1159,7 @@ function aa(e, t, n) {
 	};
 }
 // dashboard/src/ambient-render.ts
-function oa(e, t = !0) {
+function sa(e, t = !1) {
 	let n = e.state === "paused", r = n ? t ? "Pausiert" : "Paused" : t ? "Wiedergabe" : "Playing", i = e.durationSec > 0 || e.progressPct > 0;
 	return F`
     <div class="media-hero ${n ? "is-paused" : "is-playing"}">
@@ -1171,7 +1190,7 @@ function oa(e, t = !0) {
     </div>
   `;
 }
-function sa(e, t) {
+function ca(e, t) {
 	let n = e.energy ? e.energy.watts !== null && e.energy.unit === "W" ? `${e.energy.watts} W` : `${e.energy.value} ${e.energy.unit}`.trim() : "—", r = t ? e.lightsCount === 1 ? "aktive Lampe" : "aktive Lampen" : e.lightsCount === 1 ? "active light" : "active lights";
 	return F`
     <div class="energy-grid">
@@ -1193,7 +1212,7 @@ function sa(e, t) {
     </div>
   `;
 }
-function ca(e) {
+function la(e) {
 	let { snap: t, showMedia: n, payload: r, cards: i } = e, a = r?.commute_status || t.commute?.formatted;
 	return F`
     ${t.scenario === "morning" && a ? F`
@@ -1226,7 +1245,7 @@ function ca(e) {
     </div>
   `;
 }
-function la(e) {
+function ua(e) {
 	let { snap: t, isDe: n, offline: r, hhmm: i, sec: a, showSeconds: o, dateStr: s, showWeather: c, hourly: l, payload: u } = e, d = t.isAuto ? "AUTO" : n ? "MANUELL" : "MANUAL";
 	return F`
     <div class="stage">
@@ -1251,7 +1270,7 @@ function la(e) {
 	}(t.scenario, n)}
               </span>
               ${r ? F`<span class="offline-pill" role="status" aria-live="polite">
-                    <span class="offline-dot"></span>${si}
+                    <span class="offline-dot"></span>${n ? "HA startet neu / nicht erreichbar (letzter Stand)" : si}
                   </span>` : L}
             </div>
             ${t.scenario === "night-clock" ? L : F`
@@ -1289,7 +1308,7 @@ function la(e) {
                 <div class="clock hero">${i}</div>
                 <div class="date">${s}</div>
               </div>
-            ` : t.scenario === "media" && t.media ? oa(t.media, n) : t.scenario === "energy" ? sa(t, n) : ca(e)}
+            ` : t.scenario === "media" && t.media ? sa(t.media, n) : t.scenario === "energy" ? ca(t, n) : la(e)}
 
         <div class="bottom">
           <div class="kpi-groups">
@@ -1303,7 +1322,7 @@ function la(e) {
   `;
 }
 // dashboard/src/ambient-styles.ts
-var ua = o`
+var da = o`
   :host {
     display: block;
     color: var(--ambient-fg, oklch(0.985 0.005 250));
@@ -1780,12 +1799,12 @@ function Z(e, t, n, r) {
 	return i > 3 && a && Object.defineProperty(t, n, a), a;
 }
 // dashboard/src/ambient-card.ts
-var da, eo = "smarthome_tv_ambient_v1", to = "faserf-ambient-ready", Q = (da = class extends V {
+var eo, to = "smarthome_tv_ambient_v1", no = "faserf-ambient-ready", Q = (eo = class extends V {
 	constructor(...e) {
 		super(...e), this.panel = !1, this._cfg = {}, this._settings = {}, this._now = /* @__PURE__ */ new Date(), this._offline = !1, this._bgIdx = 0, this._showingA = !0, this._urlA = J[0].url, this._urlB = "", this._deckIdx = 0, this._secKpiPage = 0, this._shift = {
 			x: 0,
 			y: 0
-		}, this._integrationMediaEntities = [], this._timers = [], this._loadedOnce = !1, this._legacyPayloadUnsupported = !1, this._loadedWallpapers = /* @__PURE__ */ new Set(), this._wallpaperReady = !1, this._readyDispatched = !1, this._onOfflineChange = (e) => {
+		}, this._integrationMediaEntities = [], this._snapshotWallpapers = [], this._timers = [], this._loadedOnce = !1, this._legacyPayloadUnsupported = !1, this._loadedWallpapers = /* @__PURE__ */ new Set(), this._wallpaperReady = !1, this._readyDispatched = !1, this._onOfflineChange = (e) => {
 			let t = e.detail;
 			this._offline = t?.offline ?? X(this.hass, window);
 		}, this._onCycle = (e) => {
@@ -1816,7 +1835,7 @@ var da, eo = "smarthome_tv_ambient_v1", to = "faserf-ambient-ready", Q = (da = c
 		}, 6e4)), this._resetDynamicTimers(), this._ensureWallpaperLoaded(this._urlA), this.hass && !this._loadedOnce && this._fetchPayload();
 	}
 	disconnectedCallback() {
-		super.disconnectedCallback(), window.removeEventListener(oi, this._onOfflineChange), window.removeEventListener("smarthome-tv-cycle-scenario", this._onCycle), window.removeEventListener("hermes-tv-cycle-scenario", this._onCycle), this._timers.forEach((e) => window.clearInterval(e)), this._timers = [], this._refreshTimer !== void 0 && window.clearInterval(this._refreshTimer), this._wallpaperTimer !== void 0 && window.clearInterval(this._wallpaperTimer), this._refreshTimer = void 0, this._wallpaperTimer = void 0, this._releaseChrome?.(), this._releaseChrome = void 0;
+		super.disconnectedCallback(), window.removeEventListener(oi, this._onOfflineChange), window.removeEventListener("smarthome-tv-cycle-scenario", this._onCycle), window.removeEventListener("hermes-tv-cycle-scenario", this._onCycle), this._timers.forEach((e) => window.clearInterval(e)), this._timers = [], this._clearDynamicTimers(), this._releaseChrome?.(), this._releaseChrome = void 0;
 	}
 	updated(e) {
 		super.updated(e), this._syncKioskClass(), e.has("hass") && this.hass && !this._loadedOnce && !this._isOffline() && this._fetchPayload(), e.has("panel") && (this._shouldHideChrome() && !this._releaseChrome ? this._releaseChrome = tr(document) : !this._shouldHideChrome() && this._releaseChrome && (this._releaseChrome(), this._releaseChrome = void 0));
@@ -1826,7 +1845,7 @@ var da, eo = "smarthome_tv_ambient_v1", to = "faserf-ambient-ready", Q = (da = c
 	willUpdate(e) {
 		super.willUpdate(e);
 		let t = !this._isOffline() && this.hass ? this.hass : void 0;
-		(t || !this._lastSnapshot) && (this._lastSnapshot = ra(this._cfg, t, this._now, this._manualScenario, this._integrationMediaEntities), t && this._persistCache());
+		(t || !this._lastSnapshot) && (this._lastSnapshot = ia(this._cfg, t, this._now, this._manualScenario, this._integrationMediaEntities), t && this._persistCache());
 	}
 	_isKiosk() {
 		let e = typeof window < "u" ? window.location?.search ?? "" : "";
@@ -1850,23 +1869,17 @@ var da, eo = "smarthome_tv_ambient_v1", to = "faserf-ambient-ready", Q = (da = c
 		return this._settings.dim_level === void 0 ? this._payload?.settings?.dim_percent === void 0 ? .14 : Math.min(.65, Math.max(.08, this._payload.settings.dim_percent / 100)) * .42 : Math.min(.95, Math.max(0, Number(this._settings.dim_level) || 0));
 	}
 	_pool() {
-		let e = na(this._cfg.wallpapers);
-		return e.length > 0 ? e : this._settings.custom_url ? [{
-			url: this._settings.custom_url,
-			title: "",
-			source: "Custom"
-		}] : this._payload?.wallpapers?.length ? this._payload.wallpapers : J;
+		return ra(this._cfg.wallpapers, this._settings.custom_url, this._snapshotWallpapers, this._payload?.wallpapers);
+	}
+	_clearDynamicTimers() {
+		this._refreshTimer !== void 0 && window.clearInterval(this._refreshTimer), this._wallpaperTimer !== void 0 && window.clearInterval(this._wallpaperTimer), this._refreshTimer = this._wallpaperTimer = void 0, this._activeRefreshSec = this._activeWpSec = void 0;
 	}
 	_resetDynamicTimers() {
-		if (this._refreshTimer !== void 0 && window.clearInterval(this._refreshTimer), this._wallpaperTimer !== void 0 && window.clearInterval(this._wallpaperTimer), this._refreshTimer = void 0, this._wallpaperTimer = void 0, !this.isConnected) return;
+		if (!this.isConnected) return this._clearDynamicTimers();
 		let e = Math.max(10, Number(this._cfg.refresh_sec ?? 45) || 45);
-		this._refreshTimer = window.setInterval(() => {
-			this._isOffline() || this._fetchPayload();
-		}, e * 1e3);
+		(this._refreshTimer === void 0 || e !== this._activeRefreshSec) && (this._refreshTimer !== void 0 && window.clearInterval(this._refreshTimer), this._activeRefreshSec = e, this._refreshTimer = window.setInterval(() => !this._isOffline() && void this._fetchPayload(), e * 1e3));
 		let t = Math.max(10, Number(this._cfg.wallpaper_interval_sec ?? this._settings.interval_seconds ?? this._payload?.settings?.interval_seconds ?? 60) || 60);
-		this._wallpaperTimer = window.setInterval(() => {
-			this._rotateWallpaper();
-		}, t * 1e3);
+		(this._wallpaperTimer === void 0 || t !== this._activeWpSec) && (this._wallpaperTimer !== void 0 && window.clearInterval(this._wallpaperTimer), this._activeWpSec = t, this._wallpaperTimer = window.setInterval(() => this._rotateWallpaper(), t * 1e3));
 	}
 	_preload(e) {
 		if (!e || typeof Image > "u") return;
@@ -1887,7 +1900,7 @@ var da, eo = "smarthome_tv_ambient_v1", to = "faserf-ambient-ready", Q = (da = c
 		t.onload = n, t.onerror = n, t.src = e, t.complete && n();
 	}
 	_maybeMarkReady() {
-		!this._readyDispatched && this._wallpaperReady && this._lastSnapshot && (this._readyDispatched = !0, typeof window < "u" && (window.__faserfAmbientReady = !0, window.dispatchEvent(new CustomEvent(to, { detail: {
+		!this._readyDispatched && this._wallpaperReady && this._lastSnapshot && (this._readyDispatched = !0, typeof window < "u" && (window.__faserfAmbientReady = !0, window.dispatchEvent(new CustomEvent(no, { detail: {
 			scenario: this._lastSnapshot.scenario,
 			hasMedia: !!this._lastSnapshot.media
 		} }))));
@@ -1901,10 +1914,10 @@ var da, eo = "smarthome_tv_ambient_v1", to = "faserf-ambient-ready", Q = (da = c
 	}
 	_hydrateCache() {
 		try {
-			let e = window.localStorage.getItem(eo);
+			let e = window.localStorage.getItem(to);
 			if (!e) return;
 			let t = JSON.parse(e);
-			t.settings && (this._settings = t.settings), t.payload?.ok && (this._payload = t.payload, t.payload.wallpapers?.[0]?.url && (this._urlA = t.payload.wallpapers[0].url), t.payload.wallpapers?.[1]?.url && this._preload(t.payload.wallpapers[1].url)), t.snapshot && !this._lastSnapshot && (this._lastSnapshot = t.snapshot), Array.isArray(t.mediaEntities) && (this._integrationMediaEntities = t.mediaEntities);
+			t.settings && (this._settings = t.settings), t.payload?.ok && (this._payload = t.payload, t.payload.wallpapers?.[0]?.url && (this._urlA = t.payload.wallpapers[0].url), t.payload.wallpapers?.[1]?.url && this._preload(t.payload.wallpapers[1].url)), t.snapshot && !this._lastSnapshot && (this._lastSnapshot = t.snapshot), t.snapshotWallpapers?.length && (this._snapshotWallpapers = t.snapshotWallpapers), Array.isArray(t.mediaEntities) && (this._integrationMediaEntities = t.mediaEntities);
 		} catch {}
 	}
 	_persistCache() {
@@ -1913,9 +1926,10 @@ var da, eo = "smarthome_tv_ambient_v1", to = "faserf-ambient-ready", Q = (da = c
 				payload: this._payload,
 				settings: this._settings,
 				snapshot: this._lastSnapshot,
+				snapshotWallpapers: this._snapshotWallpapers,
 				mediaEntities: this._integrationMediaEntities
 			};
-			window.localStorage.setItem(eo, JSON.stringify(e));
+			window.localStorage.setItem(to, JSON.stringify(e));
 		} catch {}
 	}
 	async _fetchPayload() {
@@ -1924,7 +1938,7 @@ var da, eo = "smarthome_tv_ambient_v1", to = "faserf-ambient-ready", Q = (da = c
 		let e = !1;
 		try {
 			let t = await this.hass.callWS({ type: "smarthome_launcher/ambient_snapshot" });
-			t?.ok && (e = !0, t.settings && (this._settings = t.settings, this._integrationMediaEntities = [...t.settings.primary_media_player ? [t.settings.primary_media_player] : [], ...t.settings.linked_media_players ?? []], this._resetDynamicTimers()), t.wallpapers?.length && (!this._urlA || this._urlA === J[0].url) && (this._urlA = t.wallpapers[0].url, this._ensureWallpaperLoaded(this._urlA)));
+			t?.ok && (e = !0, t.settings && (this._settings = t.settings, this._integrationMediaEntities = [...t.settings.primary_media_player ? [t.settings.primary_media_player] : [], ...t.settings.linked_media_players ?? []], this._resetDynamicTimers()), t.wallpapers?.length && (this._snapshotWallpapers = t.wallpapers, this._urlA && this._urlA !== J[0].url || (this._urlA = t.wallpapers[0].url, this._ensureWallpaperLoaded(this._urlA))));
 		} catch {}
 		if (!e) try {
 			let e = await this.hass.callWS({ type: "smarthome_launcher/ambient_config" });
@@ -1943,57 +1957,63 @@ var da, eo = "smarthome_tv_ambient_v1", to = "faserf-ambient-ready", Q = (da = c
 		this._persistCache();
 	}
 	render() {
-		let e = this._cfg.locale || this.hass?.language || "de-DE", t = li(e), n = this._lastSnapshot ?? ra(this._cfg, this.hass, this._now, this._manualScenario, this._integrationMediaEntities), r = this._cfg.show_seconds ?? this._settings.show_seconds ?? this._payload?.settings?.show_seconds ?? !1, i = this._settings.show_weather ?? this._payload?.settings?.show_weather ?? !0, a = this._settings.show_energy ?? this._payload?.settings?.show_smarthome ?? !0, o = this._settings.show_media ?? this._payload?.settings?.show_media ?? !0, s = this._settings.energy_saver ?? this._payload?.settings?.energy_saver ?? !0, c = this._pool(), l = c[this._bgIdx % c.length], u = !s && (this._payload?.settings?.ken_burns ?? !0) && n.scenario !== "night-clock", d = n.media?.backdrop || n.media?.picture, f = n.scenario === "media" && !!d, p = ia(n, this._payload, t, this._cfg.commute_label), m = n.scenario === "news" ? 3 : 2, h = Array.from({ length: Math.min(m, p.length) }, (e, t) => p[(this._deckIdx + t) % p.length]), { pinned: g, secondary: _ } = aa(n, this._payload, {
-			showSmarthome: a,
-			showMedia: o,
+		let e = this._cfg.locale || this.hass?.language || "en", t = li(e), n = (this._cfg.time_format ?? this._settings.time_format) === "12h", r = this._lastSnapshot ?? ia(this._cfg, this.hass, this._now, this._manualScenario, this._integrationMediaEntities), i = this._cfg.show_seconds ?? this._settings.show_seconds ?? this._payload?.settings?.show_seconds ?? !1, a = this._settings.show_weather ?? this._payload?.settings?.show_weather ?? !0, o = this._settings.show_energy ?? this._payload?.settings?.show_smarthome ?? !0, s = this._settings.show_media ?? this._payload?.settings?.show_media ?? !0, c = this._settings.energy_saver ?? this._payload?.settings?.energy_saver ?? !0, l = this._pool(), u = l[this._bgIdx % l.length], d = !c && (this._payload?.settings?.ken_burns ?? !0) && r.scenario !== "night-clock", f = r.media?.backdrop || r.media?.picture, p = r.scenario === "media" && !!f, m = aa(r, this._payload, t, this._cfg.commute_label), h = r.scenario === "news" ? 3 : 2, g = Array.from({ length: Math.min(h, m.length) }, (e, t) => m[(this._deckIdx + t) % m.length]), { pinned: _, secondary: v } = oa(r, this._payload, {
+			showSmarthome: o,
+			showMedia: s,
 			isDe: t
-		}), v = Math.max(1, Math.ceil(_.length / 3)), y = _.slice(this._secKpiPage % v * 3, this._secKpiPage % v * 3 + 3);
-		return la({
-			snap: n,
+		}), y = Math.max(1, Math.ceil(v.length / 3)), b = v.slice(this._secKpiPage % y * 3, this._secKpiPage % y * 3 + 3);
+		return ua({
+			snap: r,
 			isDe: t,
 			offline: this._isOffline(),
-			hhmm: this._now.toLocaleTimeString(e, {
+			hhmm: this._now.toLocaleTimeString(e, n ? {
 				hour: "2-digit",
-				minute: "2-digit"
+				minute: "2-digit",
+				hour12: !0
+			} : {
+				hour: "2-digit",
+				minute: "2-digit",
+				hour12: !1,
+				hourCycle: "h23"
 			}),
 			sec: `:${String(this._now.getSeconds()).padStart(2, "0")}`,
-			showSeconds: r,
+			showSeconds: i,
 			dateStr: this._now.toLocaleDateString(e, {
 				weekday: "long",
 				day: "numeric",
 				month: "long",
 				year: "numeric"
 			}),
-			showWeather: i,
-			showMedia: o,
-			bgA: f ? d : this._urlA,
-			bgB: f ? d : this._urlB,
+			showWeather: a,
+			showMedia: s,
+			bgA: p ? f : this._urlA,
+			bgB: p ? f : this._urlB,
 			showingA: this._showingA,
-			kb: u,
-			useMediaBg: f,
-			dimOpacity: n.scenario === "night-clock" ? .58 : this._dimOpacity(),
+			kb: d,
+			useMediaBg: p,
+			dimOpacity: r.scenario === "night-clock" ? .58 : this._dimOpacity(),
 			shift: this._shift,
 			payload: this._payload,
-			cards: h,
-			pinned: g,
-			secSlice: y,
+			cards: g,
+			pinned: _,
+			secSlice: b,
 			creditText: [
-				l?.reason,
-				l?.title,
-				l?.source
+				u?.reason,
+				u?.title,
+				u?.source
 			].filter(Boolean).join(" • "),
-			hourly: (this._payload?.hourly_forecast ?? []).slice(0, n.scenario === "morning" ? 5 : 4)
+			hourly: (this._payload?.hourly_forecast ?? []).slice(0, r.scenario === "morning" ? 5 : 4)
 		});
 	}
-}, da.styles = ua, da);
+}, eo.styles = da, eo);
 Z([H({ attribute: !1 })], Q.prototype, "hass", void 0), Z([H({
 	type: Boolean,
 	reflect: !0
-})], Q.prototype, "panel", void 0), Z([U()], Q.prototype, "_cfg", void 0), Z([U()], Q.prototype, "_settings", void 0), Z([U()], Q.prototype, "_payload", void 0), Z([U()], Q.prototype, "_now", void 0), Z([U()], Q.prototype, "_offline", void 0), Z([U()], Q.prototype, "_bgIdx", void 0), Z([U()], Q.prototype, "_showingA", void 0), Z([U()], Q.prototype, "_urlA", void 0), Z([U()], Q.prototype, "_urlB", void 0), Z([U()], Q.prototype, "_deckIdx", void 0), Z([U()], Q.prototype, "_secKpiPage", void 0), Z([U()], Q.prototype, "_shift", void 0), Z([U()], Q.prototype, "_manualScenario", void 0), Z([U()], Q.prototype, "_integrationMediaEntities", void 0), Q = Z([ut("smarthome-launcher-ambient-card")], Q);
-var no = class extends Q {};
-typeof customElements < "u" && !customElements.get("hermes-tv-ambient-card") && customElements.define("hermes-tv-ambient-card", no);
+})], Q.prototype, "panel", void 0), Z([U()], Q.prototype, "_cfg", void 0), Z([U()], Q.prototype, "_settings", void 0), Z([U()], Q.prototype, "_payload", void 0), Z([U()], Q.prototype, "_now", void 0), Z([U()], Q.prototype, "_offline", void 0), Z([U()], Q.prototype, "_bgIdx", void 0), Z([U()], Q.prototype, "_showingA", void 0), Z([U()], Q.prototype, "_urlA", void 0), Z([U()], Q.prototype, "_urlB", void 0), Z([U()], Q.prototype, "_deckIdx", void 0), Z([U()], Q.prototype, "_secKpiPage", void 0), Z([U()], Q.prototype, "_shift", void 0), Z([U()], Q.prototype, "_manualScenario", void 0), Z([U()], Q.prototype, "_integrationMediaEntities", void 0), Z([U()], Q.prototype, "_snapshotWallpapers", void 0), Q = Z([ut("smarthome-launcher-ambient-card")], Q);
+var ro = class extends Q {};
+typeof customElements < "u" && !customElements.get("hermes-tv-ambient-card") && customElements.define("hermes-tv-ambient-card", ro);
 // dashboard/src/remote-card.ts
-var ro = class extends V {
+var io = class extends V {
 	constructor(...e) {
 		super(...e), this._cfg = { remote_entity: "" };
 	}
@@ -2052,7 +2072,7 @@ var ro = class extends V {
       </div>
     `;
 	}
-}, $ = (ro.styles = o`
+}, $ = (io.styles = o`
     :host {
       display: block;
     }
@@ -2101,7 +2121,7 @@ var ro = class extends V {
       border-color: transparent;
       font-weight: 700;
     }
-  `, ro);
+  `, io);
 Z([H({ attribute: !1 })], $.prototype, "hass", void 0), Z([U()], $.prototype, "_cfg", void 0), $ = Z([ut("smarthome-launcher-remote-card")], $), window.customCards = window.customCards || [], window.customCards.push({
 	type: "smarthome-launcher-ambient-card",
 	name: "Smart Home Launcher Ambient Card",
@@ -2111,4 +2131,4 @@ Z([H({ attribute: !1 })], $.prototype, "hass", void 0), Z([U()], $.prototype, "_
 	name: "Smart Home Launcher Remote Card",
 	description: "Responsive D-Pad, media, volume, and app launcher remote card."
 });
-export { no as HermesTvAmbientCard, Q as SmartHomeLauncherAmbientCard, $ as SmartHomeLauncherRemoteCard };
+export { ro as HermesTvAmbientCard, Q as SmartHomeLauncherAmbientCard, $ as SmartHomeLauncherRemoteCard };

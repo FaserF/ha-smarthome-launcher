@@ -47,6 +47,7 @@ export interface AmbientSettings {
   show_seconds: boolean;
   energy_saver: boolean;
   dim_level: number;
+  time_format?: "24h" | "12h";
 }
 
 export interface AmbientWallpaper {

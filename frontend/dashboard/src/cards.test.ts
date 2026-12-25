@@ -15,6 +15,8 @@ import {
   buildInsightCards,
   buildKpis,
   formatWeatherCondition,
+  getOfflinePillText,
+  isGermanLocale,
   isHaOffline,
   isKioskLocation,
   resolveEffectiveMode,
@@ -356,7 +358,7 @@ describe("ambient-card element", () => {
     expect(el.shadowRoot?.textContent).toContain("Sonnig");
     expect(el.shadowRoot?.textContent).toContain("Sofa");
     expect(el.shadowRoot?.textContent).not.toContain("Level 0");
-    expect(el.shadowRoot?.textContent).not.toContain(OFFLINE_PILL_TEXT);
+    expect(el.shadowRoot?.textContent).not.toContain(getOfflinePillText(true));
 
     el.hass = makeHass({ connected: false, states: {} });
     window.dispatchEvent(new CustomEvent(OFFLINE_EVENT_NAME, { detail: { offline: true } }));
@@ -364,7 +366,7 @@ describe("ambient-card element", () => {
 
     expect(el.shadowRoot?.textContent).toContain("512 W");
     expect(el.shadowRoot?.textContent).toContain("9°C");
-    expect(el.shadowRoot?.textContent).toContain(OFFLINE_PILL_TEXT);
+    expect(el.shadowRoot?.textContent).toContain(getOfflinePillText(true));
 
     el.remove();
   });
@@ -432,6 +434,67 @@ describe("ambient-card element", () => {
 
     window.removeEventListener(mod.AMBIENT_READY_EVENT, onReady);
     expect(readyCount).toBeGreaterThanOrEqual(0);
+    el.remove();
+  });
+
+  it("uses 24h clock without AM/PM under English locale and defaults i18n to EN", async () => {
+    expect(isGermanLocale(undefined)).toBe(false);
+    expect(isGermanLocale("en-US")).toBe(false);
+    expect(isGermanLocale("de-DE")).toBe(true);
+    expect(getOfflinePillText(false)).toBe(OFFLINE_PILL_TEXT);
+    expect(getOfflinePillText(true)).toContain("HA startet neu");
+    const mod = await import("./ambient-card");
+    if (typeof customElements === "undefined") return;
+    const el = new mod.SmartHomeLauncherAmbientCard();
+    (el as unknown as { _now: Date })._now = new Date(2026, 11, 24, 14, 5, 0);
+    el.setConfig({ mode: "ambient", locale: "en-US" });
+    el.hass = makeHass({ connected: false, states: {} });
+    document.body.appendChild(el);
+    await el.updateComplete;
+    const text = el.shadowRoot?.textContent ?? "";
+    expect(text).toContain("14:05");
+    expect(text).not.toMatch(/\b(AM|PM)\b/i);
+    expect(text).toContain("HA restarting / unreachable");
+    el.setConfig({ mode: "ambient", locale: "en-US", time_format: "12h" });
+    el.requestUpdate();
+    await el.updateComplete;
+    expect(el.shadowRoot?.textContent ?? "").toMatch(/\bPM\b/i);
+    el.remove();
+  });
+
+  it("does not reset _wallpaperTimer during _fetchPayload() polling and rotates wallpapers", async () => {
+    const mod = await import("./ambient-card");
+    if (typeof customElements === "undefined") return;
+    const el = new mod.SmartHomeLauncherAmbientCard();
+    const internal = el as unknown as {
+      _wallpaperTimer?: number; _bgIdx: number; _showingA: boolean;
+      _pool: () => Array<{ url: string }>; _fetchPayload: () => Promise<void>; _rotateWallpaper: () => void;
+    };
+    el.setConfig({ mode: "ambient", refresh_sec: 45, wallpaper_interval_sec: 60 });
+    el.hass = makeHass({
+      callWS: async <T = unknown>(msg: Record<string, unknown>) =>
+        (msg.type === "smarthome_launcher/ambient_snapshot"
+          ? {
+              ok: true, scenario: "ambient", is_auto: true, media: null, insights: [], kpis: [],
+              wallpapers: [{ url: "https://example.com/only-one.jpg", title: "One", source: "Test" }],
+              settings: { interval_seconds: 60 },
+            }
+          : {}) as T,
+    });
+    document.body.appendChild(el);
+    await new Promise((r) => setTimeout(r, 20));
+    await el.updateComplete;
+    const timerBefore = internal._wallpaperTimer;
+    expect(timerBefore).toBeDefined();
+    await internal._fetchPayload();
+    await internal._fetchPayload();
+    expect(internal._wallpaperTimer).toBe(timerBefore);
+    const pool = internal._pool();
+    expect(pool.length).toBeGreaterThanOrEqual(2);
+    expect(pool[0].url).toBe("https://example.com/only-one.jpg");
+    const before = internal._showingA;
+    internal._rotateWallpaper();
+    expect([internal._bgIdx, internal._showingA]).toEqual([1, !before]);
     el.remove();
   });
 });

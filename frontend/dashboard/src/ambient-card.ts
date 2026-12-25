@@ -21,7 +21,7 @@ import {
   isGermanLocale,
   isHaOffline,
   isKioskLocation,
-  normalizeWallpapers,
+  mergeWallpaperPool,
 } from "./ambient-snapshot";
 import { ambientCardStyles } from "./ambient-styles";
 
@@ -41,6 +41,7 @@ interface CachedState {
   payload?: AmbientScreensaverPayload;
   settings?: Partial<AmbientSettings>;
   snapshot?: AmbientSnapshot;
+  snapshotWallpapers?: AmbientWallpaper[];
   mediaEntities?: string[];
 }
 
@@ -65,11 +66,14 @@ export class SmartHomeLauncherAmbientCard extends LitElement {
   @state() private _shift = { x: 0, y: 0 };
   @state() private _manualScenario?: string;
   @state() private _integrationMediaEntities: string[] = [];
+  @state() private _snapshotWallpapers: AmbientWallpaper[] = [];
 
   private _lastSnapshot?: AmbientSnapshot;
   private _timers: number[] = [];
   private _refreshTimer?: number;
   private _wallpaperTimer?: number;
+  private _activeRefreshSec?: number;
+  private _activeWpSec?: number;
   private _releaseChrome?: () => void;
   private _loadedOnce = false;
   private _legacyPayloadUnsupported = false;
@@ -155,10 +159,7 @@ export class SmartHomeLauncherAmbientCard extends LitElement {
     window.removeEventListener("hermes-tv-cycle-scenario", this._onCycle);
     this._timers.forEach((id) => window.clearInterval(id));
     this._timers = [];
-    if (this._refreshTimer !== undefined) window.clearInterval(this._refreshTimer);
-    if (this._wallpaperTimer !== undefined) window.clearInterval(this._wallpaperTimer);
-    this._refreshTimer = undefined;
-    this._wallpaperTimer = undefined;
+    this._clearDynamicTimers();
     this._releaseChrome?.();
     this._releaseChrome = undefined;
   }
@@ -231,39 +232,38 @@ export class SmartHomeLauncherAmbientCard extends LitElement {
   }
 
   private _pool(): AmbientWallpaper[] {
-    const cfgWalls = normalizeWallpapers(this._cfg.wallpapers);
-    if (cfgWalls.length > 0) return cfgWalls;
-    if (this._settings.custom_url) {
-      return [{ url: this._settings.custom_url, title: "", source: "Custom" }];
-    }
-    if (this._payload?.wallpapers?.length) return this._payload.wallpapers;
-    return FALLBACK_WALLPAPERS;
+    return mergeWallpaperPool(
+      this._cfg.wallpapers,
+      this._settings.custom_url,
+      this._snapshotWallpapers,
+      this._payload?.wallpapers
+    );
+  }
+
+  private _clearDynamicTimers(): void {
+    if (this._refreshTimer !== undefined) window.clearInterval(this._refreshTimer);
+    if (this._wallpaperTimer !== undefined) window.clearInterval(this._wallpaperTimer);
+    this._refreshTimer = this._wallpaperTimer = undefined;
+    this._activeRefreshSec = this._activeWpSec = undefined;
   }
 
   private _resetDynamicTimers(): void {
-    if (this._refreshTimer !== undefined) window.clearInterval(this._refreshTimer);
-    if (this._wallpaperTimer !== undefined) window.clearInterval(this._wallpaperTimer);
-    this._refreshTimer = undefined;
-    this._wallpaperTimer = undefined;
-    if (!this.isConnected) return;
-
+    if (!this.isConnected) return this._clearDynamicTimers();
     const refreshSec = Math.max(10, Number(this._cfg.refresh_sec ?? 45) || 45);
-    this._refreshTimer = window.setInterval(() => {
-      if (!this._isOffline()) void this._fetchPayload();
-    }, refreshSec * 1000);
-
+    if (this._refreshTimer === undefined || refreshSec !== this._activeRefreshSec) {
+      if (this._refreshTimer !== undefined) window.clearInterval(this._refreshTimer);
+      this._activeRefreshSec = refreshSec;
+      this._refreshTimer = window.setInterval(() => !this._isOffline() && void this._fetchPayload(), refreshSec * 1000);
+    }
     const wpSec = Math.max(
       10,
-      Number(
-        this._cfg.wallpaper_interval_sec ??
-          this._settings.interval_seconds ??
-          this._payload?.settings?.interval_seconds ??
-          60
-      ) || 60
+      Number(this._cfg.wallpaper_interval_sec ?? this._settings.interval_seconds ?? this._payload?.settings?.interval_seconds ?? 60) || 60
     );
-    this._wallpaperTimer = window.setInterval(() => {
-      this._rotateWallpaper();
-    }, wpSec * 1000);
+    if (this._wallpaperTimer === undefined || wpSec !== this._activeWpSec) {
+      if (this._wallpaperTimer !== undefined) window.clearInterval(this._wallpaperTimer);
+      this._activeWpSec = wpSec;
+      this._wallpaperTimer = window.setInterval(() => this._rotateWallpaper(), wpSec * 1000);
+    }
   }
 
   private _preload(url: string): void {
@@ -332,12 +332,9 @@ export class SmartHomeLauncherAmbientCard extends LitElement {
         if (parsed.payload.wallpapers?.[0]?.url) this._urlA = parsed.payload.wallpapers[0].url;
         if (parsed.payload.wallpapers?.[1]?.url) this._preload(parsed.payload.wallpapers[1].url);
       }
-      if (parsed.snapshot && !this._lastSnapshot) {
-        this._lastSnapshot = parsed.snapshot;
-      }
-      if (Array.isArray(parsed.mediaEntities)) {
-        this._integrationMediaEntities = parsed.mediaEntities;
-      }
+      if (parsed.snapshot && !this._lastSnapshot) this._lastSnapshot = parsed.snapshot;
+      if (parsed.snapshotWallpapers?.length) this._snapshotWallpapers = parsed.snapshotWallpapers;
+      if (Array.isArray(parsed.mediaEntities)) this._integrationMediaEntities = parsed.mediaEntities;
     } catch {
       // Ignore storage errors.
     }
@@ -349,6 +346,7 @@ export class SmartHomeLauncherAmbientCard extends LitElement {
         payload: this._payload,
         settings: this._settings,
         snapshot: this._lastSnapshot,
+        snapshotWallpapers: this._snapshotWallpapers,
         mediaEntities: this._integrationMediaEntities,
       };
       window.localStorage.setItem(CACHE_KEY, JSON.stringify(data));
@@ -376,9 +374,12 @@ export class SmartHomeLauncherAmbientCard extends LitElement {
           ];
           this._resetDynamicTimers();
         }
-        if (snapRes.wallpapers?.length && (!this._urlA || this._urlA === FALLBACK_WALLPAPERS[0].url)) {
-          this._urlA = snapRes.wallpapers[0].url;
-          this._ensureWallpaperLoaded(this._urlA);
+        if (snapRes.wallpapers?.length) {
+          this._snapshotWallpapers = snapRes.wallpapers;
+          if (!this._urlA || this._urlA === FALLBACK_WALLPAPERS[0].url) {
+            this._urlA = snapRes.wallpapers[0].url;
+            this._ensureWallpaperLoaded(this._urlA);
+          }
         }
       }
     } catch {
@@ -423,8 +424,9 @@ export class SmartHomeLauncherAmbientCard extends LitElement {
   }
 
   protected render() {
-    const locale = this._cfg.locale || this.hass?.language || "de-DE";
+    const locale = this._cfg.locale || this.hass?.language || "en";
     const isDe = isGermanLocale(locale);
+    const use12h = (this._cfg.time_format ?? this._settings.time_format) === "12h";
     const snap =
       this._lastSnapshot ??
       buildAmbientSnapshot(this._cfg, this.hass, this._now, this._manualScenario, this._integrationMediaEntities);
@@ -454,7 +456,12 @@ export class SmartHomeLauncherAmbientCard extends LitElement {
       snap,
       isDe,
       offline: this._isOffline(),
-      hhmm: this._now.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" }),
+      hhmm: this._now.toLocaleTimeString(
+        locale,
+        use12h
+          ? { hour: "2-digit", minute: "2-digit", hour12: true }
+          : { hour: "2-digit", minute: "2-digit", hour12: false, hourCycle: "h23" }
+      ),
       sec: `:${String(this._now.getSeconds()).padStart(2, "0")}`,
       showSeconds,
       dateStr: this._now.toLocaleDateString(locale, {
