@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import types
 from typing import Any
 
 # Generic integration catalog: domain -> (panel_path, entity_prefix, mode, title, category)
@@ -173,6 +174,12 @@ def _all_states(hass: Any) -> list[Any]:
     async_all = getattr(states, "async_all", None)
     if callable(async_all):
         return list(async_all() or ())
+    async_entity_ids = getattr(states, "async_entity_ids", None)
+    if callable(async_entity_ids):
+        return [
+            types.SimpleNamespace(entity_id=str(eid), state="on", attributes={})
+            for eid in (async_entity_ids() or ())
+        ]
     return []
 
 
