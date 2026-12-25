@@ -1,5 +1,7 @@
 {
   "name": "Smart Home Launcher",
   "render_readme": true,
+  "zip_release": true,
+  "filename": "smarthome_launcher.zip",
   "homeassistant": "2026.12.0"
 }

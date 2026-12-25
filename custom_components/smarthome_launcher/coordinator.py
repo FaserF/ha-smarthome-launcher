@@ -161,11 +161,16 @@ class SmartHomeLauncherCoordinator(DataUpdateCoordinator[LauncherState]):
 
     @callback
     def handle_push_event(self, event: dict[str, Any]) -> None:
-        """Merge push event from Companion /ws or androidtvremote2 callbacks."""
+        """Merge push event from MQTT, Companion /ws or androidtvremote2 callbacks."""
         event_type = str(event.get("type") or "").lower()
         raw_data = event.get("data")
         data: dict[str, Any] = raw_data if isinstance(raw_data, dict) else event
-        if event_type == "update_progress":
+        if event_type == "availability":
+            self._state.online = bool(data.get("online", False))
+            self._state.active_transport = self.hub.active_transport
+            self.async_set_updated_data(self._state)
+            return
+        if event_type in ("update_progress", "update_item"):
             self.apply_update_progress(data)
             return
         if event_type == "updates_snapshot":

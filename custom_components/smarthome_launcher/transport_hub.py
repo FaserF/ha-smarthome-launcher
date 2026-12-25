@@ -1,4 +1,4 @@
-"""Hybrid Transport Orchestrator: Companion -> androidtvremote2 -> ADB."""
+"""Hybrid Transport Orchestrator: MQTT -> Companion -> androidtvremote2 -> ADB."""
 
 from __future__ import annotations
 
@@ -10,12 +10,14 @@ from .const import (
     DEFAULT_SCREENSHOT_MIN_INTERVAL,
     TRANSPORT_ADB,
     TRANSPORT_COMPANION,
+    TRANSPORT_MQTT,
     TRANSPORT_REMOTE_V2,
 )
 from .exceptions import CannotConnect
 from .transport_adb import AdbTransport
 from .transport_androidtv_remote import AndroidTvRemoteTransport
 from .transport_companion import CompanionClient
+from .transport_mqtt import MqttTransport
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -51,18 +53,21 @@ class TransportHub:
     """Routes device commands through the highest-priority healthy transport.
 
     Priority:
-      1. Companion (:8765 WS/REST + on-device loopback ADB — zero :5555 contention)
-      2. Android TV Remote v2 (:6466)
-      3. Direct ADB (:5555 / Wireless Debugging)
+      1. MQTT (event-driven, retained state, lowest battery impact)
+      2. Companion (:8765 WS/REST + on-device loopback ADB — zero :5555 contention)
+      3. Android TV Remote v2 (:6466)
+      4. Direct ADB (:5555 / Wireless Debugging fallback only)
     """
 
     def __init__(
         self,
         *,
+        mqtt: MqttTransport | None = None,
         companion: CompanionClient | None = None,
         remote_v2: AndroidTvRemoteTransport | None = None,
         adb: AdbTransport | None = None,
     ) -> None:
+        self.mqtt = mqtt
         self.companion = companion
         self.remote_v2 = remote_v2
         self.adb = adb
@@ -72,6 +77,8 @@ class TransportHub:
     @property
     def active_transport(self) -> str | None:
         """Return the highest-priority connected transport name."""
+        if self.mqtt is not None and self.mqtt.connected:
+            return TRANSPORT_MQTT
         if self.companion is not None and self.companion.connected:
             return TRANSPORT_COMPANION
         if self.remote_v2 is not None and self.remote_v2.connected:
@@ -81,14 +88,18 @@ class TransportHub:
         return None
 
     async def async_start(self) -> None:
-        """Start primary transport and only open fallback ADB if Companion is offline."""
+        """Start MQTT first, then Companion/Remote v2; open ADB strictly as fallback."""
+        mqtt_ok = False
+        if self.mqtt is not None:
+            mqtt_ok = await self.mqtt.async_connect()
         if self.companion is not None and self.companion.token:
             await self.companion.async_start_ws()
         if self.remote_v2 is not None:
             await self.remote_v2.async_connect()
-        # Avoid external :5555 contention when Companion handles loopback ADB.
+        # Avoid external :5555 contention and phone battery drain when MQTT/Companion/Remote v2 work.
         if (
             self.adb is not None
+            and not (mqtt_ok and self.mqtt is not None and self.mqtt.connected)
             and (self.companion is None or not self.companion.connected)
             and (self.remote_v2 is None or not self.remote_v2.connected)
         ):
@@ -96,6 +107,8 @@ class TransportHub:
 
     async def async_stop(self) -> None:
         """Cleanly shut down all transports."""
+        if self.mqtt is not None:
+            await self.mqtt.async_disconnect()
         if self.companion is not None:
             await self.companion.async_stop_ws()
         if self.remote_v2 is not None:
@@ -104,8 +117,14 @@ class TransportHub:
             await self.adb.async_disconnect()
 
     async def async_send_key(self, key: str) -> str:
-        """Send a key command via Companion -> Remote v2 -> ADB."""
+        """Send a key command via MQTT -> Companion -> Remote v2 -> ADB."""
         norm = key.strip().upper()
+        if self.mqtt is not None and self.mqtt.connected:
+            try:
+                await self.mqtt.async_send_key(norm)
+                return TRANSPORT_MQTT
+            except CannotConnect as err:
+                _LOGGER.debug("MQTT key fallback triggered: %s", err)
         if self.companion is not None and self.companion.token:
             try:
                 await self.companion.async_send_key(norm)
@@ -125,7 +144,13 @@ class TransportHub:
         raise CannotConnect(f"No transport available for key {norm}")
 
     async def async_launch_app(self, package_name: str) -> str:
-        """Launch an app via Companion -> Remote v2 -> ADB."""
+        """Launch an app via MQTT -> Companion -> Remote v2 -> ADB."""
+        if self.mqtt is not None and self.mqtt.connected:
+            try:
+                await self.mqtt.async_launch_app(package_name)
+                return TRANSPORT_MQTT
+            except CannotConnect as err:
+                _LOGGER.debug("MQTT launch fallback triggered: %s", err)
         if self.companion is not None and self.companion.token:
             try:
                 await self.companion.async_launch_app(package_name)
@@ -194,6 +219,10 @@ class TransportHub:
 
     async def async_get_status_snapshot(self) -> dict[str, Any]:
         """Gather a merged status snapshot across available transports."""
+        if self.mqtt is not None and self.mqtt.connected:
+            snap = self.mqtt.get_snapshot()
+            snap["transport"] = TRANSPORT_MQTT
+            return snap
         if self.companion is not None and self.companion.token:
             try:
                 info = await self.companion.async_get_info()

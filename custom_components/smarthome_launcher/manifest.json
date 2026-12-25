@@ -3,7 +3,8 @@
   "name": "Smart Home Launcher",
   "after_dependencies": [
     "ha_sentinel",
-    "hassio"
+    "hassio",
+    "mqtt"
   ],
   "categories": [
     "media_entertainment.tv_streaming"

@@ -50,6 +50,7 @@ from .transport_adb import AdbTransport
 from .transport_androidtv_remote import AndroidTvRemoteTransport
 from .transport_companion import CompanionClient
 from .transport_hub import TransportHub
+from .transport_mqtt import MqttTransport
 from .ws_api import async_register_ws_commands
 
 _LOGGER = logging.getLogger(__name__)
@@ -162,8 +163,17 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     elif mode == SETUP_MODE_ADB:
         adb = AdbTransport(hass, host, adb_port)
 
-    hub = TransportHub(companion=companion, remote_v2=remote_v2, adb=adb)
+    mqtt_transport = MqttTransport(hass, device_id)
+    hub = TransportHub(
+        mqtt=mqtt_transport,
+        companion=companion,
+        remote_v2=remote_v2,
+        adb=adb,
+    )
     coordinator = SmartHomeLauncherCoordinator(hass, entry, hub)
+    mqtt_transport._on_event = lambda ev, data: coordinator.handle_push_event(
+        {"type": ev, "data": data}
+    )
     if companion is not None:
         companion._on_event = coordinator.handle_push_event
     if remote_v2 is not None:

@@ -33,14 +33,18 @@ DEVICE_CLASSES: Final = (
 )
 
 # Transports
+TRANSPORT_MQTT: Final = "mqtt"
 TRANSPORT_COMPANION: Final = "companion"
 TRANSPORT_REMOTE_V2: Final = "androidtv_remote"
 TRANSPORT_ADB: Final = "adb"
 TRANSPORT_PRIORITY: Final = (
+    TRANSPORT_MQTT,
     TRANSPORT_COMPANION,
     TRANSPORT_REMOTE_V2,
     TRANSPORT_ADB,
 )
+CONF_MQTT_TOPIC_PREFIX: Final = "mqtt_topic_prefix"
+DEFAULT_MQTT_TOPIC_PREFIX: Final = "faserf"
 
 # Setup modes
 SETUP_MODE_COMPANION: Final = "companion"

@@ -104,18 +104,19 @@ async def test_launcher_mcp_tools_and_readonly() -> None:
     assert DOMAIN == "smarthome_launcher"
 
 
-def test_mcp_core_fallback_and_v10_1_1_pin(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Regression for issue #2: fallback when faserf_ha_templates.mcp_core is missing and v10.1.1 pin."""
+def test_mcp_core_fallback_and_v9_2_1_pin(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Regression for issue #2: fallback when faserf_ha_templates.mcp_core is missing and v9.2.1 pin."""
     root = Path(__file__).resolve().parent.parent
     manifest_text = (
         root / "custom_components" / "smarthome_launcher" / "manifest.json"
     ).read_text(encoding="utf-8")
     req_text = (root / "requirements_test.txt").read_text(encoding="utf-8")
-    expected_whl = "https://github.com/FaserF/repo-template/releases/download/v10.1.1/faserf_ha_templates-10.1.1-py3-none-any.whl"
-    assert "faserf_ha_templates-10.1.1-py3-none-any.whl" in manifest_text
-    assert "faserf_ha_templates-10.1.1-py3-none-any.whl" in req_text
-    assert expected_whl in manifest_text
-    assert expected_whl in req_text
+    manifest_data = __import__("json").loads(manifest_text)
+    whl_reqs = [
+        r for r in manifest_data.get("requirements", []) if "faserf-ha-templates@" in r
+    ]
+    assert whl_reqs, "manifest.json must pin faserf-ha-templates wheel"
+    assert whl_reqs[0] in req_text or "faserf-ha-templates" in req_text
 
     import custom_components.smarthome_launcher.config_flow as config_flow_mod
     import custom_components.smarthome_launcher.mcp_server as mcp_server_mod

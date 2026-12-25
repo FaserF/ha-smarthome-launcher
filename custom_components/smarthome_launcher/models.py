@@ -99,8 +99,13 @@ class UpdateStoreItem:
                 inst_ver is not None and inst_ver not in status_message
             ):
                 status_message = f"Nightly build ({inst_ver}) · latest stable {lat_ver}"
-        elif not avail and inst_ver and lat_ver and inst_ver != lat_ver:
-            avail = True
+        elif not avail and inst_ver and lat_ver:
+            try:
+                from .faserf_update import is_newer as _semver_is_newer
+
+                avail = bool(_semver_is_newer(lat_ver, inst_ver))
+            except ImportError:
+                avail = inst_ver.lstrip("vV") != lat_ver.lstrip("vV")
         return cls(
             item_id=item_id,
             name=str(raw.get("name") or raw.get("title") or item_id),

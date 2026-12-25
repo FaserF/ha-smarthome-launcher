@@ -134,16 +134,20 @@ class SmartHomeLauncherAppUpdateEntity(
     @property
     def installed_version(self) -> str | None:
         item = self._item
-        return item.installed_version if item else self._restored_installed
+        val = item.installed_version if item else self._restored_installed
+        if val and str(val).strip():
+            return str(val).strip()
+        return self._restored_installed
 
     @property
     def latest_version(self) -> str | None:
         item = self._item
         if item is None:
             return self._restored_latest or self._restored_installed
+        inst = self.installed_version
         if not item.update_available:
-            return item.installed_version or item.latest_version
-        return item.latest_version or item.installed_version
+            return inst or item.latest_version
+        return item.latest_version or inst
 
     @property
     def in_progress(self) -> bool:
@@ -207,9 +211,14 @@ class SmartHomeLauncherAppUpdateEntity(
     async def async_install(
         self, version: str | None, backup: bool, **kwargs: Any
     ) -> None:
+        mqtt = getattr(self.coordinator.hub, "mqtt", None)
+        if mqtt is not None and mqtt.connected:
+            await mqtt.async_install_update(self._item_id)
+            await self.coordinator.async_request_refresh()
+            return
         companion = self.coordinator.hub.companion
         if companion is None or not companion.token:
-            raise CannotConnect("Companion transport required to install updates")
+            raise CannotConnect("MQTT or Companion transport required to install updates")
         resp = await companion.async_install_update(self._item_id, version)
         if isinstance(resp, dict) and resp.get("ok") is False:
             raise HomeAssistantError(str(resp.get("error") or "Update install failed"))
