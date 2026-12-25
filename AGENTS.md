@@ -23,14 +23,14 @@
 
 When an `agx` MCP server is available (separate Gemini Web Agent quota), offload only when reasoning or research effort clearly exceeds handoff overhead:
 
-* **Delegate to `agx` (via a lightweight `flash_lite`/`flash` subagent calling `agx_task_start` + `agx_task_status`):**
-  * Deep web/documentation research, API comparisons, and best-practice lookups.
-  * Architecture design, data models, refactoring strategies, trade-off analyses, and multi-step plans before editing.
-  * Second-opinion reviews for complex bugs, security concerns, or performance bottlenecks (compact text context only).
-* **Execute directly locally (never offload to `agx`):**
-  * File/code edits, multi-file refactors, shell commands, builds, tests, linters, and tight edit-test loops.
-  * Short or trivial questions (~150 words or fewer) and simple syntax/logic fixes.
-* **Efficiency & Approval Gate:**
-  * Pass only minimal relevant snippets or errors — never dump a full repository.
-  * Never poll `agx_task_status` in the main conversation context; consume condensed results instead of echoing them verbatim.
-  * If `agx_task_status` returns `needs_approval` or `needs_input`, pause, summarize the question/risk, and obtain explicit user approval before calling `agx_task_reply(user_confirmed=True)`.
+- **Delegate to `agx` (via a lightweight `flash_lite`/`flash` subagent calling `agx_task_start` + `agx_task_status`):**
+  - Deep web/documentation research, API comparisons, and best-practice lookups.
+  - Architecture design, data models, refactoring strategies, trade-off analyses, and multi-step plans before editing.
+  - Second-opinion reviews for complex bugs, security concerns, or performance bottlenecks (compact text context only).
+- **Execute directly locally (never offload to `agx`):**
+  - File/code edits, multi-file refactors, shell commands, builds, tests, linters, and tight edit-test loops.
+  - Short or trivial questions (~150 words or fewer) and simple syntax/logic fixes.
+- **Efficiency & Approval Gate:**
+  - Pass only minimal relevant snippets or errors — never dump a full repository.
+  - Never poll `agx_task_status` in the main conversation context; consume condensed results instead of echoing them verbatim.
+  - If `agx_task_status` returns `needs_approval` or `needs_input`, pause, summarize the question/risk, and obtain explicit user approval before calling `agx_task_reply(user_confirmed=True)`.
