@@ -1,36 +1,38 @@
-# AI Agent Reference: ha-smarthome-launcher
+# AGENTS.md — `FaserF/ha-smarthome-launcher`
 
-- Public repository: zero private hostnames, Tailscale IPs, personal Telegram IDs, or hardcoded personal HA entity IDs.
-- All source files <= 500 lines. Async I/O (`aiohttp`). No `raise e` or `except: pass`.
-- HA 2026.12+ Platinum quality scale: `entry.runtime_data`, `UpdateFailedUnreachable`, `ISSUE_KEYS_TO_REDACT`, `has_entity_name = True`, `en`/`de` translations.
-- Privileged device actions (`adb_command`, screenshot `camera`, `install_apk`, `uninstall_app`, `debloat_package`) must remain gated behind `allow_privileged_actions`.
+> Generic engineering, Git safety, exception hygiene, UTF-8, `<= 500` line limits, Late-2026 toolchain standards,
+> and bot identity (`faserf-hermes-agent[bot]`) live centrally in **[`faserf-agy-suite`](https://faserf.github.io/repo-template/docs/agy-suite/)**
+> (installed from `FaserF/repo-template/packages/faserf-agy-suite`). Do not duplicate them here.
 
----
+## 0. Output & Communication Contract
 
-<!-- faserf-agents-tooling-v10 -->
+- Always reply in **English** (even if prompted in another language). Keep code/commits/PRs/logs English; preserve intentional i18n files.
+- Keep responses **short, dense, and fluff-free** (no greetings, pleasantries, or recaps).
+- **No `walkthrough.md` / walkthrough artifacts** unless explicitly requested; keep completion summaries brief in chat.
+- **AI-read-optimized output:** Prefer compact bullets/KV, `path:line` refs, and exact commands/exit codes to save continuation tokens.
+- **No redundant plan gates:** Ask remaining open questions once via `/grill-me` (`ask_question`), then execute immediately without a separate plan-approval pause.
 
-## Tooling, MCPHub & Template-First Centralization (`v10`)
+## 1. Use `faserf-agy-suite` Features
 
-- **Local `gh` CLI First:** Always use local `gh` CLI subcommands (`gh pr`, `gh issue`, `gh run`, `gh workflow`, `gh release`, `gh repo`) with `--json` / `--jq` for GitHub operations (`gh api` only when no subcommand exists).
-- **MCPHub-First Strategy (Infisical + SSH Fallback):** Prefer MCPHub (`$MCPHUB_URL`, `Authorization: Bearer $MCPHUB_TOKEN`, optional `MCPHUB_USE_INFISICAL=true`) for external services and remote host execution via `scripts/mcphub_remote.py` (smart compaction with `.raw` recovery) whenever it saves tokens or centralizes auth. Keep native SSH (`ssh <alias>`) as fallback if MCPHub is unreachable. Never spawn duplicate local MCP servers or hardcode credentials.
-- **Template-First (`FaserF/repo-template` SSoT):** Centralize reusable CI workflows (`reusable-*.yml@v10`), design tokens (`@faserf/tokens@10`), UI kits (`@faserf/*`), SDKs (`faserf-*`), and resilient HTTP clients in [`FaserF/repo-template`](https://github.com/FaserF/repo-template). If a shared capability is missing there, implement it in `FaserF/repo-template` first — **push directly to `main` when acting as repository owner (`FaserF`), or open a focused Pull Request for everyone else** — and run guided `/grill-me` playbooks via `prompts/` (`python3 scripts/run_prompt.py`).
+- **Parallel / Hybrid Work & Audits (Token-Saving):** Always use `/swarm-review` (7+2 pillar audit, fix, CI/coverage & final-reviewer swarm) and `/fswarm` (native AGY `swarm` + OmniRoute, Paseo, Hermes & A2A; auto Zero-Host-Token DAG below 15% quota) whenever it meaningfully saves tokens or parallelizes non-trivial multi-module work.
+- **Offloading & Delegation:** `/fleet` & `/delegate` (node routing), `/omniroute` (`auto/fast` log/doc triage), `/paseo` (async repo edits), `/ssh-remote` (unified SSH).
+- **Knowledge & Preflight:** `/vector-memory` (recall prior solutions), `/prompt-playbooks` (interactive `/grill-me` flows), `/repo-template-preflight` (pre-push checks).
+- **Context Providers:** `@suite`, `@fswarm`, `@fleet`, `@memory`, `@ssh`, `@omniroute` · **Settings UI:** `/suite-settings` · **Quota Fallback:** `/relay`.
+- **MCPHub & `gh` CLI:** Route external MCP tools via MCPHub (`$smart`); use high-level `gh` subcommands (`gh pr`, `gh run`, `gh issue`).
+- **Template SSoT (`v11`):** Reusable workflows `reusable-*.yml@v11`, design tokens `@faserf/tokens@11`, and `faserf-agy-suite` plugin.
+- Public repo: never commit private domains, Tailscale IPs, user-home paths, or secrets.
 
----
+## 2. Home Assistant Integration (2026.12+)
 
-<!-- faserf-agx-offload-v1 -->
+- `manifest.json`: include valid `categories` (1-3 slugs) and `connectivity` slugs (omit both for entity/system types).
+- `hacs.json`: require `"homeassistant": "2026.12.0"` when using 2026.12+ APIs.
+- Use `UpdateFailedUnreachable` only for network/timeout errors; keep `UpdateFailed` for unexpected/parse/rate-limit errors and `ConfigEntryAuthFailed` for auth.
+- Define `ISSUE_KEYS_TO_REDACT` in `diagnostics.py` for sensitive repair issue placeholders. Wrap GitHub-only README sections in `<!-- ha-marketplace:exclude-start -->` / `<!-- ha-marketplace:exclude-end -->`.
+- Use `/fswarm` or `/delegate` to run live `/config` and Supervisor checks on the `ha` node; verify with `ruff check` and `pytest`.
 
-## AGX Offload & Routing Policy (Optional Gemini Web Pool)
+## 3. Fix & Push Plugin Bugs Upstream
 
-When an `agx` MCP server is available (separate Gemini Web Agent quota), offload only when reasoning or research effort clearly exceeds handoff overhead:
-
-- **Delegate to `agx` (via a lightweight `flash_lite`/`flash` subagent calling `agx_task_start` + `agx_task_status`):**
-  - Deep web/documentation research, API comparisons, and best-practice lookups.
-  - Architecture design, data models, refactoring strategies, trade-off analyses, and multi-step plans before editing.
-  - Second-opinion reviews for complex bugs, security concerns, or performance bottlenecks (compact text context only).
-- **Execute directly locally (never offload to `agx`):**
-  - File/code edits, multi-file refactors, shell commands, builds, tests, linters, and tight edit-test loops.
-  - Short or trivial questions (~150 words or fewer) and simple syntax/logic fixes.
-- **Efficiency & Approval Gate:**
-  - Pass only minimal relevant snippets or errors — never dump a full repository.
-  - Never poll `agx_task_status` in the main conversation context; consume condensed results instead of echoing them verbatim.
-  - If `agx_task_status` returns `needs_approval` or `needs_input`, pause, summarize the question/risk, and obtain explicit user approval before calling `agx_task_reply(user_confirmed=True)`.
+- If you discover a bug, missing helper, or stale rule in `faserf-agy-suite` or `FaserF/repo-template`, **fix it upstream** in
+  `FaserF/repo-template/packages/faserf-agy-suite`, verify with `pytest packages/faserf-agy-suite/tests` and
+  `node packages/faserf-agy-suite/scripts/build-suite-ui.mjs --check`, and push to `main` (owner) or open a focused PR.
+- Automated agent identity: [Hermes Agent GitHub App](https://github.com/apps/faserf-hermes-agent).

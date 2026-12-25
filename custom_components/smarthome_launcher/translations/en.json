@@ -140,6 +140,15 @@
           "mcp_enabled": "Enable MCP Server (/api/smarthome_launcher/mcp)",
           "mcp_api_token": "MCP API Token (auto-generated if empty when enabled)",
           "mcp_read_only": "MCP Read-Only Mode"
+        },
+        "sections": {
+          "github_api": {
+            "name": "GitHub API (Optional)",
+            "description": "Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically.",
+            "data": {
+              "github_token": "GitHub Personal Access Token (optional override)"
+            }
+          }
         }
       }
     }

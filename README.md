@@ -1,14 +1,14 @@
 <!-- readme:header-start -->
 <!-- ha-marketplace:exclude-start -->
 <p align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=03a9f4&height=200&section=header&text=Smart%20Home%20Launcher&fontSize=44&fontColor=ffffff&fontAlignY=40&desc=Native%20Home%20Assistant%20integration%20for%20Smart%20Home%20Launcher%20%26%20Revera%20Media%20Hub%20%E2%80%94%20replacin...&descAlignY=68&descSize=18" alt="Smart Home Launcher Banner" width="100%">
+  <img src="https://opengraph.githubassets.com/1/FaserF/ha-smarthome-launcher" alt="Smart Home Launcher Banner" width="100%">
 </p>
 <!-- ha-marketplace:exclude-end -->
 
 # Smart Home Launcher
 
 <!-- ha-marketplace:exclude-start -->
-[![CI](https://github.com/FaserF/ha-smarthome-launcher/actions/workflows/ci.yml/badge.svg)](https://github.com/FaserF/ha-smarthome-launcher/actions/workflows/ci.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/FaserF/ha-smarthome-launcher/ci.yml?label=CI&style=flat-square)](https://github.com/FaserF/ha-smarthome-launcher/actions/workflows/ci.yml)
 [![Downloads (Current release)](https://img.shields.io/github/downloads/FaserF/ha-smarthome-launcher/latest/smarthome_launcher.zip?label=Downloads%20(Current%20release)&style=flat-square)](https://github.com/FaserF/ha-smarthome-launcher/releases)
 [![GitHub Release](https://img.shields.io/github/v/release/FaserF/ha-smarthome-launcher?style=flat-square)](https://github.com/FaserF/ha-smarthome-launcher/releases)
 [![License](https://img.shields.io/github/license/FaserF/ha-smarthome-launcher.svg?style=flat-square)](LICENSE)
@@ -21,16 +21,13 @@ Native Home Assistant integration for Smart Home Launcher & Revera Media Hub —
 
 ## 🧭 Quick Links
 
-| | | | |
-| :--- | :--- | :--- | :--- |
-| [📖 Docs](https://faserf.github.io/ha-smarthome-launcher/) | [✨ Features](#-features) | [📦 Installation](#-installation) | [🐛 Issues](https://github.com/FaserF/ha-smarthome-launcher/issues) |
-| [🏠 All HA Projects](https://fabiseitz.de/ha) | [🤝 Contributing](#-contributing) | [❤️ Support](#-support-this-project) | [📄 License](#-license) |
+[📖 Docs](https://faserf.github.io/ha-smarthome-launcher/) · [✨ Features](#-features) · [📦 Installation](#-installation) · [🐛 Issues](https://github.com/FaserF/ha-smarthome-launcher/issues) · [🏠 All HA Projects](https://fabiseitz.de/ha) · [🤝 Contributing](#-contributing) · [❤️ Support](#-support-this-project) · [📄 License](#-license)
 <!-- readme:header-end -->
 
 <!-- readme:docs-start -->
-## 📖 Documentation & Guides
+## 📖 Website, Live Demo & Documentation
 
-> Browse the interactive documentation UI at **[https://faserf.github.io/ha-smarthome-launcher/](https://faserf.github.io/ha-smarthome-launcher/)** — featuring full-text search, dark/light mode, configuration guides, and FAQ.
+> Explore the website & interactive documentation at **[https://faserf.github.io/ha-smarthome-launcher/](https://faserf.github.io/ha-smarthome-launcher/)** — featuring full-text search, dark/light mode, configuration guides, and FAQ.
 
 [📦 Installation](https://faserf.github.io/ha-smarthome-launcher/installation/) · [⚙️ Configuration](https://faserf.github.io/ha-smarthome-launcher/configuration/) · [🛠️ Troubleshooting](https://faserf.github.io/ha-smarthome-launcher/troubleshooting/) · [🧪 Development](https://faserf.github.io/ha-smarthome-launcher/development/) · [🛡️ Security](https://faserf.github.io/ha-smarthome-launcher/security/) · [📄 Mcp](https://faserf.github.io/ha-smarthome-launcher/mcp/) · [📄 Media Hub](https://faserf.github.io/ha-smarthome-launcher/media-hub/)
 <!-- readme:docs-end -->
