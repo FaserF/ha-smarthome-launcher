@@ -40,6 +40,17 @@ export interface AmbientCardConfig {
   time_format?: "24h" | "12h";
   dim_level?: number;
   refresh_sec?: number;
+  enable_news?: boolean;
+  news_topics?: string[];
+  news_query?: string;
+  news_rss_urls?: string[];
+  show_alerts?: boolean;
+}
+
+export interface AmbientAlertItem {
+  severity: string;
+  title: string;
+  detail: string;
 }
 
 export interface AmbientSnapshot {
@@ -61,6 +72,7 @@ export interface AmbientSnapshot {
   calendarEvents: SortedCalendarInsight[];
   activeLights: string[];
   lightsCount: number;
+  alerts?: AmbientAlertItem[];
   scenario: TvScenario;
   isAuto: boolean;
   updatedAt: number;
@@ -76,21 +88,18 @@ export function getOfflinePillText(isDe: boolean): string {
 }
 
 export const FALLBACK_WALLPAPERS: AmbientWallpaper[] = [
-  {
-    url: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1920&q=85",
-    title: "Yosemite Valley Mist",
-    source: "Unsplash 4K",
-  },
-  {
-    url: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1920&q=85",
-    title: "Alpine Peaks",
-    source: "Unsplash 4K",
-  },
-  {
-    url: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1920&q=85",
-    title: "Orbital Earth Night",
-    source: "NASA / Unsplash",
-  },
+  { url: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1920&q=85", title: "Yosemite Valley Mist", source: "Curated 4K", media_type: "image" },
+  { url: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1920&q=85", title: "Alpine Peaks", source: "Curated 4K", media_type: "image" },
+  { url: "https://images.unsplash.com/photo-1511497584788-87676104235f?auto=format&fit=crop&w=1920&q=85", title: "Forest Morning Fog", source: "Curated 4K", media_type: "image" },
+  { url: "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1920&q=85", title: "Highland Valley Glow", source: "Curated 4K", media_type: "image" },
+  { url: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1920&q=85", title: "Tropical Sunset Horizon", source: "Curated 4K", media_type: "image" },
+  { url: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1920&q=85", title: "Orbital Earth Night", source: "NASA / Curated", media_type: "image" },
+  { url: "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1920&q=85", title: "Starry Snow Peaks", source: "Curated 4K", media_type: "image" },
+  { url: "https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=1920&q=85", title: "Metropolitan Twilight", source: "Curated 4K", media_type: "image" },
+  { url: "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1920&q=85", title: "Mountain Lake Reflection", source: "Curated 4K", media_type: "image" },
+  { url: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1920&q=85", title: "Sunlit Deep Forest", source: "Curated 4K", media_type: "image" },
+  { url: "https://images.unsplash.com/photo-1515694346937-94d85e41e6f0?auto=format&fit=crop&w=1920&q=85", title: "Rain Drops on Glass", source: "Curated 4K", media_type: "image" },
+  { url: "https://images.unsplash.com/photo-1534088568595-a066f410bcda?auto=format&fit=crop&w=1920&q=85", title: "Dramatic Storm Clouds", source: "Curated 4K", media_type: "image" },
 ];
 
 export const COND_MAP: Record<string, [string, string, string]> = {

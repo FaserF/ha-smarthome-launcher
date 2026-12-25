@@ -49,6 +49,15 @@ export const ambientCardStyles = css`
     will-change: transform, opacity;
   }
   .bg.show { opacity: 1; }
+  .bg-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+    transition: opacity 1.2s ease-in-out;
+  }
   .bg.kb { animation: kb 34s linear infinite alternate; }
   .bg.dim-art {
     filter: blur(8px) brightness(0.58) saturate(1.15);
@@ -224,6 +233,14 @@ export const ambientCardStyles = css`
   }
   .pill.media { border-color: rgba(167, 139, 250, 0.55); }
   .pill.energy { border-color: rgba(52, 211, 153, 0.5); }
+  .pill.alert {
+    border-color: rgba(251, 191, 36, 0.65);
+    background: rgba(120, 53, 15, 0.52);
+  }
+  .pill.alert.critical {
+    border-color: rgba(248, 113, 113, 0.78);
+    background: rgba(127, 29, 29, 0.62);
+  }
   .insights {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -233,11 +250,12 @@ export const ambientCardStyles = css`
   }
   .insights.wide { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .card {
-    background: rgba(11, 17, 32, 0.44);
-    backdrop-filter: blur(16px);
-    border: 1.2px solid rgba(56, 189, 248, 0.38);
-    border-radius: 18px;
+    background: linear-gradient(145deg, rgba(15, 23, 42, 0.58), rgba(11, 17, 32, 0.44));
+    backdrop-filter: blur(18px) saturate(1.15);
+    border: 1.2px solid rgba(56, 189, 248, 0.36);
+    border-radius: 20px;
     padding: 1.05rem 1.35rem;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   }
   .card-row {
     display: flex;

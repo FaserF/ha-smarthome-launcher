@@ -12,6 +12,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
+from .ambient_news import async_fetch_ambient_news, collect_smarthome_alerts
 from .ambient_snapshot_helpers import (
     PAUSED_GRACE_SECONDS,
     dedupe_entities,
@@ -33,14 +34,30 @@ from .const import (
     CONF_BRIEFING_TRANSIT_ENTITIES,
     CONF_BRIEFING_WARNING_ENTITY,
     CONF_BRIEFING_WEATHER_ENTITY,
+    CONF_CUSTOM_WALLPAPER_URLS,
     CONF_DEVICE_ID,
+    CONF_IDLE_DIM_LEVEL,
     CONF_LINKED_MEDIA_PLAYERS,
+    CONF_LIVE_WALLPAPER_TIMEOUT_MINUTES,
+    CONF_PEXELS_API_KEY,
+    CONF_PIXABAY_API_KEY,
     CONF_PRIMARY_MEDIA_PLAYER,
+    CONF_WALLPAPER_CATEGORY,
+    CONF_WALLPAPER_INTERVAL_SECONDS,
+    CONF_WALLPAPER_MODE,
+    CONF_WALLPAPER_TYPE,
     DATA_AMBIENT_VIEW_REGISTERED,
     DATA_COORDINATOR_MAP,
     DEFAULT_AMBIENT_DASHBOARD_PATH,
+    DEFAULT_IDLE_DIM_LEVEL,
+    DEFAULT_LIVE_WALLPAPER_TIMEOUT_MINUTES,
+    DEFAULT_WALLPAPER_CATEGORY,
+    DEFAULT_WALLPAPER_INTERVAL_SECONDS,
+    DEFAULT_WALLPAPER_MODE,
+    DEFAULT_WALLPAPER_TYPE,
     DOMAIN,
 )
+from .ambient_wallpaper_provider import async_get_wallpapers
 from .ws_sync import async_load_ambient_settings
 
 _LOGGER = logging.getLogger(__name__)
@@ -270,6 +287,39 @@ async def async_build_ambient_snapshot(
     )
 
     insights = _collect_insights(hass, warning, weather["location"], commute, calendars)
+    is_de = str(getattr(hass.config, "language", "en") or "en").lower().startswith("de")
+    show_alerts = bool(card_cfg.get("show_alerts", True))
+    alerts = collect_smarthome_alerts(hass, german=is_de) if show_alerts else []
+    for al in alerts[:2]:
+        insights.append(
+            {
+                "category": "SMART HOME ALERT",
+                "icon": "⚠️",
+                "title": al["title"],
+                "subtitle": al["detail"],
+                "accent_hex": "#F87171" if al["severity"] == "critical" else "#FBBF24",
+            }
+        )
+    enable_news = bool(card_cfg.get("enable_news", opts.get("ambient_enable_news", False)))
+    news_items = await async_fetch_ambient_news(
+        hass,
+        enabled=enable_news,
+        topics=list(card_cfg.get("news_topics") or ["TOP", "TECHNOLOGY"]),
+        custom_query=str(card_cfg.get("news_query") or ""),
+        custom_rss_urls=list(card_cfg.get("news_rss_urls") or []),
+    )
+    for ni in news_items[:3]:
+        insights.append(
+            {
+                "category": ni["category"],
+                "icon": "📰",
+                "title": ni["title"],
+                "subtitle": ni["source"],
+                "accent_hex": ni["accent"],
+                "qr_url": ni["qr_url"],
+                "qr_caption": "Scan",
+            }
+        )
     kpis: list[str] = []
     if energy["watts"] is not None:
         kpis.append(f"⚡ {energy['watts']} {energy['unit']}")
@@ -279,12 +329,45 @@ async def async_build_ambient_snapshot(
     if media:
         kpis.append(f"🎵 {media['title'][:26]}")
 
-    wallpapers = _normalize_wallpapers(
-        list(card_cfg.get("wallpapers") or []),
-        ambient_settings.get("custom_url"),
+    wp_type = str(opts.get(CONF_WALLPAPER_TYPE, DEFAULT_WALLPAPER_TYPE))
+    wp_mode = str(opts.get(CONF_WALLPAPER_MODE, DEFAULT_WALLPAPER_MODE))
+    wp_cat = str(opts.get(CONF_WALLPAPER_CATEGORY, DEFAULT_WALLPAPER_CATEGORY))
+    wp_interval = int(
+        opts.get(CONF_WALLPAPER_INTERVAL_SECONDS, DEFAULT_WALLPAPER_INTERVAL_SECONDS)
+    )
+    live_timeout_min = int(
+        opts.get(
+            CONF_LIVE_WALLPAPER_TIMEOUT_MINUTES,
+            DEFAULT_LIVE_WALLPAPER_TIMEOUT_MINUTES,
+        )
+    )
+    idle_dim_level = float(opts.get(CONF_IDLE_DIM_LEVEL, DEFAULT_IDLE_DIM_LEVEL))
+    custom_raw = opts.get(CONF_CUSTOM_WALLPAPER_URLS) or ambient_settings.get(
+        "custom_url"
+    )
+    wallpapers, wallpaper_meta = await async_get_wallpapers(
+        wallpaper_type=wp_type,
+        wallpaper_mode=wp_mode,
+        wallpaper_category=wp_cat,
+        weather_condition=weather.get("condition"),
+        warning=warning,
+        hour=local_now.hour,
+        pixabay_api_key=str(opts.get(CONF_PIXABAY_API_KEY, "")),
+        pexels_api_key=str(opts.get(CONF_PEXELS_API_KEY, "")),
+        custom_urls=custom_raw,
+        card_wallpapers=_normalize_wallpapers(
+            list(card_cfg.get("wallpapers") or []),
+            ambient_settings.get("custom_url"),
+        ),
     )
     settings = {
         **ambient_settings,
+        "interval_seconds": wp_interval,
+        "dim_level": idle_dim_level,
+        "wallpaper_type": wp_type,
+        "wallpaper_mode": wp_mode,
+        "wallpaper_category": wp_cat,
+        "live_wallpaper_timeout_minutes": live_timeout_min,
         "primary_media_player": primary_mp,
         "linked_media_players": linked_mps,
         "media_entities": media_entities,
@@ -302,8 +385,11 @@ async def async_build_ambient_snapshot(
         "energy": energy,
         "media": media,
         "insights": insights,
+        "alerts": alerts,
+        "news_items": news_items,
         "kpis": kpis,
         "wallpapers": wallpapers,
+        "wallpaper_config": wallpaper_meta,
         "settings": settings,
     }
 
@@ -326,6 +412,42 @@ class AmbientSnapshotView(HomeAssistantView):
         return self.json(snapshot)
 
 
+class WallpaperCurrentView(HomeAssistantView):
+    """Authenticated REST endpoint GET /api/smarthome_launcher/wallpaper.
+
+    Returns JSON `{current, wallpapers, config}` or `?format=redirect` (302 to current image).
+    """
+
+    url = f"/api/{DOMAIN}/wallpaper"
+    name = f"api:{DOMAIN}:wallpaper"
+    requires_auth = True
+
+    async def get(self, request: web.Request) -> web.Response:
+        hass: HomeAssistant = request.app["hass"]
+        snapshot = await async_build_ambient_snapshot(
+            hass,
+            device_id=request.query.get("device_id") or None,
+            entry_id=request.query.get("entry_id") or None,
+        )
+        wallpapers = snapshot.get("wallpapers") or []
+        if request.query.get("format") == "redirect":
+            target = next(
+                (w["url"] for w in wallpapers if w.get("media_type") != "video" and w.get("url")),
+                None,
+            ) or (wallpapers[0]["url"] if wallpapers else None)
+            if target:
+                raise web.HTTPFound(location=target)
+            return web.Response(status=404, text="No wallpaper available")
+        return self.json(
+            {
+                "ok": True,
+                "current": wallpapers[0] if wallpapers else None,
+                "wallpapers": wallpapers,
+                "config": snapshot.get("wallpaper_config") or {},
+            }
+        )
+
+
 def async_register_ambient_http_view(hass: HomeAssistant) -> None:
     """Idempotently register the ambient snapshot and HA apps REST HTTP views."""
     from .ha_apps_api import async_register_ha_apps_http_view
@@ -336,4 +458,5 @@ def async_register_ambient_http_view(hass: HomeAssistant) -> None:
     ):
         return
     hass.http.register_view(AmbientSnapshotView())
+    hass.http.register_view(WallpaperCurrentView())
     hass.data[DATA_AMBIENT_VIEW_REGISTERED] = True

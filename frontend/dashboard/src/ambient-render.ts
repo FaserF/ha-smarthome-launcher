@@ -16,6 +16,9 @@ export interface AmbientRenderContext {
   bgA: string;
   bgB: string;
   showingA: boolean;
+  liveVideoUrl?: string;
+  livePosterUrl?: string;
+  onVideoError?: () => void;
   kb: boolean;
   useMediaBg: boolean;
   dimOpacity: number;
@@ -110,17 +113,28 @@ export function renderEnergyBody(snap: AmbientSnapshot, isDe: boolean) {
 function renderInsightsGrid(ctx: AmbientRenderContext) {
   const { snap, showMedia, payload, cards } = ctx;
   const commutePill = payload?.commute_status || snap.commute?.formatted;
+  const alertItem = snap.alerts?.[0];
   return html`
-    ${snap.scenario === "morning" && commutePill
+    ${alertItem
       ? html`
           <div class="mid">
-            <div class="pill">🚆 ${commutePill}</div>
+            <div class="pill alert ${alertItem.severity === "critical" ? "critical" : ""}">
+              ⚠️ ${alertItem.title}
+            </div>
+            ${commutePill ? html`<div class="pill">🚆 ${commutePill}</div>` : nothing}
             ${showMedia && snap.media ? html`<div class="pill media">🎵 ${snap.media.title}</div>` : nothing}
           </div>
         `
-      : showMedia && snap.media
-        ? html`<div class="mid"><div class="pill media">🎵 ${snap.media.title}</div></div>`
-        : nothing}
+      : snap.scenario === "morning" && commutePill
+        ? html`
+            <div class="mid">
+              <div class="pill">🚆 ${commutePill}</div>
+              ${showMedia && snap.media ? html`<div class="pill media">🎵 ${snap.media.title}</div>` : nothing}
+            </div>
+          `
+        : showMedia && snap.media
+          ? html`<div class="mid"><div class="pill media">🎵 ${snap.media.title}</div></div>`
+          : nothing}
     <div class="insights ${snap.scenario === "news" ? "wide" : ""}">
       ${cards.map((c) => {
         const qrSrc = buildQrDataUrl(c.qr_url);
@@ -162,6 +176,19 @@ export function renderAmbientView(ctx: AmbientRenderContext) {
         class="bg ${!ctx.showingA ? "show" : ""} ${ctx.kb ? "kb" : ""} ${ctx.useMediaBg ? "dim-art" : ""}"
         style=${`background-image:url('${ctx.bgB}')`}
       ></div>
+      ${ctx.liveVideoUrl && !ctx.useMediaBg
+        ? html`<video
+            class="bg-video"
+            src=${ctx.liveVideoUrl}
+            poster=${ctx.livePosterUrl || ctx.bgA || ""}
+            autoplay
+            muted
+            loop
+            playsinline
+            preload="auto"
+            @error=${() => ctx.onVideoError?.()}
+          ></video>`
+        : nothing}
       <div class="vignette ${snap.scenario === "night-clock" ? "night" : ""}"></div>
       <div class="dim" style=${`opacity:${ctx.dimOpacity}`}></div>
 

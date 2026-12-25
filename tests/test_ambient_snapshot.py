@@ -232,3 +232,73 @@ async def test_ambient_snapshot_ws_and_rest_and_paused_grace(
         expired_snap = await async_build_ambient_snapshot(hass, device_id="tv-living")
     assert expired_snap["media"] is None
     assert expired_snap["scenario"] == "ambient"
+
+
+def test_ambient_news_parse_rss_and_atom() -> None:
+    """Verify RSS 2.0 and Atom 1.0 parsing strips Google News source suffixes."""
+    from custom_components.smarthome_launcher.ambient_news import parse_rss_xml
+
+    rss = """<?xml version="1.0"?>
+    <rss version="2.0"><channel><item>
+      <title>Smart Home Launch - TechDaily</title>
+      <link>https://example.invalid/story-1</link>
+      <source>TechDaily</source>
+    </item></channel></rss>"""
+    items = parse_rss_xml(rss, "NEWS • TOP", limit=3)
+    assert len(items) == 1
+    assert items[0]["title"] == "Smart Home Launch"
+    assert items[0]["source"] == "TechDaily"
+    assert items[0]["qr_url"] == "https://example.invalid/story-1"
+
+    atom = """<?xml version="1.0"?>
+    <feed xmlns="http://www.w3.org/2005/Atom"><entry>
+      <title>Atom Headline</title>
+      <link href="https://example.invalid/atom-1"/>
+    </entry></feed>"""
+    atom_items = parse_rss_xml(atom, "RSS • 1", fallback_source="Blog", limit=3)
+    assert len(atom_items) == 1
+    assert atom_items[0]["title"] == "Atom Headline"
+    assert atom_items[0]["source"] == "Blog"
+
+
+async def test_ambient_news_disabled_makes_no_requests(hass: HomeAssistant) -> None:
+    """Opt-in zero-leak: disabled news returns empty without hitting network."""
+    from custom_components.smarthome_launcher.ambient_news import (
+        async_fetch_ambient_news,
+    )
+
+    with patch(
+        "custom_components.smarthome_launcher.ambient_news.async_get_clientsession"
+    ) as mock_session:
+        result = await async_fetch_ambient_news(hass, enabled=False)
+    assert result == []
+    mock_session.assert_not_called()
+
+
+def test_collect_smarthome_alerts_detects_security_and_appliances(
+    hass: HomeAssistant,
+) -> None:
+    """Verify prioritized alert detection for locks, windows, and finished appliances."""
+    from custom_components.smarthome_launcher.ambient_news import (
+        collect_smarthome_alerts,
+    )
+
+    hass.states.async_set(
+        "binary_sensor.kitchen_window",
+        "on",
+        {"friendly_name": "Kitchen Window", "device_class": "window"},
+    )
+    hass.states.async_set(
+        "lock.front_door", "unlocked", {"friendly_name": "Front Door"}
+    )
+    hass.states.async_set(
+        "sensor.washer", "done", {"friendly_name": "Washer"}
+    )
+    alerts = collect_smarthome_alerts(hass, german=False)
+    assert len(alerts) == 3
+    assert alerts[0]["severity"] == "critical"
+    assert "Front Door" in alerts[0]["title"]
+    assert alerts[1]["severity"] == "warning"
+    assert "Kitchen Window" in alerts[1]["title"]
+    assert alerts[2]["severity"] == "info"
+    assert "Washer" in alerts[2]["title"]
