@@ -149,6 +149,8 @@ class MediaState:
     artwork_url: str | None = None
     app_id: str | None = None
     app_name: str | None = None
+    media_source: str | None = None
+    visual_mode: str | None = None
     duration: int | None = None
     position: int | None = None
     position_updated_at: datetime | None = None
@@ -199,6 +201,8 @@ class LauncherState:
     private_dns_enabled: bool = False
     media: MediaState = field(default_factory=MediaState)
     media_library: dict[str, list[dict[str, Any]]] = field(default_factory=dict)
+    visual_mode: str | None = None
+    routine_studio_ready: bool | None = None
     vitals: DeviceVitals = field(default_factory=DeviceVitals)
     updates: dict[str, UpdateStoreItem] = field(default_factory=dict)
     capabilities: list[str] = field(default_factory=list)
