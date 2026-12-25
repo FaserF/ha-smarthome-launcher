@@ -26,6 +26,15 @@ from .const import (
     AUDIO_FORMATS,
     CONF_ALLOW_PRIVILEGED_ACTIONS,
     CONF_AMBIENT_DASHBOARD_PATH,
+    CONF_CUSTOM_WALLPAPER_URLS,
+    CONF_IDLE_DIM_LEVEL,
+    CONF_LIVE_WALLPAPER_TIMEOUT_MINUTES,
+    CONF_PEXELS_API_KEY,
+    CONF_PIXABAY_API_KEY,
+    CONF_WALLPAPER_CATEGORY,
+    CONF_WALLPAPER_INTERVAL_SECONDS,
+    CONF_WALLPAPER_MODE,
+    CONF_WALLPAPER_TYPE,
     CONF_AMBILIGHT_ENABLED,
     CONF_AMBILIGHT_FALLBACK_LIGHT,
     CONF_AMBILIGHT_GUARD_ENTITIES,
@@ -48,6 +57,15 @@ from .const import (
     CONF_SCAN_INTERVAL,
     DEFAULT_ALLOW_PRIVILEGED_ACTIONS,
     DEFAULT_AMBIENT_DASHBOARD_PATH,
+    DEFAULT_IDLE_DIM_LEVEL,
+    DEFAULT_LIVE_WALLPAPER_TIMEOUT_MINUTES,
+    DEFAULT_WALLPAPER_CATEGORY,
+    DEFAULT_WALLPAPER_INTERVAL_SECONDS,
+    DEFAULT_WALLPAPER_MODE,
+    DEFAULT_WALLPAPER_TYPE,
+    WALLPAPER_CATEGORIES,
+    WALLPAPER_MODES,
+    WALLPAPER_TYPES,
     DEFAULT_AMBILIGHT_MIN_INTERVAL,
     DEFAULT_AMBILIGHT_MODE,
     DEFAULT_AUDIO_FORMAT,
@@ -187,6 +205,81 @@ class SmartHomeLauncherOptionsFlow(OptionsFlow):
                         )
                     ),
                 ): TextSelector(),
+                vol.Optional(
+                    CONF_WALLPAPER_TYPE,
+                    default=str(opts.get(CONF_WALLPAPER_TYPE, DEFAULT_WALLPAPER_TYPE)),
+                ): SelectSelector(
+                    SelectSelectorConfig(
+                        options=list(WALLPAPER_TYPES),
+                        mode=SelectSelectorMode.DROPDOWN,
+                    )
+                ),
+                vol.Optional(
+                    CONF_WALLPAPER_MODE,
+                    default=str(opts.get(CONF_WALLPAPER_MODE, DEFAULT_WALLPAPER_MODE)),
+                ): SelectSelector(
+                    SelectSelectorConfig(
+                        options=list(WALLPAPER_MODES),
+                        mode=SelectSelectorMode.DROPDOWN,
+                    )
+                ),
+                vol.Optional(
+                    CONF_WALLPAPER_CATEGORY,
+                    default=str(
+                        opts.get(CONF_WALLPAPER_CATEGORY, DEFAULT_WALLPAPER_CATEGORY)
+                    ),
+                ): SelectSelector(
+                    SelectSelectorConfig(
+                        options=list(WALLPAPER_CATEGORIES),
+                        mode=SelectSelectorMode.DROPDOWN,
+                    )
+                ),
+                vol.Optional(
+                    CONF_WALLPAPER_INTERVAL_SECONDS,
+                    default=int(
+                        opts.get(
+                            CONF_WALLPAPER_INTERVAL_SECONDS,
+                            DEFAULT_WALLPAPER_INTERVAL_SECONDS,
+                        )
+                    ),
+                ): NumberSelector(
+                    NumberSelectorConfig(
+                        min=15, max=1800, step=15, mode=NumberSelectorMode.BOX
+                    )
+                ),
+                vol.Optional(
+                    CONF_LIVE_WALLPAPER_TIMEOUT_MINUTES,
+                    default=int(
+                        opts.get(
+                            CONF_LIVE_WALLPAPER_TIMEOUT_MINUTES,
+                            DEFAULT_LIVE_WALLPAPER_TIMEOUT_MINUTES,
+                        )
+                    ),
+                ): NumberSelector(
+                    NumberSelectorConfig(
+                        min=0, max=120, step=1, mode=NumberSelectorMode.BOX
+                    )
+                ),
+                vol.Optional(
+                    CONF_IDLE_DIM_LEVEL,
+                    default=float(opts.get(CONF_IDLE_DIM_LEVEL, DEFAULT_IDLE_DIM_LEVEL)),
+                ): NumberSelector(
+                    NumberSelectorConfig(
+                        min=0.0, max=0.95, step=0.05, mode=NumberSelectorMode.SLIDER
+                    )
+                ),
+                vol.Optional(
+                    CONF_PIXABAY_API_KEY,
+                    default=str(opts.get(CONF_PIXABAY_API_KEY, "")),
+                ): TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD)),
+                vol.Optional(
+                    CONF_PEXELS_API_KEY,
+                    default=str(opts.get(CONF_PEXELS_API_KEY, "")),
+                ): TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD)),
+                vol.Optional(
+                    CONF_CUSTOM_WALLPAPER_URLS,
+                    default=str(opts.get(CONF_CUSTOM_WALLPAPER_URLS, "")),
+                ): TextSelector(TextSelectorConfig(multiline=True)),
                 _opt_entity_key(opts, CONF_BRIEFING_WEATHER_ENTITY): EntitySelector(
                     EntitySelectorConfig(domain="weather")
                 ),

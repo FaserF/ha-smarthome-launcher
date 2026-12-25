@@ -49,16 +49,26 @@ export const ambientCardStyles = css`
     will-change: transform, opacity;
   }
   .bg.show { opacity: 1; }
-  .bg-video {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    pointer-events: none;
-    transition: opacity 1.2s ease-in-out;
-  }
+  .bg-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; transition: opacity 1.2s ease-in-out; }
   .bg.kb { animation: kb 34s linear infinite alternate; }
+  .live-icon { display: inline-block; transform-origin: center; will-change: transform, opacity; }
+  @media (prefers-reduced-motion: no-preference) {
+    .icon-live-spin { animation: icon-spin 18s linear infinite; } .icon-live-rain { animation: icon-rain 1.8s ease-in-out infinite; }
+    .icon-live-snow { animation: icon-snow 3.6s ease-in-out infinite; } .icon-live-storm { animation: icon-storm 2.4s steps(1, end) infinite; }
+    .icon-live-wind { animation: icon-wind 2.2s ease-in-out infinite; } .icon-live-drift { animation: icon-drift 5.5s ease-in-out infinite; }
+    .icon-live-spark { animation: icon-spark 2.1s ease-in-out infinite; } .icon-live-breathe { animation: icon-breathe 3.4s ease-in-out infinite; }
+    .icon-live-beat { animation: icon-beat 1.5s ease-in-out infinite; } .icon-live-warn { animation: icon-warn 1.4s ease-in-out infinite; }
+  }
+  @keyframes icon-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  @keyframes icon-rain { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
+  @keyframes icon-snow { 0%, 100% { transform: translate(-2px, 0); } 50% { transform: translate(2px, 2px); } }
+  @keyframes icon-storm { 0%, 82%, 100% { opacity: 1; } 86%, 93% { opacity: 0.5; } 90% { opacity: 1; } }
+  @keyframes icon-wind { 0%, 100% { transform: translateX(0) rotate(0deg); } 50% { transform: translateX(3px) rotate(6deg); } }
+  @keyframes icon-drift { 0%, 100% { transform: translateX(-2px); } 50% { transform: translateX(2px); } }
+  @keyframes icon-spark { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.72; transform: scale(1.12); } }
+  @keyframes icon-breathe { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.68; transform: scale(1.06); } }
+  @keyframes icon-beat { 0%, 100% { transform: scale(1); } 30% { transform: scale(1.12); } 60% { transform: scale(0.96); } }
+  @keyframes icon-warn { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
   .bg.dim-art {
     filter: blur(8px) brightness(0.58) saturate(1.15);
     transform: scale(1.06);

@@ -1,5 +1,6 @@
 import { html, nothing } from "lit";
 import type { AmbientInsightCard, AmbientScreensaverPayload } from "../../types";
+import { livePulseClass, weatherLiveIconClass } from "./ambient-live-icons";
 import { type MediaInfo, buildQrDataUrl, formatMediaTime, getScenarioLabel } from "./ambient-scenarios";
 import { type AmbientSnapshot, getOfflinePillText } from "./ambient-snapshot";
 
@@ -31,12 +32,13 @@ export interface AmbientRenderContext {
   hourly: Array<{ time: string; icon: string; temp: string }>;
 }
 
-export function renderMediaHero(media: MediaInfo, isDe = false) {
+export function renderMediaHero(media: MediaInfo, isDe = false, liveIcons = false) {
   const isPaused = media.state === "paused";
   const statusLabel = isPaused
     ? isDe ? "Pausiert" : "Paused"
     : isDe ? "Wiedergabe" : "Playing";
   const showProgress = media.durationSec > 0 || media.progressPct > 0;
+  const mediaCls = livePulseClass("media", liveIcons && !isPaused);
   return html`
     <div class="media-hero ${isPaused ? "is-paused" : "is-playing"}">
       ${media.picture
@@ -44,7 +46,7 @@ export function renderMediaHero(media: MediaInfo, isDe = false) {
         : nothing}
       <div class="media-meta">
         <div class="media-badges">
-          <span class="media-src">🎬 ${media.source}</span>
+          <span class="media-src"><span class=${mediaCls}>🎬</span> ${media.source}</span>
           <span class="media-status ${isPaused ? "paused" : "playing"}">
             <span class="status-dot"></span>${statusLabel}
           </span>
@@ -73,7 +75,7 @@ export function renderMediaHero(media: MediaInfo, isDe = false) {
   `;
 }
 
-export function renderEnergyBody(snap: AmbientSnapshot, isDe: boolean) {
+export function renderEnergyBody(snap: AmbientSnapshot, isDe: boolean, liveIcons = false) {
   const powerDisplay = snap.energy
     ? snap.energy.watts !== null && snap.energy.unit === "W"
       ? `${snap.energy.watts} W`
@@ -90,13 +92,13 @@ export function renderEnergyBody(snap: AmbientSnapshot, isDe: boolean) {
   return html`
     <div class="energy-grid">
       <div class="card" style="border-color:rgba(52,211,153,.45)">
-        <div class="cat" style="color:var(--ambient-ok)">⚡ ${isDe ? "ENERGIE LIVE" : "ENERGY LIVE"}</div>
+        <div class="cat" style="color:var(--ambient-ok)"><span class=${livePulseClass("energy", liveIcons)}>⚡</span> ${isDe ? "ENERGIE LIVE" : "ENERGY LIVE"}</div>
         <div class="power-big">${powerDisplay}</div>
         <div class="csub">${snap.lightsCount} ${lampWord}</div>
       </div>
       <div class="card" style="border-color:rgba(251,191,36,.4)">
         <div class="cat" style="color:var(--ambient-warn)">
-          💡 ${isDe ? "AKTIVE LICHTER & GERÄTE" : "ACTIVE LIGHTS & DEVICES"}
+          <span class=${livePulseClass("light", liveIcons)}>💡</span> ${isDe ? "AKTIVE LICHTER & GERÄTE" : "ACTIVE LIGHTS & DEVICES"}
         </div>
         <div class="list-pills">
           ${snap.activeLights.length
@@ -220,7 +222,7 @@ export function renderAmbientView(ctx: AmbientRenderContext) {
             ? html`
                 <div class="weather">
                   <div class="w-main">
-                    ${snap.weather.icon}
+                    <span class=${weatherLiveIconClass(snap.weather.condition ?? snap.weather.state, Boolean(ctx.liveVideoUrl))}>${snap.weather.icon}</span>
                     ${snap.weather.temp !== undefined
                       ? `${snap.weather.temp}°C`
                       : payload?.weather_formatted || snap.weather.label || "—"}
@@ -237,7 +239,7 @@ export function renderAmbientView(ctx: AmbientRenderContext) {
                   <div class="chips">
                     ${hourly.map((h) => html`<span class="chip">${h.time} ${h.icon} ${h.temp}</span>`)}
                     ${snap.hasWarning && snap.warning
-                      ? html`<span class="chip warn">⚠️ ${snap.warning}</span>`
+                      ? html`<span class="chip warn"><span class=${livePulseClass("warn", Boolean(ctx.liveVideoUrl))}>⚠️</span> ${snap.warning}</span>`
                       : nothing}
                   </div>
                 </div>
@@ -253,9 +255,9 @@ export function renderAmbientView(ctx: AmbientRenderContext) {
               </div>
             `
           : snap.scenario === "media" && snap.media
-            ? renderMediaHero(snap.media, isDe)
+            ? renderMediaHero(snap.media, isDe, Boolean(ctx.liveVideoUrl))
             : snap.scenario === "energy"
-              ? renderEnergyBody(snap, isDe)
+              ? renderEnergyBody(snap, isDe, Boolean(ctx.liveVideoUrl))
               : renderInsightsGrid(ctx)}
 
         <div class="bottom">

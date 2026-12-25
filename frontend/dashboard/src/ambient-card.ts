@@ -8,6 +8,13 @@ import type {
   HassLike,
 } from "../../types";
 import { acquireHaChromeHiding, isEditMode, isInPanelView } from "./ambient-chrome";
+import {
+  DEFAULT_LIVE_TIMEOUT_MINUTES,
+  computeIdleDimOpacity,
+  isLiveVideoAllowed,
+  isVideoWallpaper,
+  staticOnlyPool,
+} from "./ambient-live";
 import { renderAmbientView } from "./ambient-render";
 import { SCENARIO_CYCLE, type TvScenario } from "./ambient-scenarios";
 import {
@@ -78,6 +85,8 @@ export class SmartHomeLauncherAmbientCard extends LitElement {
   private _loadedOnce = false;
   private _legacyPayloadUnsupported = false;
   private _loadedWallpapers = new Set<string>();
+  private _failedVideoUrls = new Set<string>();
+  private _sessionStartedMs = Date.now();
   private _wallpaperReady = false;
   private _readyDispatched = false;
 
@@ -232,12 +241,13 @@ export class SmartHomeLauncherAmbientCard extends LitElement {
   }
 
   private _pool(): AmbientWallpaper[] {
-    return mergeWallpaperPool(
-      this._cfg.wallpapers,
-      this._settings.custom_url,
-      this._snapshotWallpapers,
-      this._payload?.wallpapers
-    );
+    const merged = mergeWallpaperPool(this._cfg.wallpapers, this._settings.custom_url, this._snapshotWallpapers, this._payload?.wallpapers);
+    return this._isLiveTimedOut() || this._settings.wallpaper_type !== "live" ? staticOnlyPool(merged) : merged;
+  }
+
+  private _isLiveTimedOut(): boolean {
+    const min = Number(this._settings.live_wallpaper_timeout_minutes ?? DEFAULT_LIVE_TIMEOUT_MINUTES);
+    return min > 0 && (Date.now() - this._sessionStartedMs) >= min * 60_000;
   }
 
   private _clearDynamicTimers(): void {
@@ -268,11 +278,7 @@ export class SmartHomeLauncherAmbientCard extends LitElement {
 
   private _preload(url: string): void {
     if (!url || typeof Image === "undefined") return;
-    const img = new Image();
-    img.onload = () => {
-      this._loadedWallpapers.add(url);
-    };
-    img.src = url;
+    const img = new Image(); img.onload = () => { this._loadedWallpapers.add(url); }; img.src = url;
   }
 
   private _ensureWallpaperLoaded(url: string): void {
@@ -325,34 +331,19 @@ export class SmartHomeLauncherAmbientCard extends LitElement {
     try {
       const raw = window.localStorage.getItem(CACHE_KEY);
       if (!raw) return;
-      const parsed = JSON.parse(raw) as CachedState;
-      if (parsed.settings) this._settings = parsed.settings;
-      if (parsed.payload?.ok) {
-        this._payload = parsed.payload;
-        if (parsed.payload.wallpapers?.[0]?.url) this._urlA = parsed.payload.wallpapers[0].url;
-        if (parsed.payload.wallpapers?.[1]?.url) this._preload(parsed.payload.wallpapers[1].url);
-      }
-      if (parsed.snapshot && !this._lastSnapshot) this._lastSnapshot = parsed.snapshot;
-      if (parsed.snapshotWallpapers?.length) this._snapshotWallpapers = parsed.snapshotWallpapers;
-      if (Array.isArray(parsed.mediaEntities)) this._integrationMediaEntities = parsed.mediaEntities;
-    } catch {
-      // Ignore storage errors.
-    }
+      const p = JSON.parse(raw) as CachedState;
+      if (p.settings) this._settings = p.settings;
+      if (p.payload?.ok) { this._payload = p.payload; if (p.payload.wallpapers?.[0]?.url) this._urlA = p.payload.wallpapers[0].url; if (p.payload.wallpapers?.[1]?.url) this._preload(p.payload.wallpapers[1].url); }
+      if (p.snapshot && !this._lastSnapshot) this._lastSnapshot = p.snapshot;
+      if (p.snapshotWallpapers?.length) this._snapshotWallpapers = p.snapshotWallpapers;
+      if (Array.isArray(p.mediaEntities)) this._integrationMediaEntities = p.mediaEntities;
+    } catch { /* ignore storage errors */ }
   }
 
   private _persistCache(): void {
     try {
-      const data: CachedState = {
-        payload: this._payload,
-        settings: this._settings,
-        snapshot: this._lastSnapshot,
-        snapshotWallpapers: this._snapshotWallpapers,
-        mediaEntities: this._integrationMediaEntities,
-      };
-      window.localStorage.setItem(CACHE_KEY, JSON.stringify(data));
-    } catch {
-      // Ignore quota/storage errors.
-    }
+      window.localStorage.setItem(CACHE_KEY, JSON.stringify({ payload: this._payload, settings: this._settings, snapshot: this._lastSnapshot, snapshotWallpapers: this._snapshotWallpapers, mediaEntities: this._integrationMediaEntities }));
+    } catch { /* ignore quota errors */ }
   }
 
   private async _fetchPayload(): Promise<void> {
@@ -443,7 +434,10 @@ export class SmartHomeLauncherAmbientCard extends LitElement {
 
     const pool = this._pool();
     const activeWp = pool[this._bgIdx % pool.length];
-    const kb = !energySaver && (this._payload?.settings?.ken_burns ?? true) && snap.scenario !== "night-clock";
+    const elapsedMin = (Date.now() - this._sessionStartedMs) / 60_000;
+    const docHidden = typeof document !== "undefined" && document.hidden;
+    const liveOk = isLiveVideoAllowed(activeWp, this._settings.wallpaper_type === "live", this._isLiveTimedOut(), this._failedVideoUrls, docHidden);
+    const kb = !energySaver && !liveOk && (this._payload?.settings?.ken_burns ?? true) && snap.scenario !== "night-clock";
     const mediaBgUrl = snap.media?.backdrop || snap.media?.picture;
     const useMediaBg = snap.scenario === "media" && Boolean(mediaBgUrl);
     const insights = buildInsightCards(snap, this._payload, isDe, this._cfg.commute_label);
@@ -472,16 +466,18 @@ export class SmartHomeLauncherAmbientCard extends LitElement {
         weekday: "long",
         day: "numeric",
         month: "long",
-        year: "numeric",
       }),
       showWeather,
       showMedia,
-      bgA: useMediaBg ? mediaBgUrl! : this._urlA,
+      bgA: useMediaBg ? mediaBgUrl! : (isVideoWallpaper(activeWp) ? (activeWp.poster_url || FALLBACK_WALLPAPERS[0].url) : this._urlA),
       bgB: useMediaBg ? mediaBgUrl! : this._urlB,
       showingA: this._showingA,
+      liveVideoUrl: liveOk ? activeWp?.url : undefined,
+      livePosterUrl: liveOk ? (activeWp?.poster_url || FALLBACK_WALLPAPERS[0].url) : undefined,
+      onVideoError: () => { if (activeWp?.url) { this._failedVideoUrls.add(activeWp.url); this._rotateWallpaper(); } },
       kb,
       useMediaBg,
-      dimOpacity: snap.scenario === "night-clock" ? 0.58 : this._dimOpacity(),
+      dimOpacity: computeIdleDimOpacity(this._dimOpacity(), elapsedMin, snap.scenario === "night-clock"),
       shift: this._shift,
       payload: this._payload,
       cards,

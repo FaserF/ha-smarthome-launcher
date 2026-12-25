@@ -47,6 +47,10 @@ export interface AmbientSettings {
   show_seconds: boolean;
   energy_saver: boolean;
   dim_level: number;
+  wallpaper_type?: "static" | "live";
+  wallpaper_mode?: "random" | "category" | "live_weather";
+  wallpaper_category?: string;
+  live_wallpaper_timeout_minutes?: number;
   time_format?: "24h" | "12h";
 }
 
@@ -54,6 +58,8 @@ export interface AmbientWallpaper {
   url: string;
   title: string;
   source: string;
+  media_type?: "image" | "video";
+  poster_url?: string;
   reason?: string;
   theme?: string;
 }

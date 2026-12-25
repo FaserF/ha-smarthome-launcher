@@ -100,6 +100,34 @@ CONF_SCREENSAVER_SCENARIO: Final = "screensaver_scenario"
 CONF_PRIMARY_MEDIA_PLAYER: Final = "primary_media_player"
 CONF_LINKED_MEDIA_PLAYERS: Final = "linked_media_players"
 CONF_AMBIENT_DASHBOARD_PATH: Final = "ambient_dashboard_path"
+CONF_WALLPAPER_TYPE: Final = "wallpaper_type"
+CONF_WALLPAPER_MODE: Final = "wallpaper_mode"
+CONF_WALLPAPER_CATEGORY: Final = "wallpaper_category"
+CONF_WALLPAPER_INTERVAL_SECONDS: Final = "wallpaper_interval_seconds"
+CONF_LIVE_WALLPAPER_TIMEOUT_MINUTES: Final = "live_wallpaper_timeout_minutes"
+CONF_IDLE_DIM_LEVEL: Final = "idle_dim_level"
+CONF_PIXABAY_API_KEY: Final = "pixabay_api_key"
+CONF_PEXELS_API_KEY: Final = "pexels_api_key"
+CONF_CUSTOM_WALLPAPER_URLS: Final = "custom_wallpaper_urls"
+WALLPAPER_TYPES: Final = ("static", "live")
+WALLPAPER_MODES: Final = ("random", "category", "live_weather")
+WALLPAPER_CATEGORIES: Final = (
+    "nature",
+    "mountains",
+    "ocean",
+    "forest",
+    "space",
+    "city",
+    "night",
+    "cozy",
+    "abstract",
+)
+DEFAULT_WALLPAPER_TYPE: Final = "static"
+DEFAULT_WALLPAPER_MODE: Final = "live_weather"
+DEFAULT_WALLPAPER_CATEGORY: Final = "nature"
+DEFAULT_WALLPAPER_INTERVAL_SECONDS: Final = 60
+DEFAULT_LIVE_WALLPAPER_TIMEOUT_MINUTES: Final = 15
+DEFAULT_IDLE_DIM_LEVEL: Final = 0.58
 CONF_MCP_ENABLED: Final = "mcp_enabled"
 CONF_MCP_API_TOKEN: Final = "mcp_api_token"
 CONF_MCP_READ_ONLY: Final = "mcp_read_only"
