@@ -255,6 +255,21 @@ export function renderKiosk(
           <option value="custom">Custom URL</option>
         </select>
       </div>
+      <div class="field">
+        <label for="ambient-spatial-depth">3D Spatial Depth</label>
+        <select
+          id="ambient-spatial-depth"
+          .value=${ambient.spatial_depth_mode ?? "subtle"}
+          @change=${(e: Event) => {
+            const val = (e.target as HTMLSelectElement).value as "off" | "subtle" | "cinema";
+            onChange({ ...ambient, spatial_depth_mode: val });
+          }}
+        >
+          <option value="off">Off (Flat)</option>
+          <option value="subtle">Subtle (Default)</option>
+          <option value="cinema">Cinema Depth</option>
+        </select>
+      </div>
       <div class="actions">
         <button class="primary" @click=${onSave}>Save Ambient Settings</button>
       </div>

@@ -40,6 +40,7 @@ export class SmartHomeLauncherPanel extends LitElement {
     show_seconds: false,
     energy_saver: true,
     dim_level: 0.35,
+    spatial_depth_mode: "subtle",
   };
   @state() private _status = "";
 

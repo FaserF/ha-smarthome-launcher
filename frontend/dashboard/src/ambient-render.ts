@@ -30,6 +30,8 @@ export interface AmbientRenderContext {
   secSlice: string[];
   creditText: string;
   hourly: Array<{ time: string; icon: string; temp: string }>;
+  spatialMode?: "off" | "subtle" | "cinema";
+  spatialIntensity?: number;
 }
 
 export function renderMediaHero(media: MediaInfo, isDe = false, liveIcons = false) {
@@ -167,9 +169,11 @@ function renderInsightsGrid(ctx: AmbientRenderContext) {
 export function renderAmbientView(ctx: AmbientRenderContext) {
   const { snap, isDe, offline, hhmm, sec, showSeconds, dateStr, showWeather, hourly, payload } = ctx;
   const modePrefix = snap.isAuto ? "AUTO" : isDe ? "MANUELL" : "MANUAL";
+  const spatialMode = ctx.spatialMode ?? "subtle";
+  const spatialStyle = spatialMode !== "off" ? `--spatial-intensity:${ctx.spatialIntensity ?? 1}` : "";
 
   return html`
-    <div class="stage">
+    <div class="stage" data-spatial=${spatialMode} style=${spatialStyle}>
       <div
         class="bg ${ctx.showingA ? "show" : ""} ${ctx.kb ? "kb" : ""} ${ctx.useMediaBg ? "dim-art" : ""}"
         style=${`background-image:url('${ctx.bgA}')`}

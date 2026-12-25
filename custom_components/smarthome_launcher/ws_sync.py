@@ -30,7 +30,10 @@ DEFAULT_AMBIENT_SETTINGS: dict[str, Any] = {
     "show_seconds": False,
     "energy_saver": True,
     "dim_level": 0.35,
+    "spatial_depth_mode": "subtle",
 }
+
+_VALID_SPATIAL_MODES = frozenset({"off", "subtle", "cinema"})
 
 _BOOL_KEYS = frozenset(
     {
@@ -69,6 +72,14 @@ def sanitize_ambient_settings(raw: dict[str, Any] | None) -> dict[str, Any]:
     for key in ("wallpaper_source", "custom_url"):
         if isinstance(raw.get(key), str):
             merged[key] = raw[key].strip()[:512]
+    raw_spatial = raw.get("spatial_depth_mode")
+    if isinstance(raw_spatial, str):
+        norm = raw_spatial.strip().lower()
+        if norm in ("none", "false", "0"):
+            norm = "off"
+        elif norm in ("cinematic", "high", "strong"):
+            norm = "cinema"
+        merged["spatial_depth_mode"] = norm if norm in _VALID_SPATIAL_MODES else "subtle"
     return merged
 
 

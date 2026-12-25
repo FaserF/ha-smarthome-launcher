@@ -45,6 +45,7 @@ export interface AmbientCardConfig {
   news_query?: string;
   news_rss_urls?: string[];
   show_alerts?: boolean;
+  spatial_depth_mode?: "off" | "subtle" | "cinema";
 }
 
 export interface AmbientAlertItem {

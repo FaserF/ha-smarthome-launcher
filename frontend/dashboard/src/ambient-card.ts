@@ -18,27 +18,17 @@ import {
 import { renderAmbientView } from "./ambient-render";
 import { SCENARIO_CYCLE, type TvScenario } from "./ambient-scenarios";
 import {
-  type AmbientCardConfig,
-  type AmbientSnapshot,
-  FALLBACK_WALLPAPERS,
-  OFFLINE_EVENT_NAME,
-  buildAmbientSnapshot,
-  buildInsightCards,
-  buildKpis,
-  isGermanLocale,
-  isHaOffline,
-  isKioskLocation,
-  mergeWallpaperPool,
+  type AmbientCardConfig, type AmbientSnapshot, FALLBACK_WALLPAPERS, OFFLINE_EVENT_NAME,
+  buildAmbientSnapshot, buildInsightCards, buildKpis, isGermanLocale, isHaOffline, isKioskLocation, mergeWallpaperPool,
 } from "./ambient-snapshot";
+import { SPATIAL_DEPTH_EVENT_NAME, type SpatialBridgeDetail, resolveEffectiveSpatialState } from "./ambient-spatial";
+import { ambientSpatialStyles } from "./ambient-spatial-styles";
 import { ambientCardStyles } from "./ambient-styles";
 
 export type { AmbientCardConfig, AmbientSnapshot } from "./ambient-snapshot";
 
 declare global {
-  interface Window {
-    __faserfHaOffline?: boolean;
-    __faserfAmbientReady?: boolean;
-  }
+  interface Window { __faserfHaOffline?: boolean; __faserfAmbientReady?: boolean; __faserfSpatialDepth?: SpatialBridgeDetail; }
 }
 
 const CACHE_KEY = "smarthome_tv_ambient_v1";
@@ -54,7 +44,7 @@ interface CachedState {
 
 @customElement("smarthome-launcher-ambient-card")
 export class SmartHomeLauncherAmbientCard extends LitElement {
-  static styles = ambientCardStyles;
+  static styles = [ambientCardStyles, ambientSpatialStyles];
 
   @property({ attribute: false }) public hass?: HassLike;
   @property({ type: Boolean, reflect: true }) public panel = false;
@@ -74,6 +64,7 @@ export class SmartHomeLauncherAmbientCard extends LitElement {
   @state() private _manualScenario?: string;
   @state() private _integrationMediaEntities: string[] = [];
   @state() private _snapshotWallpapers: AmbientWallpaper[] = [];
+  @state() private _spatialBridge?: SpatialBridgeDetail;
 
   private _lastSnapshot?: AmbientSnapshot;
   private _timers: number[] = [];
@@ -93,6 +84,10 @@ export class SmartHomeLauncherAmbientCard extends LitElement {
   private readonly _onOfflineChange = (ev: Event): void => {
     const detail = (ev as CustomEvent<{ offline?: boolean }>).detail;
     this._offline = detail?.offline ?? isHaOffline(this.hass, window);
+  };
+  private readonly _onSpatialChange = (ev: Event): void => {
+    const detail = (ev as CustomEvent<SpatialBridgeDetail>).detail;
+    this._spatialBridge = detail ?? window.__faserfSpatialDepth;
   };
 
   private readonly _onCycle = (ev: Event): void => {
@@ -131,6 +126,8 @@ export class SmartHomeLauncherAmbientCard extends LitElement {
     }
 
     window.addEventListener(OFFLINE_EVENT_NAME, this._onOfflineChange);
+    window.addEventListener(SPATIAL_DEPTH_EVENT_NAME, this._onSpatialChange);
+    if (window.__faserfSpatialDepth) this._spatialBridge = window.__faserfSpatialDepth;
     window.addEventListener("smarthome-tv-cycle-scenario", this._onCycle);
     window.addEventListener("hermes-tv-cycle-scenario", this._onCycle);
 
@@ -164,6 +161,7 @@ export class SmartHomeLauncherAmbientCard extends LitElement {
   public disconnectedCallback(): void {
     super.disconnectedCallback();
     window.removeEventListener(OFFLINE_EVENT_NAME, this._onOfflineChange);
+    window.removeEventListener(SPATIAL_DEPTH_EVENT_NAME, this._onSpatialChange);
     window.removeEventListener("smarthome-tv-cycle-scenario", this._onCycle);
     window.removeEventListener("hermes-tv-cycle-scenario", this._onCycle);
     this._timers.forEach((id) => window.clearInterval(id));
@@ -450,41 +448,33 @@ export class SmartHomeLauncherAmbientCard extends LitElement {
     const secPages = Math.max(1, Math.ceil(secondary.length / 3));
     const secSlice = secondary.slice((this._secKpiPage % secPages) * 3, (this._secKpiPage % secPages) * 3 + 3);
 
+    const dimOpacity = computeIdleDimOpacity(this._dimOpacity(), elapsedMin, snap.scenario === "night-clock");
+    const reducedMotion = typeof window !== "undefined" && Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches);
+    const spatial = resolveEffectiveSpatialState({
+      configuredMode: this._cfg.spatial_depth_mode ?? this._settings.spatial_depth_mode ?? this._payload?.settings?.spatial_depth_mode,
+      bridge: this._spatialBridge,
+      scenario: snap.scenario,
+      dimOpacity,
+      reducedMotion,
+    });
+
     return renderAmbientView({
-      snap,
-      isDe,
-      offline: this._isOffline(),
-      hhmm: this._now.toLocaleTimeString(
-        locale,
-        use12h
-          ? { hour: "2-digit", minute: "2-digit", hour12: true }
-          : { hour: "2-digit", minute: "2-digit", hour12: false, hourCycle: "h23" }
-      ),
+      snap, isDe, offline: this._isOffline(),
+      hhmm: this._now.toLocaleTimeString(locale, use12h ? { hour: "2-digit", minute: "2-digit", hour12: true } : { hour: "2-digit", minute: "2-digit", hour12: false, hourCycle: "h23" }),
       sec: `:${String(this._now.getSeconds()).padStart(2, "0")}`,
       showSeconds,
-      dateStr: this._now.toLocaleDateString(locale, {
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-      }),
-      showWeather,
-      showMedia,
+      dateStr: this._now.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" }),
+      showWeather, showMedia,
       bgA: useMediaBg ? mediaBgUrl! : (isVideoWallpaper(activeWp) ? (activeWp.poster_url || FALLBACK_WALLPAPERS[0].url) : this._urlA),
       bgB: useMediaBg ? mediaBgUrl! : this._urlB,
       showingA: this._showingA,
       liveVideoUrl: liveOk ? activeWp?.url : undefined,
       livePosterUrl: liveOk ? (activeWp?.poster_url || FALLBACK_WALLPAPERS[0].url) : undefined,
       onVideoError: () => { if (activeWp?.url) { this._failedVideoUrls.add(activeWp.url); this._rotateWallpaper(); } },
-      kb,
-      useMediaBg,
-      dimOpacity: computeIdleDimOpacity(this._dimOpacity(), elapsedMin, snap.scenario === "night-clock"),
-      shift: this._shift,
-      payload: this._payload,
-      cards,
-      pinned,
-      secSlice,
+      kb, useMediaBg, dimOpacity, shift: this._shift, payload: this._payload, cards, pinned, secSlice,
       creditText: [activeWp?.reason, activeWp?.title, activeWp?.source].filter(Boolean).join(" • "),
       hourly: (this._payload?.hourly_forecast ?? []).slice(0, snap.scenario === "morning" ? 5 : 4),
+      spatialMode: spatial.mode, spatialIntensity: spatial.intensity,
     });
   }
 }

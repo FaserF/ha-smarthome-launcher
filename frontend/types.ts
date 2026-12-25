@@ -52,6 +52,7 @@ export interface AmbientSettings {
   wallpaper_category?: string;
   live_wallpaper_timeout_minutes?: number;
   time_format?: "24h" | "12h";
+  spatial_depth_mode?: "off" | "subtle" | "cinema";
 }
 
 export interface AmbientWallpaper {
@@ -89,6 +90,7 @@ export interface AmbientScreensaverPayload {
     show_smarthome?: boolean;
     show_agents?: boolean;
     subreddits?: string;
+    spatial_depth_mode?: "off" | "subtle" | "cinema";
   };
   wallpapers?: AmbientWallpaper[];
   insights?: AmbientInsightCard[];
