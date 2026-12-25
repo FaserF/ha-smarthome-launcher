@@ -34,7 +34,7 @@
     "adb-shell>=0.4.4",
     "adb-shell-wifi[wifi]>=0.5.0",
     "androidtvremote2>=0.2.3",
-    "faserf-ha-templates@https://github.com/FaserF/repo-template/releases/download/v9.3.0/faserf_ha_templates-9.3.0-py3-none-any.whl",
+    "faserf-ha-templates@https://github.com/FaserF/repo-template/releases/download/v10.1.1/faserf_ha_templates-10.1.1-py3-none-any.whl",
     "spake2-cffi>=1.0.0"
   ],
   "version": "0.1.1",
