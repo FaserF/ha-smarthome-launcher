@@ -424,7 +424,11 @@ export class SmartHomeLauncherAmbientCard extends LitElement {
   }
 
   protected render() {
-    const locale = this._cfg.locale || this.hass?.language || "en";
+    const locale =
+      this._cfg.locale ||
+      this.hass?.language ||
+      (typeof navigator !== "undefined" ? navigator.language : "") ||
+      "de";
     const isDe = isGermanLocale(locale);
     const use12h = (this._cfg.time_format ?? this._settings.time_format) === "12h";
     const snap =

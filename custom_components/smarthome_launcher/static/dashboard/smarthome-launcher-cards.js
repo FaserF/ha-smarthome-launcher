@@ -957,7 +957,8 @@ var oi = "faserf-ha-offline-change", si = "HA restarting / unreachable (last sta
 	]
 };
 function li(e) {
-	return (e ?? "").toLowerCase().startsWith("de");
+	let t = (e ?? "").trim().toLowerCase();
+	return !t || t.startsWith("de");
 }
 function Y(e, t) {
 	if (!t || !e?.states) return;
@@ -1957,7 +1958,7 @@ var eo, to = "smarthome_tv_ambient_v1", no = "faserf-ambient-ready", Q = (eo = c
 		this._persistCache();
 	}
 	render() {
-		let e = this._cfg.locale || this.hass?.language || "en", t = li(e), n = (this._cfg.time_format ?? this._settings.time_format) === "12h", r = this._lastSnapshot ?? ia(this._cfg, this.hass, this._now, this._manualScenario, this._integrationMediaEntities), i = this._cfg.show_seconds ?? this._settings.show_seconds ?? this._payload?.settings?.show_seconds ?? !1, a = this._settings.show_weather ?? this._payload?.settings?.show_weather ?? !0, o = this._settings.show_energy ?? this._payload?.settings?.show_smarthome ?? !0, s = this._settings.show_media ?? this._payload?.settings?.show_media ?? !0, c = this._settings.energy_saver ?? this._payload?.settings?.energy_saver ?? !0, l = this._pool(), u = l[this._bgIdx % l.length], d = !c && (this._payload?.settings?.ken_burns ?? !0) && r.scenario !== "night-clock", f = r.media?.backdrop || r.media?.picture, p = r.scenario === "media" && !!f, m = aa(r, this._payload, t, this._cfg.commute_label), h = r.scenario === "news" ? 3 : 2, g = Array.from({ length: Math.min(h, m.length) }, (e, t) => m[(this._deckIdx + t) % m.length]), { pinned: _, secondary: v } = oa(r, this._payload, {
+		let e = this._cfg.locale || this.hass?.language || (typeof navigator < "u" ? navigator.language : "") || "de", t = li(e), n = (this._cfg.time_format ?? this._settings.time_format) === "12h", r = this._lastSnapshot ?? ia(this._cfg, this.hass, this._now, this._manualScenario, this._integrationMediaEntities), i = this._cfg.show_seconds ?? this._settings.show_seconds ?? this._payload?.settings?.show_seconds ?? !1, a = this._settings.show_weather ?? this._payload?.settings?.show_weather ?? !0, o = this._settings.show_energy ?? this._payload?.settings?.show_smarthome ?? !0, s = this._settings.show_media ?? this._payload?.settings?.show_media ?? !0, c = this._settings.energy_saver ?? this._payload?.settings?.energy_saver ?? !0, l = this._pool(), u = l[this._bgIdx % l.length], d = !c && (this._payload?.settings?.ken_burns ?? !0) && r.scenario !== "night-clock", f = r.media?.backdrop || r.media?.picture, p = r.scenario === "media" && !!f, m = aa(r, this._payload, t, this._cfg.commute_label), h = r.scenario === "news" ? 3 : 2, g = Array.from({ length: Math.min(h, m.length) }, (e, t) => m[(this._deckIdx + t) % m.length]), { pinned: _, secondary: v } = oa(r, this._payload, {
 			showSmarthome: o,
 			showMedia: s,
 			isDe: t

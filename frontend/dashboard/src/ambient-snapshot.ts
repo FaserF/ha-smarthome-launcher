@@ -112,7 +112,9 @@ export const COND_MAP: Record<string, [string, string, string]> = {
 };
 
 export function isGermanLocale(locale?: string): boolean {
-  return (locale ?? "").toLowerCase().startsWith("de");
+  const norm = (locale ?? "").trim().toLowerCase();
+  if (!norm) return true;
+  return norm.startsWith("de");
 }
 
 export function formatWeatherCondition(
