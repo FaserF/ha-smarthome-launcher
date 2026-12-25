@@ -195,6 +195,14 @@ class CompanionClient:
         """Send pointer tap/swipe event."""
         await self._request("POST", "/api/v1/remote/pointer", json_body=payload)
 
+    async def async_media_command(self, action: str, **extra: Any) -> None:
+        """Send a media playback command (play_media, seek, volume_set, etc.)."""
+        await self._request(
+            "POST",
+            "/api/v1/media/command",
+            json_body={"action": action, **extra},
+        )
+
     async def async_get_screenshot(self) -> bytes | None:
         """Capture an on-demand PNG screenshot via Companion."""
         url = f"{self._base_url}/api/v1/screenshot"

@@ -198,6 +198,7 @@ class LauncherState:
     ambilight_mode: str = DEFAULT_AMBILIGHT_MODE
     private_dns_enabled: bool = False
     media: MediaState = field(default_factory=MediaState)
+    media_library: dict[str, list[dict[str, Any]]] = field(default_factory=dict)
     vitals: DeviceVitals = field(default_factory=DeviceVitals)
     updates: dict[str, UpdateStoreItem] = field(default_factory=dict)
     capabilities: list[str] = field(default_factory=list)

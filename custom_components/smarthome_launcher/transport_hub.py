@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import shlex
 import time
 from typing import Any
 
@@ -167,6 +168,49 @@ class TransportHub:
             await self.adb.async_launch_app(package_name)
             return TRANSPORT_ADB
         raise CannotConnect(f"No transport available to launch {package_name}")
+
+    async def async_media_command(self, action: str, **extra: Any) -> str:
+        """Send a media command via MQTT -> Companion -> Remote v2/ADB fallback."""
+        norm = action.strip().lower()
+        if self.mqtt is not None and self.mqtt.connected:
+            try:
+                await self.mqtt.async_media_command(norm, **extra)
+                return TRANSPORT_MQTT
+            except CannotConnect as err:
+                _LOGGER.debug("MQTT media command fallback triggered: %s", err)
+        if self.companion is not None and self.companion.token:
+            try:
+                await self.companion.async_media_command(norm, **extra)
+                return TRANSPORT_COMPANION
+            except CannotConnect as err:
+                _LOGGER.debug("Companion media command fallback triggered: %s", err)
+        if norm == "play_media":
+            media_id = str(extra.get("media_id") or "").strip()
+            media_type = str(extra.get("media_type") or "").strip().lower()
+            if media_id:
+                is_uri = "://" in media_id
+                if (
+                    (media_type == "app" or is_uri)
+                    and self.remote_v2 is not None
+                    and self.remote_v2.connected
+                ):
+                    try:
+                        await self.remote_v2.async_launch_app(media_id)
+                        return TRANSPORT_REMOTE_V2
+                    except CannotConnect as err:
+                        _LOGGER.debug(
+                            "Remote v2 play_media fallback triggered: %s", err
+                        )
+                if self.adb is not None:
+                    if is_uri:
+                        await self.adb.async_shell(
+                            "am start -a android.intent.action.VIEW -d "
+                            f"{shlex.quote(media_id)}"
+                        )
+                    else:
+                        await self.adb.async_launch_app(media_id)
+                    return TRANSPORT_ADB
+        raise CannotConnect(f"No transport available for media command {norm}")
 
     async def async_shell(self, command: str) -> str:
         """Execute a shell command preferring Companion loopback ADB."""
