@@ -437,11 +437,9 @@ describe("ambient-card element", () => {
     el.remove();
   });
 
-  it("uses 24h clock without AM/PM under English locale and defaults i18n to DE fallback", async () => {
-    expect(isGermanLocale(undefined)).toBe(true);
-    expect(isGermanLocale("")).toBe(true);
-    expect(isGermanLocale("en-US")).toBe(false);
-    expect(isGermanLocale("de-DE")).toBe(true);
+  it("uses 24h clock without AM/PM under EN and defaults i18n to DE fallback", async () => {
+    expect(isGermanLocale(undefined)).toBe(true); expect(isGermanLocale("")).toBe(true);
+    expect(isGermanLocale("en-US")).toBe(false); expect(isGermanLocale("de-DE")).toBe(true);
     expect(getOfflinePillText(false)).toBe(OFFLINE_PILL_TEXT);
     expect(getOfflinePillText(true)).toContain("HA startet neu");
     const mod = await import("./ambient-card");
