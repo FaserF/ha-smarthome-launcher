@@ -242,6 +242,12 @@
       "reboot": {
         "name": "Neu starten"
       },
+      "tcl_tv_settings": {
+        "name": "TCL TV Einstellungen"
+      },
+      "tcl_audio_only_toggle": {
+        "name": "Audio Only umschalten"
+      },
       "lock_pc": {
         "name": "PC sperren"
       },
@@ -285,6 +291,9 @@
       },
       "ambilight_mode": {
         "name": "Ambilight-Modus"
+      },
+      "audio_output": {
+        "name": "Audioausgang"
       }
     },
     "sensor": {
@@ -343,6 +352,9 @@
       },
       "private_dns": {
         "name": "Privates DNS"
+      },
+      "audio_only": {
+        "name": "Nur Audio"
       },
       "remote_agent_enabled": {
         "name": "Remote-Agent aktiviert"

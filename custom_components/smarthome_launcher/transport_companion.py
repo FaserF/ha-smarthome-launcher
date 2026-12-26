@@ -373,6 +373,21 @@ class CompanionClient:
     async def async_export_backup(self) -> dict[str, Any]: return await self._req_dict("POST", "/api/v1/backup/export", json_body={}, timeout=60)
     async def async_restore_backup(self, payload: dict[str, Any]) -> dict[str, Any]: return await self._req_dict("POST", "/api/v1/backup/restore", json_body=payload, timeout=60)
 
+    # --- TCL TV native controls ---
+
+    async def async_get_tcl_state(self) -> dict[str, Any]:
+        return await self._req_dict("GET", "/api/v1/tv/tcl/state")
+
+    async def async_set_tcl_audio_only(self, enabled: bool | None = None) -> dict[str, Any]:
+        body: dict[str, Any] = {} if enabled is None else {"enabled": bool(enabled)}
+        return await self._req_dict("POST", "/api/v1/tv/tcl/audio_only", json_body=body)
+
+    async def async_set_tcl_audio_output(self, output: str) -> dict[str, Any]:
+        return await self._req_dict("POST", "/api/v1/tv/tcl/audio_output", json_body={"output": str(output)})
+
+    async def async_open_tcl_settings(self, section: str = "main") -> dict[str, Any]:
+        return await self._req_dict("POST", "/api/v1/tv/tcl/settings", json_body={"section": str(section)})
+
     async def async_install_update(self, item_id: str, version: str | None = None) -> dict[str, Any]:
         body: dict[str, Any] = {"id": item_id, **({"version": version} if version else {})}
         return await self._req_dict("POST", "/api/v1/updates/install", json_body=body, timeout=60)

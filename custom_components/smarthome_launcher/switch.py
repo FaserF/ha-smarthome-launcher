@@ -47,6 +47,10 @@ async def async_setup_entry(
         ScreensaverSwitchEntity(coord),
         PrivateDnsSwitchEntity(coord),
     ]
+    if bool(getattr(coord.data, "tcl_tv_supported", False)) or "tcl_tv" in (
+        getattr(coord.data, "capabilities", None) or ()
+    ):
+        entities.append(TclAudioOnlySwitchEntity(coord))
     if _has_windows_remote(coord):
         entities.extend(
             [
@@ -131,6 +135,44 @@ class PrivateDnsSwitchEntity(SmartHomeLauncherEntity, SwitchEntity):
         if self.coordinator.hub.companion is not None:
             await self.coordinator.hub.companion.async_set_tweak("private_dns", "off")
         self.coordinator.data.private_dns_enabled = False
+        self.coordinator.async_set_updated_data(self.coordinator.data)
+
+
+class TclAudioOnlySwitchEntity(SmartHomeLauncherEntity, SwitchEntity):
+    """Toggle native TCL Audio Only mode (screen off, audio continues)."""
+
+    _attr_translation_key = "audio_only"
+    _attr_icon = "mdi:television-off"
+
+    def __init__(self, coordinator: Any) -> None:
+        super().__init__(coordinator, "audio_only")
+
+    @property
+    def is_on(self) -> bool:
+        return bool(getattr(self.coordinator.data, "audio_only", False))
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        return {"audio_only_mode": getattr(self.coordinator.data, "audio_only_mode", "none")}
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        if self.coordinator.hub.companion is not None:
+            res = await self.coordinator.hub.companion.async_set_tcl_audio_only(True)
+            if isinstance(res, dict):
+                self.coordinator.data.audio_only = bool(res.get("audio_only", True))
+                self.coordinator.data.audio_only_mode = str(res.get("audio_only_mode", "blackout_overlay"))
+        else:
+            self.coordinator.data.audio_only = True
+        self.coordinator.async_set_updated_data(self.coordinator.data)
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        if self.coordinator.hub.companion is not None:
+            res = await self.coordinator.hub.companion.async_set_tcl_audio_only(False)
+            if isinstance(res, dict):
+                self.coordinator.data.audio_only = bool(res.get("audio_only", False))
+                self.coordinator.data.audio_only_mode = str(res.get("audio_only_mode", "none"))
+        else:
+            self.coordinator.data.audio_only = False
         self.coordinator.async_set_updated_data(self.coordinator.data)
 
 

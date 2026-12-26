@@ -240,6 +240,22 @@ class LauncherState:
     updates: dict[str, UpdateStoreItem] = field(default_factory=dict)
     capabilities: list[str] = field(default_factory=list)
     last_backup_at: str | None = None
+    tcl_tv_supported: bool = False
+    audio_only: bool = False
+    audio_only_mode: str = "none"
+    audio_output: str | None = None
+    audio_output_options: list[str] = field(
+        default_factory=lambda: [
+            "auto",
+            "speaker",
+            "bluetooth",
+            "speaker_and_bluetooth",
+            "headphone",
+            "speaker_and_headphone",
+            "hdmi_arc",
+            "spdif",
+        ]
+    )
 
 
 @dataclass(slots=True)

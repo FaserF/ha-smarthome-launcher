@@ -178,6 +178,10 @@ class SmartHomeLauncherCoordinator(DataUpdateCoordinator[LauncherState]):
             if isinstance(items, list):
                 self.apply_updates_snapshot(items)
             return
+        if event_type == "tcl_state":
+            self._merge_tcl_state(data)
+            self.async_set_updated_data(self._state)
+            return
         if (
             event_type == "vitals"
             or "cpu_percent" in data
@@ -337,6 +341,20 @@ class SmartHomeLauncherCoordinator(DataUpdateCoordinator[LauncherState]):
             if flat_media:
                 merge_media_dict(self._state.media, flat_media)
 
+    def _merge_tcl_state(self, data: dict[str, Any]) -> None:
+        if "supported" in data:
+            self._state.tcl_tv_supported = bool(data.get("supported"))
+        if "audio_only" in data:
+            self._state.audio_only = bool(data.get("audio_only"))
+        if data.get("audio_only_mode") is not None:
+            self._state.audio_only_mode = str(data["audio_only_mode"])
+        if "audio_output" in data:
+            raw_out = data.get("audio_output")
+            self._state.audio_output = str(raw_out) if raw_out else None
+        opts = data.get("audio_output_options")
+        if isinstance(opts, list) and opts:
+            self._state.audio_output_options = [str(o) for o in opts]
+
     def _merge_media_library(self, raw_library: dict[str, Any]) -> None:
         normalized: dict[str, list[dict[str, Any]]] = dict(self._state.media_library)
         for key, items in raw_library.items():
@@ -394,5 +412,14 @@ class SmartHomeLauncherCoordinator(DataUpdateCoordinator[LauncherState]):
                     self._notify_update_catalog()
             except (CannotConnect, CommandTimeout, InvalidAuth) as err:
                 _LOGGER.debug("Updates refresh skipped: %s", err)
+
+            if "tcl_tv" in self._state.capabilities or "tcl" in str(snap.get("manufacturer") or "").lower():
+                self._state.tcl_tv_supported = True
+                try:
+                    tcl_state = await self.hub.companion.async_get_tcl_state()
+                    if isinstance(tcl_state, dict):
+                        self._merge_tcl_state(tcl_state)
+                except (CannotConnect, CommandTimeout, InvalidAuth) as err:
+                    _LOGGER.debug("TCL TV state refresh skipped: %s", err)
 
         return self._state

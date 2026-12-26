@@ -126,6 +126,29 @@ BUTTON_DESCRIPTIONS: tuple[LauncherButtonDescription, ...] = (
     ),
 )
 
+TCL_BUTTON_DESCRIPTIONS: tuple[LauncherButtonDescription, ...] = (
+    LauncherButtonDescription(
+        key="tcl_tv_settings",
+        translation_key="tcl_tv_settings",
+        icon="mdi:tune",
+        press_fn=lambda c: (
+            c.hub.companion.async_open_tcl_settings("main")
+            if c.hub.companion
+            else _noop()
+        ),
+    ),
+    LauncherButtonDescription(
+        key="tcl_audio_only_toggle",
+        translation_key="tcl_audio_only_toggle",
+        icon="mdi:television-off",
+        press_fn=lambda c: (
+            c.hub.companion.async_set_tcl_audio_only(None)
+            if c.hub.companion
+            else _noop()
+        ),
+    ),
+)
+
 WINDOWS_BUTTON_DESCRIPTIONS: tuple[LauncherButtonDescription, ...] = (
     LauncherButtonDescription(
         key="lock_pc",
@@ -160,6 +183,10 @@ async def async_setup_entry(
     if coord is None:
         return
     descs = list(BUTTON_DESCRIPTIONS)
+    if bool(getattr(coord.data, "tcl_tv_supported", False)) or "tcl_tv" in (
+        getattr(coord.data, "capabilities", None) or ()
+    ):
+        descs.extend(TCL_BUTTON_DESCRIPTIONS)
     if _has_windows_remote(coord):
         descs.extend(WINDOWS_BUTTON_DESCRIPTIONS)
     async_add_entities([LauncherButtonEntity(coord, desc) for desc in descs])

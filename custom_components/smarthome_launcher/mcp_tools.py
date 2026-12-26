@@ -487,4 +487,53 @@ def build_launcher_mcp_core(hass: HomeAssistant) -> McpServerCore:
         )
         return {"ok": True, "entry_id": eid, "result": res}
 
+    # --- Native TCL TV Controls ---
+
+    @core.tool(
+        "launcher_tcl_audio_only",
+        "Enable, disable, or toggle native TCL Audio Only mode (screen off, audio continues).",
+        _obj_schema({"device": {"type": "string"}, "enabled": {"type": "boolean"}}),
+        read_only=False,
+        category="tcl_tv",
+    )
+    async def _tcl_ao(args: dict[str, Any]) -> dict[str, Any]:
+        payload: dict[str, Any] = {}
+        if "enabled" in args and args["enabled"] is not None:
+            payload["enabled"] = bool(args["enabled"])
+        eid = _resolve_entry_id(hass, args.get("device"))
+        if eid:
+            payload["entry_id"] = eid
+        resp = await hass.services.async_call(DOMAIN, "tcl_audio_only", payload, blocking=True, return_response=True)
+        return {"ok": True, "entry_id": eid, "response": resp}
+
+    @core.tool(
+        "launcher_tcl_audio_output",
+        "Switch native TCL TV audio output (auto, speaker, bluetooth, speaker_and_bluetooth, headphone, speaker_and_headphone, hdmi_arc, spdif).",
+        _obj_schema({"device": {"type": "string"}, "output": {"type": "string"}}, ("output",)),
+        read_only=False,
+        category="tcl_tv",
+    )
+    async def _tcl_out(args: dict[str, Any]) -> dict[str, Any]:
+        payload: dict[str, Any] = {"output": str(args["output"])}
+        eid = _resolve_entry_id(hass, args.get("device"))
+        if eid:
+            payload["entry_id"] = eid
+        resp = await hass.services.async_call(DOMAIN, "tcl_audio_output", payload, blocking=True, return_response=True)
+        return {"ok": True, "entry_id": eid, "response": resp}
+
+    @core.tool(
+        "launcher_open_tcl_settings",
+        "Open native TCL TV settings (main, quick, picture, sound, audio_output, live_tv, bt_pair).",
+        _obj_schema({"device": {"type": "string"}, "section": {"type": "string"}}),
+        read_only=False,
+        category="tcl_tv",
+    )
+    async def _tcl_settings(args: dict[str, Any]) -> dict[str, Any]:
+        payload: dict[str, Any] = {"section": str(args.get("section") or "main")}
+        eid = _resolve_entry_id(hass, args.get("device"))
+        if eid:
+            payload["entry_id"] = eid
+        resp = await hass.services.async_call(DOMAIN, "open_tcl_settings", payload, blocking=True, return_response=True)
+        return {"ok": True, "entry_id": eid, "response": resp}
+
     return core

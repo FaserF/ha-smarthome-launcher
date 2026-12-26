@@ -298,3 +298,31 @@ update_all_device_updates:
   description: Trigger Update All via Companion on one or all launcher devices.
   fields:
     entry_id: { name: Device entry ID, selector: { text: } }
+tcl_audio_only:
+  name: TCL Audio Only mode
+  description: Turn off the TV display while keeping audio playback active (toggle when enabled is omitted).
+  fields:
+    entry_id: { name: Device entry ID, selector: { text: } }
+    enabled: { name: Enabled, selector: { boolean: } }
+tcl_audio_output:
+  name: TCL Audio Output
+  description: Switch native TCL audio output device via tcl_device_out_type.
+  fields:
+    entry_id: { name: Device entry ID, selector: { text: } }
+    output:
+      name: Output
+      required: true
+      selector:
+        select:
+          options: [auto, speaker, bluetooth, speaker_and_bluetooth, headphone, speaker_and_headphone, hdmi_arc, spdif]
+open_tcl_settings:
+  name: Open TCL TV Settings
+  description: Launch native TCL TV settings overlay/activity on the TV (not Android TV settings).
+  fields:
+    entry_id: { name: Device entry ID, selector: { text: } }
+    section:
+      name: Section
+      default: main
+      selector:
+        select:
+          options: [main, quick, picture, sound, audio_output, live_tv, bt_pair]

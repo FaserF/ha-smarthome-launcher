@@ -31,14 +31,17 @@ async def async_setup_entry(
     if runtime.coordinator is None:
         return
     coord = runtime.coordinator
-    async_add_entities(
-        [
-            ProfileSelectEntity(coord),
-            ThemeSelectEntity(coord),
-            ScreensaverScenarioSelectEntity(coord),
-            AmbilightModeSelectEntity(coord),
-        ]
-    )
+    entities: list[SelectEntity] = [
+        ProfileSelectEntity(coord),
+        ThemeSelectEntity(coord),
+        ScreensaverScenarioSelectEntity(coord),
+        AmbilightModeSelectEntity(coord),
+    ]
+    if bool(getattr(coord.data, "tcl_tv_supported", False)) or "tcl_tv" in (
+        getattr(coord.data, "capabilities", None) or ()
+    ):
+        entities.append(TclAudioOutputSelectEntity(coord))
+    async_add_entities(entities)
 
 
 class ProfileSelectEntity(SmartHomeLauncherEntity, SelectEntity):
@@ -117,6 +120,36 @@ class ScreensaverScenarioSelectEntity(SmartHomeLauncherEntity, SelectEntity):
 
     async def async_select_option(self, option: str) -> None:
         self.coordinator.data.screensaver_scenario = option
+        self.coordinator.async_set_updated_data(self.coordinator.data)
+
+
+class TclAudioOutputSelectEntity(SmartHomeLauncherEntity, SelectEntity):
+    """Native TCL audio output selector (Settings.Global tcl_device_out_type)."""
+
+    _attr_translation_key = "audio_output"
+    _attr_icon = "mdi:audio-video"
+
+    def __init__(self, coordinator: Any) -> None:
+        super().__init__(coordinator, "audio_output")
+
+    @property
+    def options(self) -> list[str]:
+        opts = getattr(self.coordinator.data, "audio_output_options", None)
+        return list(opts) if opts else ["auto", "speaker", "bluetooth", "speaker_and_bluetooth", "headphone", "speaker_and_headphone", "hdmi_arc", "spdif"]
+
+    @property
+    def current_option(self) -> str | None:
+        return getattr(self.coordinator.data, "audio_output", None) or "auto"
+
+    async def async_select_option(self, option: str) -> None:
+        if self.coordinator.hub.companion is not None:
+            res = await self.coordinator.hub.companion.async_set_tcl_audio_output(option)
+            if isinstance(res, dict) and res.get("audio_output"):
+                self.coordinator.data.audio_output = str(res["audio_output"])
+            else:
+                self.coordinator.data.audio_output = option
+        else:
+            self.coordinator.data.audio_output = option
         self.coordinator.async_set_updated_data(self.coordinator.data)
 
 
