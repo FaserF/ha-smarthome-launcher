@@ -12,6 +12,12 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
+from .ambient_inbox import (
+    AmbientActionView,
+    build_spotlight_stage,
+    collect_running_appliances,
+    get_active_notices,
+)
 from .ambient_news import async_fetch_ambient_news, collect_smarthome_alerts
 from .ambient_snapshot_helpers import (
     PAUSED_GRACE_SECONDS,
@@ -24,6 +30,7 @@ from .ambient_snapshot_helpers import (
     resolve_warning,
     resolve_weather,
 )
+from .ambient_wallpaper_provider import async_get_wallpapers
 from .const import (
     CONF_AMBIENT_DASHBOARD_PATH,
     CONF_BRIEFING_CALENDARS,
@@ -57,7 +64,6 @@ from .const import (
     DEFAULT_WALLPAPER_TYPE,
     DOMAIN,
 )
-from .ambient_wallpaper_provider import async_get_wallpapers
 from .ws_sync import async_load_ambient_settings
 
 _LOGGER = logging.getLogger(__name__)
@@ -375,6 +381,18 @@ async def async_build_ambient_snapshot(
             opts.get(CONF_AMBIENT_DASHBOARD_PATH, DEFAULT_AMBIENT_DASHBOARD_PATH)
         ),
     }
+    active_notices = get_active_notices(
+        hass, living_room_privacy=bool(settings.get("living_room_chat_privacy", True))
+    )
+    appliances = collect_running_appliances(hass)
+    spotlight_stage = build_spotlight_stage(
+        notices=active_notices,
+        appliances=appliances,
+        insights=insights,
+        kpis=kpis,
+        settings=settings,
+        local_hour=local_now.hour,
+    )
 
     return {
         "ok": True,
@@ -384,10 +402,13 @@ async def async_build_ambient_snapshot(
         "commute": commute,
         "energy": energy,
         "media": media,
+        "active_notices": active_notices,
+        "appliances": appliances,
+        "spotlight_stage": spotlight_stage,
         "insights": insights,
         "alerts": alerts,
         "news_items": news_items,
-        "kpis": kpis,
+        "kpis": spotlight_stage["status_pills"],
         "wallpapers": wallpapers,
         "wallpaper_config": wallpaper_meta,
         "settings": settings,
@@ -449,14 +470,16 @@ class WallpaperCurrentView(HomeAssistantView):
 
 
 def async_register_ambient_http_view(hass: HomeAssistant) -> None:
-    """Idempotently register the ambient snapshot and HA apps REST HTTP views."""
+    """Idempotently register ambient HTTP views and notify call_service inbox listener."""
+    from .ambient_inbox import register_ambient_notify_listener
     from .ha_apps_api import async_register_ha_apps_http_view
 
     async_register_ha_apps_http_view(hass)
-    if getattr(hass, "http", None) is None or hass.data.get(
-        DATA_AMBIENT_VIEW_REGISTERED
-    ):
+    if hass.data.get(DATA_AMBIENT_VIEW_REGISTERED):
         return
-    hass.http.register_view(AmbientSnapshotView())
-    hass.http.register_view(WallpaperCurrentView())
+    if getattr(hass, "http", None) is not None:
+        hass.http.register_view(AmbientSnapshotView())
+        hass.http.register_view(AmbientActionView())
+        hass.http.register_view(WallpaperCurrentView())
+    register_ambient_notify_listener(hass)
     hass.data[DATA_AMBIENT_VIEW_REGISTERED] = True

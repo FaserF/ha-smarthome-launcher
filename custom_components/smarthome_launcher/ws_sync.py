@@ -29,6 +29,14 @@ DEFAULT_AMBIENT_SETTINGS: dict[str, Any] = {
     "show_updates": True,
     "show_seconds": False,
     "energy_saver": True,
+    "show_notifications": True,
+    "show_ai_briefing": True,
+    "show_appliances": True,
+    "show_transit": True,
+    "show_news": True,
+    "show_media_picks": True,
+    "show_fleet_pill": True,
+    "living_room_chat_privacy": True,
     "dim_level": 0.35,
     "spatial_depth_mode": "subtle",
 }
@@ -44,6 +52,14 @@ _BOOL_KEYS = frozenset(
         "show_updates",
         "show_seconds",
         "energy_saver",
+        "show_notifications",
+        "show_ai_briefing",
+        "show_appliances",
+        "show_transit",
+        "show_news",
+        "show_media_picks",
+        "show_fleet_pill",
+        "living_room_chat_privacy",
     }
 )
 

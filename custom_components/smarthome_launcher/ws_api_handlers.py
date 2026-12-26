@@ -315,11 +315,58 @@ async def ws_handoff_send(
     connection.send_result(msg["id"], response)
 
 
+@_ws(
+    {
+        vol.Required("type"): f"{DOMAIN}/ambient_action",
+        vol.Required("action"): str,
+        vol.Optional("id"): str,
+        vol.Optional("topic"): str,
+        vol.Optional("duration_s"): int,
+        vol.Optional("device_id"): str,
+        vol.Optional("notice"): dict,
+    }
+)
+@callback
+def ws_ambient_action(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Bi-directional ambient inbox action (dismiss, snooze, upsert)."""
+    from .ambient_inbox import (
+        dismiss_ambient_notice,
+        record_ambient_notice,
+        snooze_ambient_topic,
+    )
+
+    action = str(msg["action"]).strip().lower()
+    device_id = str(msg.get("device_id") or "").strip() or None
+    if action == "dismiss":
+        nid = str(msg.get("id") or "").strip()
+        ok = dismiss_ambient_notice(hass, nid, device_id=device_id, broadcast=True)
+        connection.send_result(msg["id"], {"ok": True, "dismissed": ok, "id": nid})
+    elif action == "snooze":
+        res = snooze_ambient_topic(
+            hass,
+            str(msg.get("topic") or "smarthome"),
+            int(msg.get("duration_s") or 7200),
+            device_id=device_id,
+            broadcast=True,
+        )
+        connection.send_result(msg["id"], {"ok": True, **res})
+    elif action == "upsert":
+        rec = record_ambient_notice(hass, dict(msg.get("notice") or {}))
+        connection.send_result(msg["id"], {"ok": True, "notice": rec})
+    else:
+        connection.send_error(msg["id"], "unknown_action", f"Unknown action: {action}")
+
+
 UI_WS_HANDLERS = (
     ws_devices_snapshot,
     ws_ambient_config,
     ws_ambient_snapshot,
     ws_ambient_payload,
+    ws_ambient_action,
     ws_briefing_context,
     ws_device_action,
     ws_handoff_targets,

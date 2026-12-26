@@ -59,12 +59,13 @@ export class SmartHomeLauncherAmbientCard extends LitElement {
   @state() private _urlA = FALLBACK_WALLPAPERS[0].url;
   @state() private _urlB = "";
   @state() private _deckIdx = 0;
-  @state() private _secKpiPage = 0;
   @state() private _shift = { x: 0, y: 0 };
   @state() private _manualScenario?: string;
   @state() private _integrationMediaEntities: string[] = [];
   @state() private _snapshotWallpapers: AmbientWallpaper[] = [];
+  @state() private _serverSnapshot?: AmbientServerSnapshot;
   @state() private _spatialBridge?: SpatialBridgeDetail;
+  @state() private _manualPauseUntilMs = 0;
 
   private _lastSnapshot?: AmbientSnapshot;
   private _timers: number[] = [];
@@ -89,6 +90,27 @@ export class SmartHomeLauncherAmbientCard extends LitElement {
     const detail = (ev as CustomEvent<SpatialBridgeDetail>).detail;
     this._spatialBridge = detail ?? window.__faserfSpatialDepth;
   };
+
+  private readonly _onStepEvent = (ev: Event): void => {
+    const dir = (ev as CustomEvent<{ dir?: number }>).detail?.dir ?? 1;
+    this._stepSpotlight(dir);
+  };
+  private readonly _onKeyDown = (ev: KeyboardEvent): void => {
+    if (ev.key === "ArrowRight") { ev.preventDefault(); this._stepSpotlight(1); }
+    else if (ev.key === "ArrowLeft") { ev.preventDefault(); this._stepSpotlight(-1); }
+    else if (ev.key === "Enter") {
+      const stage = this._serverSnapshot?.spotlight_stage;
+      const active = stage?.primary_card;
+      if (active?.id && (active.kind === "notification" || active.kind === "camera_alert")) {
+        ev.preventDefault();
+        void this.hass?.callWS({ type: "smarthome_launcher/ambient_action", action: "dismiss", id: active.id });
+      }
+    }
+  };
+  private _stepSpotlight(dir: number): void {
+    this._deckIdx = Math.max(0, this._deckIdx + dir);
+    this._manualPauseUntilMs = Date.now() + 20_000;
+  }
 
   private readonly _onCycle = (ev: Event): void => {
     const dir = (ev as CustomEvent<{ dir?: number }>).detail?.dir ?? 1;
@@ -130,17 +152,17 @@ export class SmartHomeLauncherAmbientCard extends LitElement {
     if (window.__faserfSpatialDepth) this._spatialBridge = window.__faserfSpatialDepth;
     window.addEventListener("smarthome-tv-cycle-scenario", this._onCycle);
     window.addEventListener("hermes-tv-cycle-scenario", this._onCycle);
+    window.addEventListener("faserf-ambient-step", this._onStepEvent);
+    window.addEventListener("keydown", this._onKeyDown);
 
     this._timers.push(
       window.setInterval(() => {
         this._now = new Date();
       }, 1000),
       window.setInterval(() => {
-        this._deckIdx += 2;
-      }, 28000),
-      window.setInterval(() => {
-        this._secKpiPage += 1;
-      }, 15000),
+        if (Date.now() < this._manualPauseUntilMs) return;
+        this._deckIdx += 1;
+      }, 18000),
       window.setInterval(() => {
         if (this._payload?.settings?.oled_shift ?? true) {
           this._shift = {
@@ -164,6 +186,8 @@ export class SmartHomeLauncherAmbientCard extends LitElement {
     window.removeEventListener(SPATIAL_DEPTH_EVENT_NAME, this._onSpatialChange);
     window.removeEventListener("smarthome-tv-cycle-scenario", this._onCycle);
     window.removeEventListener("hermes-tv-cycle-scenario", this._onCycle);
+    window.removeEventListener("faserf-ambient-step", this._onStepEvent);
+    window.removeEventListener("keydown", this._onKeyDown);
     this._timers.forEach((id) => window.clearInterval(id));
     this._timers = [];
     this._clearDynamicTimers();
@@ -274,28 +298,13 @@ export class SmartHomeLauncherAmbientCard extends LitElement {
     }
   }
 
-  private _preload(url: string): void {
-    if (!url || typeof Image === "undefined") return;
-    const img = new Image(); img.onload = () => { this._loadedWallpapers.add(url); }; img.src = url;
-  }
-
+  private _preload(url: string): void { if (!url || typeof Image === "undefined") return; const img = new Image(); img.onload = () => { this._loadedWallpapers.add(url); }; img.src = url; }
   private _ensureWallpaperLoaded(url: string): void {
     if (!url) return;
-    if (this._loadedWallpapers.has(url) || typeof Image === "undefined") {
-      this._wallpaperReady = true;
-      this._maybeMarkReady();
-      return;
-    }
+    if (this._loadedWallpapers.has(url) || typeof Image === "undefined") { this._wallpaperReady = true; this._maybeMarkReady(); return; }
     const img = new Image();
-    const finish = () => {
-      this._loadedWallpapers.add(url);
-      this._wallpaperReady = true;
-      this._maybeMarkReady();
-    };
-    img.onload = finish;
-    img.onerror = finish;
-    img.src = url;
-    if (img.complete) finish();
+    const finish = () => { this._loadedWallpapers.add(url); this._wallpaperReady = true; this._maybeMarkReady(); };
+    img.onload = finish; img.onerror = finish; img.src = url; if (img.complete) finish();
   }
 
   private _maybeMarkReady(): void {
@@ -303,14 +312,7 @@ export class SmartHomeLauncherAmbientCard extends LitElement {
     this._readyDispatched = true;
     if (typeof window !== "undefined") {
       window.__faserfAmbientReady = true;
-      window.dispatchEvent(
-        new CustomEvent(AMBIENT_READY_EVENT, {
-          detail: {
-            scenario: this._lastSnapshot.scenario,
-            hasMedia: Boolean(this._lastSnapshot.media),
-          },
-        })
-      );
+      window.dispatchEvent(new CustomEvent(AMBIENT_READY_EVENT, { detail: { scenario: this._lastSnapshot.scenario, hasMedia: Boolean(this._lastSnapshot.media) } }));
     }
   }
 
@@ -355,6 +357,7 @@ export class SmartHomeLauncherAmbientCard extends LitElement {
       });
       if (snapRes?.ok) {
         gotSnapshot = true;
+        this._serverSnapshot = snapRes;
         if (snapRes.settings) {
           this._settings = snapRes.settings;
           this._integrationMediaEntities = [
@@ -438,15 +441,19 @@ export class SmartHomeLauncherAmbientCard extends LitElement {
     const kb = !energySaver && !liveOk && (this._payload?.settings?.ken_burns ?? true) && snap.scenario !== "night-clock";
     const mediaBgUrl = snap.media?.backdrop || snap.media?.picture;
     const useMediaBg = snap.scenario === "media" && Boolean(mediaBgUrl);
-    const insights = buildInsightCards(snap, this._payload, isDe, this._cfg.commute_label);
-    const cardCount = snap.scenario === "news" ? 3 : 2;
-    const cards = Array.from(
-      { length: Math.min(cardCount, insights.length) },
-      (_, idx) => insights[(this._deckIdx + idx) % insights.length]
-    );
+    const stage = this._serverSnapshot?.spotlight_stage;
+    const insights = stage?.items?.length
+      ? stage.items
+      : buildInsightCards(snap, this._payload, isDe, this._cfg.commute_label);
+    const hasPinned = Boolean(stage?.has_pinned_alert);
+    const pinnedCard = hasPinned ? (stage?.primary_card ?? insights[0]) : undefined;
+    const rotatingPool = pinnedCard ? insights.filter((c) => c.id !== pinnedCard.id && c.title !== pinnedCard.title) : insights;
+    const rotIdx = rotatingPool.length > 0 ? this._deckIdx % rotatingPool.length : 0;
+    const cards = pinnedCard
+      ? (rotatingPool.length > 0 ? [pinnedCard, rotatingPool[rotIdx]] : [pinnedCard])
+      : (rotatingPool.length > 0 ? [rotatingPool[rotIdx]] : []);
     const { pinned, secondary } = buildKpis(snap, this._payload, { showSmarthome, showMedia, isDe });
-    const secPages = Math.max(1, Math.ceil(secondary.length / 3));
-    const secSlice = secondary.slice((this._secKpiPage % secPages) * 3, (this._secKpiPage % secPages) * 3 + 3);
+    const stagePills = stage?.status_pills?.length ? stage.status_pills : [...pinned, ...secondary].slice(0, 3);
 
     const dimOpacity = computeIdleDimOpacity(this._dimOpacity(), elapsedMin, snap.scenario === "night-clock");
     const reducedMotion = typeof window !== "undefined" && Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches);
@@ -471,7 +478,8 @@ export class SmartHomeLauncherAmbientCard extends LitElement {
       liveVideoUrl: liveOk ? activeWp?.url : undefined,
       livePosterUrl: liveOk ? (activeWp?.poster_url || FALLBACK_WALLPAPERS[0].url) : undefined,
       onVideoError: () => { if (activeWp?.url) { this._failedVideoUrls.add(activeWp.url); this._rotateWallpaper(); } },
-      kb, useMediaBg, dimOpacity, shift: this._shift, payload: this._payload, cards, pinned, secSlice,
+      kb, useMediaBg, dimOpacity, shift: this._shift, payload: this._payload, cards, hasPinnedAlert: hasPinned,
+      rotationCount: rotatingPool.length, rotationIndex: rotIdx, pinned: stagePills.slice(0, 3), secSlice: [],
       creditText: [activeWp?.reason, activeWp?.title, activeWp?.source].filter(Boolean).join(" • "),
       hourly: (this._payload?.hourly_forecast ?? []).slice(0, snap.scenario === "morning" ? 5 : 4),
       spatialMode: spatial.mode, spatialIntensity: spatial.intensity,

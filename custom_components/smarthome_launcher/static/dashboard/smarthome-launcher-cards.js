@@ -290,7 +290,7 @@ var et = (e, t) => {
 						index: a,
 						name: r[2],
 						strings: n,
-						ctor: r[1] === "." ? it : r[1] === "?" ? at : r[1] === "@" ? ot : B
+						ctor: r[1] === "." ? at : r[1] === "?" ? ot : r[1] === "@" ? st : it
 					}), i.removeAttribute(e);
 				} else e.startsWith(k) && (c.push({
 					type: 6,
@@ -350,7 +350,7 @@ var nt = class {
 		for (; s !== void 0;) {
 			if (a === s.index) {
 				let t;
-				s.type === 2 ? t = new rt(i, i.nextSibling, this, e) : s.type === 1 ? t = new s.ctor(i, s.name, s.strings, this, e) : s.type === 6 && (t = new st(i, this, e)), this._$AV.push(t), s = n[++o];
+				s.type === 2 ? t = new rt(i, i.nextSibling, this, e) : s.type === 1 ? t = new s.ctor(i, s.name, s.strings, this, e) : s.type === 6 && (t = new ct(i, this, e)), this._$AV.push(t), s = n[++o];
 			}
 			a !== s?.index && (i = R.nextNode(), a++);
 		}
@@ -416,7 +416,7 @@ var nt = class {
 	setConnected(e) {
 		this._$AM === void 0 && (this._$Cv = e, this._$AP?.(e));
 	}
-}, B = class {
+}, it = class {
 	get tagName() {
 		return this.element.tagName;
 	}
@@ -438,21 +438,21 @@ var nt = class {
 	j(e) {
 		e === L ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, e ?? "");
 	}
-}, it = class extends B {
+}, at = class extends it {
 	constructor() {
 		super(...arguments), this.type = 3;
 	}
 	j(e) {
 		this.element[this.name] = e === L ? void 0 : e;
 	}
-}, at = class extends B {
+}, ot = class extends it {
 	constructor() {
 		super(...arguments), this.type = 4;
 	}
 	j(e) {
 		this.element.toggleAttribute(this.name, !!e && e !== L);
 	}
-}, ot = class extends B {
+}, st = class extends it {
 	constructor(e, t, n, r, i) {
 		super(e, t, n, r, i), this.type = 5;
 	}
@@ -464,7 +464,7 @@ var nt = class {
 	handleEvent(e) {
 		typeof this._$AH == "function" ? this._$AH.call(this.options?.host ?? this.element, e) : this._$AH.handleEvent(e);
 	}
-}, st = class {
+}, ct = class {
 	constructor(e, t, n) {
 		this.element = e, this.type = 6, this._$AN = void 0, this._$AM = t, this.options = n;
 	}
@@ -476,14 +476,14 @@ var nt = class {
 	}
 };
 (0, w.litHtmlPolyfillSupport)?.(tt, rt), (w.litHtmlVersions ??= []).push("3.3.3");
-var ct = (e, t, n) => {
+var lt = (e, t, n) => {
 	let r = n?.renderBefore ?? t, i = r._$litPart$;
 	if (i === void 0) {
 		let e = n?.renderBefore ?? null;
 		r._$litPart$ = i = new rt(t.insertBefore(j(), e), e, void 0, n ?? {});
 	}
 	return i._$AI(e), i;
-}, lt = globalThis, V = class extends C {
+}, ut = globalThis, B = class extends C {
 	constructor() {
 		super(...arguments), this.renderOptions = { host: this }, this._$Do = void 0;
 	}
@@ -493,7 +493,7 @@ var ct = (e, t, n) => {
 	}
 	update(e) {
 		let t = this.render();
-		this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(e), this._$Do = ct(t, this.renderRoot, this.renderOptions);
+		this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(e), this._$Do = lt(t, this.renderRoot, this.renderOptions);
 	}
 	connectedCallback() {
 		super.connectedCallback(), this._$Do?.setConnected(!0);
@@ -505,19 +505,19 @@ var ct = (e, t, n) => {
 		return I;
 	}
 };
-V._$litElement$ = !0, V.finalized = !0, lt.litElementHydrateSupport?.({ LitElement: V }), (0, lt.litElementPolyfillSupport)?.({ LitElement: V }), (lt.litElementVersions ??= []).push("4.2.2");
+B._$litElement$ = !0, B.finalized = !0, ut.litElementHydrateSupport?.({ LitElement: B }), (0, ut.litElementPolyfillSupport)?.({ LitElement: B }), (ut.litElementVersions ??= []).push("4.2.2");
 // ../../repo-template/frontend-template/node_modules/@lit/reactive-element/decorators/custom-element.js
-var ut = (e) => (t, n) => {
+var dt = (e) => (t, n) => {
 	n === void 0 ? customElements.define(e, t) : n.addInitializer(() => {
 		customElements.define(e, t);
 	});
-}, dt = {
+}, en = {
 	attribute: !0,
 	type: String,
 	converter: b,
 	reflect: !1,
 	hasChanged: x
-}, en = (e = dt, t, n) => {
+}, tn = (e = en, t, n) => {
 	let { kind: r, metadata: i } = n, a = globalThis.litPropertyMetadata.get(i);
 	if (a === void 0 && globalThis.litPropertyMetadata.set(i, a = /* @__PURE__ */ new Map()), r === "setter" && ((e = Object.create(e)).wrapped = !0), a.set(n.name, e), r === "accessor") {
 		let { name: r } = n;
@@ -540,30 +540,30 @@ var ut = (e) => (t, n) => {
 	}
 	throw Error("Unsupported decorator location: " + r);
 };
-function H(e) {
-	return (t, n) => typeof n == "object" ? en(e, t, n) : ((e, t, n) => {
+function V(e) {
+	return (t, n) => typeof n == "object" ? tn(e, t, n) : ((e, t, n) => {
 		let r = t.hasOwnProperty(n);
 		return t.constructor.createProperty(n, e), r ? Object.getOwnPropertyDescriptor(t, n) : void 0;
 	})(e, t, n);
 }
 // ../../repo-template/frontend-template/node_modules/@lit/reactive-element/decorators/state.js
-function U(e) {
-	return H({
+function H(e) {
+	return V({
 		...e,
 		state: !0,
 		attribute: !1
 	});
 }
 // dashboard/src/ambient-chrome.ts
-var tn = "smarthome-tv-kiosk-css", nn = "\n  app-header,\n  ha-top-app-bar-fixed,\n  .header,\n  sl-tab-group,\n  hui-sections-view::part(header),\n  notification-manager,\n  ha-toast,\n  mwc-snackbar,\n  ha-connection-status,\n  ha-notification-manager {\n    display: none !important;\n    height: 0 !important;\n    min-height: 0 !important;\n    max-height: 0 !important;\n    opacity: 0 !important;\n    visibility: hidden !important;\n    pointer-events: none !important;\n  }\n  body,\n  home-assistant {\n    background: oklch(0.11 0.02 260) !important;\n  }\n", rn = "\n  :host {\n    --header-height: 0px !important;\n    --mdc-top-app-bar-height: 0px !important;\n  }\n  app-header,\n  ha-top-app-bar-fixed,\n  .header,\n  sl-tab-group,\n  hui-sections-view::part(header),\n  notification-manager,\n  ha-toast,\n  mwc-snackbar,\n  ha-connection-status,\n  ha-notification-manager {\n    display: none !important;\n    height: 0 !important;\n    min-height: 0 !important;\n    max-height: 0 !important;\n    opacity: 0 !important;\n    visibility: hidden !important;\n    pointer-events: none !important;\n  }\n  #view,\n  .view-container {\n    min-height: 100vh !important;\n    height: 100vh !important;\n    padding-top: 0 !important;\n    margin-top: 0 !important;\n  }\n  home-assistant,\n  home-assistant-main,\n  ha-panel-lovelace,\n  hui-root {\n    background: oklch(0.11 0.02 260) !important;\n  }\n", an = [
+var nn = "smarthome-tv-kiosk-css", rn = "\n  app-header,\n  ha-top-app-bar-fixed,\n  .header,\n  sl-tab-group,\n  hui-sections-view::part(header),\n  notification-manager,\n  ha-toast,\n  mwc-snackbar,\n  ha-connection-status,\n  ha-notification-manager {\n    display: none !important;\n    height: 0 !important;\n    min-height: 0 !important;\n    max-height: 0 !important;\n    opacity: 0 !important;\n    visibility: hidden !important;\n    pointer-events: none !important;\n  }\n  body,\n  home-assistant {\n    background: oklch(0.11 0.02 260) !important;\n  }\n", an = "\n  :host {\n    --header-height: 0px !important;\n    --mdc-top-app-bar-height: 0px !important;\n  }\n  app-header,\n  ha-top-app-bar-fixed,\n  .header,\n  sl-tab-group,\n  hui-sections-view::part(header),\n  notification-manager,\n  ha-toast,\n  mwc-snackbar,\n  ha-connection-status,\n  ha-notification-manager {\n    display: none !important;\n    height: 0 !important;\n    min-height: 0 !important;\n    max-height: 0 !important;\n    opacity: 0 !important;\n    visibility: hidden !important;\n    pointer-events: none !important;\n  }\n  #view,\n  .view-container {\n    min-height: 100vh !important;\n    height: 100vh !important;\n    padding-top: 0 !important;\n    margin-top: 0 !important;\n  }\n  home-assistant,\n  home-assistant-main,\n  ha-panel-lovelace,\n  hui-root {\n    background: oklch(0.11 0.02 260) !important;\n  }\n", on = [
 	"home-assistant",
 	"home-assistant-main",
 	"ha-panel-lovelace",
 	"hui-root",
 	"notification-manager",
 	"ha-notification-manager"
-], W = /* @__PURE__ */ new Map(), on = 0;
-function G(e = typeof window < "u" ? window.location?.search ?? "" : "") {
+], U = /* @__PURE__ */ new Map(), sn = 0;
+function W(e = typeof window < "u" ? window.location?.search ?? "" : "") {
 	if (!e) return !1;
 	try {
 		let t = new URLSearchParams(e);
@@ -572,13 +572,13 @@ function G(e = typeof window < "u" ? window.location?.search ?? "" : "") {
 		return e.includes("edit=1");
 	}
 }
-function sn(e) {
+function cn(e) {
 	return e.nodeType === 9;
 }
-function cn(e) {
+function ln(e) {
 	return !!(e && e.nodeType === 11 && "host" in e);
 }
-function ln(e) {
+function un(e) {
 	let t = e, n = 0;
 	for (; t && n < 16;) {
 		if (t.nodeType === 1) {
@@ -587,35 +587,35 @@ function ln(e) {
 			if (e === "hui-sections-view" || e === "hui-masonry-view") return !1;
 		}
 		let e = t.getRootNode?.();
-		t = cn(e) ? e.host : t.parentNode, n += 1;
+		t = ln(e) ? e.host : t.parentNode, n += 1;
 	}
 	return !1;
 }
-function un(e, t) {
+function dn(e, t) {
 	try {
-		let n = e.querySelector(`#${tn}`);
+		let n = e.querySelector(`#${nn}`);
 		if (n && n.tagName.toLowerCase() === "style") {
-			W.set(e, n);
+			U.set(e, n);
 			return;
 		}
-		let r = sn(e), i = (r ? e : e.ownerDocument ?? document).createElement("style");
-		i.id = tn, i.textContent = t;
+		let r = cn(e), i = (r ? e : e.ownerDocument ?? document).createElement("style");
+		i.id = nn, i.textContent = t;
 		let a = r ? e.head ?? e.documentElement : e;
 		if (!a) return;
-		a.appendChild(i), W.set(e, i);
+		a.appendChild(i), U.set(e, i);
 	} catch {}
 }
-function dn(e, t, n) {
+function er(e, t, n) {
 	if (!(n > 8 || t.has(e))) {
-		t.add(e), sn(e) ? un(e, nn) : un(e, rn);
-		for (let r of an) {
+		t.add(e), cn(e) ? dn(e, rn) : dn(e, an);
+		for (let r of on) {
 			let i;
 			try {
 				i = e.querySelectorAll(r);
 			} catch {
 				continue;
 			}
-			for (let e of Array.from(i)) e.shadowRoot && dn(e.shadowRoot, t, n + 1);
+			for (let e of Array.from(i)) e.shadowRoot && er(e.shadowRoot, t, n + 1);
 		}
 		for (let r of [
 			"partial-panel-resolver",
@@ -628,74 +628,62 @@ function dn(e, t, n) {
 			} catch {
 				continue;
 			}
-			for (let e of Array.from(i)) e.shadowRoot && dn(e.shadowRoot, t, n + 1);
+			for (let e of Array.from(i)) e.shadowRoot && er(e.shadowRoot, t, n + 1);
 		}
 	}
 }
-function er(e = document) {
-	return G(e.defaultView?.location?.search ?? "") ? (nr(), !1) : (dn(e, /* @__PURE__ */ new Set(), 0), !0);
-}
 function tr(e = document) {
-	if (G(e.defaultView?.location?.search ?? "")) return () => {};
-	on += 1, er(e);
+	return W(e.defaultView?.location?.search ?? "") ? (rr(), !1) : (er(e, /* @__PURE__ */ new Set(), 0), !0);
+}
+function nr(e = document) {
+	if (W(e.defaultView?.location?.search ?? "")) return () => {};
+	sn += 1, tr(e);
 	let t = 0, n = window.setInterval(() => {
-		t += 1, G(e.defaultView?.location?.search ?? "") ? (nr(), window.clearInterval(n)) : (er(e), t >= 12 && window.clearInterval(n));
+		t += 1, W(e.defaultView?.location?.search ?? "") ? (rr(), window.clearInterval(n)) : (tr(e), t >= 12 && window.clearInterval(n));
 	}, 500), r;
 	typeof MutationObserver < "u" && e.body && ((r = new MutationObserver(() => {
-		G(e.defaultView?.location?.search ?? "") || er(e);
+		W(e.defaultView?.location?.search ?? "") || tr(e);
 	})).observe(e.body, {
 		childList: !0,
 		subtree: !0
 	}), window.setTimeout(() => r?.disconnect(), 1e4));
 	let i = !1;
 	return () => {
-		i || (i = !0, window.clearInterval(n), r?.disconnect(), (on = Math.max(0, on - 1)) === 0 && nr());
+		i || (i = !0, window.clearInterval(n), r?.disconnect(), (sn = Math.max(0, sn - 1)) === 0 && rr());
 	};
 }
-function nr() {
-	for (let [, e] of W) try {
+function rr() {
+	for (let [, e] of U) try {
 		e.remove();
 	} catch {}
-	W.clear();
+	U.clear();
 	try {
-		document.getElementById(tn)?.remove();
+		document.getElementById(nn)?.remove();
 	} catch {}
 }
 // dashboard/src/ambient-live.ts
-function rr(e) {
+function ir(e) {
 	if (!e) return !1;
 	if (e.media_type === "video") return !0;
 	let t = e.url.toLowerCase().split("?")[0];
 	return t.endsWith(".mp4") || t.endsWith(".webm");
 }
-function ir(e, t, n, r, i) {
-	return !e || !t || n || i || !rr(e) ? !1 : !r.has(e.url);
+function ar(e, t, n, r, i) {
+	return !e || !t || n || i || !ir(e) ? !1 : !r.has(e.url);
 }
-function ar(e) {
-	let t = e.filter((e) => !rr(e));
+function or(e) {
+	let t = e.filter((e) => !ir(e));
 	return t.length ? t : e;
 }
-function or(e, t, n) {
+function sr(e, t, n) {
 	if (n) return .72;
 	let r = Math.min(.95, Math.max(.08, e));
 	if (t < 5) return r;
 	let i = Math.max(r, .62), a = Math.min(1, (t - 5) / 10);
 	return Number((r + (i - r) * a).toFixed(2));
 }
-// dashboard/src/ambient-live-icons.ts
-function sr(e, t) {
-	if (!t) return "";
-	let n = (e ?? "").trim().toLowerCase();
-	return n === "sunny" || n === "clear" ? "live-icon icon-live-spin" : n === "rainy" || n === "pouring" || n === "snowy-rainy" ? "live-icon icon-live-rain" : n === "snowy" || n === "hail" ? "live-icon icon-live-snow" : n === "lightning" || n === "lightning-rainy" ? "live-icon icon-live-storm" : n === "windy" || n === "windy-variant" ? "live-icon icon-live-wind" : n === "cloudy" || n === "partlycloudy" || n === "fog" ? "live-icon icon-live-drift" : "live-icon icon-live-breathe";
-}
-function K(e, t) {
-	if (!t) return "";
-	switch (e) {
-		case "energy": return "live-icon icon-live-spark";
-		case "light": return "live-icon icon-live-breathe";
-		case "media": return "live-icon icon-live-beat";
-		case "warn": return "live-icon icon-live-warn";
-	}
+function G(e, t) {
+	return "";
 }
 // dashboard/src/qr-encoder.ts
 var cr = {
@@ -826,19 +814,19 @@ var cr = {
 	8: 34236,
 	9: 39577,
 	10: 42195
-}, q = /* @__PURE__ */ new Uint8Array(512), dr = /* @__PURE__ */ new Uint8Array(256);
+}, K = /* @__PURE__ */ new Uint8Array(512), dr = /* @__PURE__ */ new Uint8Array(256);
 {
 	let e = 1;
-	for (let t = 0; t < 255; t++) q[t] = e, dr[e] = t, (e <<= 1) & 256 && (e ^= 285);
-	for (let e = 255; e < 512; e++) q[e] = q[e - 255];
+	for (let t = 0; t < 255; t++) K[t] = e, dr[e] = t, (e <<= 1) & 256 && (e ^= 285);
+	for (let e = 255; e < 512; e++) K[e] = K[e - 255];
 }
 function ei(e, t) {
-	return e === 0 || t === 0 ? 0 : q[dr[e] + dr[t]];
+	return e === 0 || t === 0 ? 0 : K[dr[e] + dr[t]];
 }
 function ti(e) {
 	let t = new Uint8Array([1]);
 	for (let n = 0; n < e; n++) {
-		let e = new Uint8Array(t.length + 1), r = q[n];
+		let e = new Uint8Array(t.length + 1), r = K[n];
 		for (let n = 0; n < t.length; n++) e[n] ^= t[n], e[n + 1] ^= ei(t[n], r);
 		t = e;
 	}
@@ -987,7 +975,7 @@ function ui(e) {
 	return `data:image/svg+xml;utf8,${encodeURIComponent(d)}`;
 }
 // dashboard/src/ambient-scenarios.ts
-var J = [
+var q = [
 	"ambient",
 	"media",
 	"morning",
@@ -1013,25 +1001,25 @@ function na(e) {
 	let t = Math.max(0, Math.floor(e || 0)), n = Math.floor(t / 3600), r = Math.floor(t % 3600 / 60), i = t % 60, a = (e) => String(e).padStart(2, "0");
 	return n > 0 ? `${n}:${a(r)}:${a(i)}` : `${a(r)}:${a(i)}`;
 }
-var ra = /* @__PURE__ */ new Map();
-function ia(e) {
+var J = /* @__PURE__ */ new Map();
+function ra(e) {
 	if (!e || !/^https?:\/\//i.test(e)) return "";
-	let t = ra.get(e);
+	let t = J.get(e);
 	if (t) return t;
 	try {
 		let t = ui(e);
-		return t ? (ra.size > 40 && ra.clear(), ra.set(e, t), t) : "";
+		return t ? (J.size > 40 && J.clear(), J.set(e, t), t) : "";
 	} catch {
 		return "";
 	}
 }
-function aa(e, t) {
+function ia(e, t) {
 	let n = e.attributes ?? {}, r = typeof n.paused_at == "string" && n.paused_at || typeof n.media_position_updated_at == "string" && n.media_position_updated_at || e.last_changed || e.last_updated;
 	if (!r) return !0;
 	let i = Date.parse(r);
 	return Number.isNaN(i) ? !0 : t - i <= ta;
 }
-function oa(e, t) {
+function aa(e, t) {
 	let n = t.attributes ?? {}, r = String(n.media_title ?? n.friendly_name ?? e), i = typeof n.media_artist == "string" ? n.media_artist.trim() : "", a = [
 		typeof n.media_series_title == "string" ? n.media_series_title.trim() : typeof n.series_title == "string" ? n.series_title.trim() : "",
 		i,
@@ -1051,7 +1039,7 @@ function oa(e, t) {
 		durationSec: o
 	};
 }
-function sa(e, t, n = [], r = Date.now()) {
+function oa(e, t, n = [], r = Date.now()) {
 	let i = /* @__PURE__ */ new Set(), a = [];
 	for (let e of [...n, ...t]) {
 		let t = typeof e == "string" ? e.trim() : "";
@@ -1062,16 +1050,16 @@ function sa(e, t, n = [], r = Date.now()) {
 	for (let t of a) {
 		let n = e.states[t];
 		if (n) {
-			if (n.state === "playing") return oa(t, n);
-			n.state === "paused" && !o && aa(n, r) && (o = {
+			if (n.state === "playing") return aa(t, n);
+			n.state === "paused" && !o && ia(n, r) && (o = {
 				id: t,
 				st: n
 			});
 		}
 	}
-	return o ? oa(o.id, o.st) : null;
+	return o ? aa(o.id, o.st) : null;
 }
-function ca(e, t = []) {
+function sa(e, t = []) {
 	if (!e?.states) return [];
 	let n = new Set(t.map((e) => e.toLowerCase()));
 	return Object.entries(e.states).filter(([t, r]) => !(!t.startsWith("light.") || r.state !== "on" || n.has(t.toLowerCase()) || function(e, t) {
@@ -1079,7 +1067,7 @@ function ca(e, t = []) {
 		return !!(n?.hidden || n?.hidden_by);
 	}(e, t) || t.endsWith("_all") || t.includes("_segment_"))).map(([e, t]) => typeof t.attributes?.friendly_name == "string" ? t.attributes.friendly_name : e.replace("light.", ""));
 }
-var la = [
+var ca = [
 	"restmüll",
 	"restmuell",
 	"gelber sack",
@@ -1098,15 +1086,15 @@ var la = [
 	"waste",
 	"recycling"
 ];
-function ua(e) {
+function la(e) {
 	let t = e.trim().toLowerCase();
-	return la.some((e) => t.includes(e));
+	return ca.some((e) => t.includes(e));
 }
-function da(e, t) {
+function ua(e, t) {
 	let n = new Date(e);
 	return n.getFullYear() === t.getFullYear() && n.getMonth() === t.getMonth() && n.getDate() === t.getDate();
 }
-function eo(e, t = !1, n = !1) {
+function da(e, t = !1, n = !1) {
 	let r = e.trim();
 	if (!r) return {
 		label: "",
@@ -1136,7 +1124,7 @@ function eo(e, t = !1, n = !1) {
 		sortMs: 2 ** 53 - 1
 	};
 }
-function to(e, t, n = /* @__PURE__ */ new Date(), r = !1) {
+function eo(e, t, n = /* @__PURE__ */ new Date(), r = !1) {
 	if (!e?.states || !t.length) return [];
 	let i = new Date(n);
 	i.setDate(n.getDate() + 1);
@@ -1144,10 +1132,10 @@ function to(e, t, n = /* @__PURE__ */ new Date(), r = !1) {
 	for (let s of t) {
 		let t = e.states[s], c = t?.attributes?.message;
 		if (!t || t.state === "unknown" || t.state === "unavailable" || typeof c != "string" || !c.trim()) continue;
-		let l = c.trim(), { label: u, isAllDay: d, sortMs: f } = eo(typeof t.attributes?.start_time == "string" ? t.attributes.start_time : "", !!t.attributes?.all_day, r), p = ua(l);
-		if (p && f !== 2 ** 53 - 1 && da(f, n) && a >= 9) continue;
+		let l = c.trim(), { label: u, isAllDay: d, sortMs: f } = da(typeof t.attributes?.start_time == "string" ? t.attributes.start_time : "", !!t.attributes?.all_day, r), p = la(l);
+		if (p && f !== 2 ** 53 - 1 && ua(f, n) && a >= 9) continue;
 		let m = [typeof t.attributes?.description == "string" ? t.attributes.description.trim() : "", typeof t.attributes?.location == "string" ? t.attributes.location.trim() : ""].filter(Boolean).join(" · "), h = d ? r ? "KALENDER • GANZTÄGIG" : "CALENDAR • ALL DAY" : r ? "KALENDER" : "CALENDAR", g = [u || s.replace("calendar.", ""), m].filter(Boolean).join(" · "), _ = "oklch(0.76 0.14 295)";
-		p && f !== 2 ** 53 - 1 && da(f, n) && a < 9 ? (h = r ? "HEUTE FRÜH • ABFUHR" : "TODAY MORNING • PICKUP", g = r ? `Abholung heute Morgen · ${u}` : `Pickup this morning · ${u}`, _ = "oklch(0.72 0.18 45)") : p && f !== 2 ** 53 - 1 && da(f, i) && a >= 17 && (h = r ? "MORGEN FRÜH • ABFUHR" : "TOMORROW • PICKUP", g = r ? `Tonne rausstellen · ${u}` : `Put bin out · ${u}`, _ = "oklch(0.76 0.16 55)"), o.push({
+		p && f !== 2 ** 53 - 1 && ua(f, n) && a < 9 ? (h = r ? "HEUTE FRÜH • ABFUHR" : "TODAY MORNING • PICKUP", g = r ? `Abholung heute Morgen · ${u}` : `Pickup this morning · ${u}`, _ = "oklch(0.72 0.18 45)") : p && f !== 2 ** 53 - 1 && ua(f, i) && a >= 17 && (h = r ? "MORGEN FRÜH • ABFUHR" : "TOMORROW • PICKUP", g = r ? `Tonne rausstellen · ${u}` : `Put bin out · ${u}`, _ = "oklch(0.76 0.16 55)"), o.push({
 			category: h,
 			icon: "📅",
 			title: l,
@@ -1159,8 +1147,8 @@ function to(e, t, n = /* @__PURE__ */ new Date(), r = !1) {
 	}
 	return o.sort((e, t) => e.isAllDay === t.isAllDay ? e.sortMs - t.sortMs : e.isAllDay ? 1 : -1), o;
 }
-function no(e) {
-	return e.manual && e.manual !== "auto" && J.includes(e.manual) ? {
+function to(e) {
+	return e.manual && e.manual !== "auto" && q.includes(e.manual) ? {
 		scenario: e.manual,
 		isAuto: !1
 	} : e.hasWarning ? {
@@ -1184,7 +1172,7 @@ function no(e) {
 	};
 }
 // dashboard/src/ambient-snapshot.ts
-var ro = "faserf-ha-offline-change", io = "HA restarting / unreachable (last state)", Y = [
+var no = "faserf-ha-offline-change", ro = "HA restarting / unreachable (last state)", Y = [
 	{
 		url: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1920&q=85",
 		title: "Yosemite Valley Mist",
@@ -1257,7 +1245,7 @@ var ro = "faserf-ha-offline-change", io = "HA restarting / unreachable (last sta
 		source: "Curated 4K",
 		media_type: "image"
 	}
-], ao = {
+], io = {
 	sunny: [
 		"☀️",
 		"Sonnig",
@@ -1334,7 +1322,7 @@ var ro = "faserf-ha-offline-change", io = "HA restarting / unreachable (last sta
 		"Windy"
 	]
 };
-function oo(e) {
+function ao(e) {
 	let t = (e ?? "").trim().toLowerCase();
 	return !t || t.startsWith("de");
 }
@@ -1343,14 +1331,14 @@ function X(e, t) {
 	let n = e.states[t];
 	return n && n.state !== "unknown" && n.state !== "unavailable" ? n.state : void 0;
 }
-function so(e, t) {
+function oo(e, t) {
 	let n = X(e, t)?.toLowerCase();
 	return n === "on" || n === "true" || n === "yes";
 }
-function co(e, t) {
+function so(e, t) {
 	return e?.connected === !1 || t?.__faserfHaOffline === !0;
 }
-function lo(e = "") {
+function co(e = "") {
 	if (!e) return !1;
 	try {
 		return new URLSearchParams(e).has("kiosk");
@@ -1358,13 +1346,13 @@ function lo(e = "") {
 		return e.includes("kiosk");
 	}
 }
-function uo(e, t, n) {
+function lo(e, t, n) {
 	if (n && n !== "auto") return n;
 	let r = X(t, e.mode_helper_entity);
 	if (r && r !== "auto") return r;
 	if (e.mode && e.mode !== "auto") return e.mode;
 }
-function es(e, t, n) {
+function uo(e, t, n) {
 	if (!t || !e?.states) return { hasWarning: !1 };
 	let r = e.states[t];
 	if (!r || r.state === "unknown" || r.state === "unavailable") return { hasWarning: !1 };
@@ -1392,14 +1380,14 @@ function es(e, t, n) {
 		hasWarning: !0
 	};
 }
-function ts(e) {
+function es(e) {
 	return e?.length ? e.map((e) => typeof e == "string" ? {
 		url: e,
 		title: "",
 		source: ""
 	} : e).filter((e) => !!e.url) : [];
 }
-function ns(e, t, n, r) {
+function ts(e, t, n, r) {
 	let i = /* @__PURE__ */ new Set(), a = [], o = (e) => {
 		let t = e?.url?.trim();
 		t && !i.has(t) && (i.add(t), a.push({
@@ -1407,7 +1395,7 @@ function ns(e, t, n, r) {
 			url: t
 		}));
 	};
-	for (let t of ts(e)) o(t);
+	for (let t of es(e)) o(t);
 	t && o({
 		url: t,
 		title: "",
@@ -1418,9 +1406,9 @@ function ns(e, t, n, r) {
 	if (a.length < 2) for (let e of Y) o(e);
 	return a.length > 0 ? a : Y;
 }
-function rs(e, t, n, r, i = []) {
-	let a = oo(e.locale ?? t?.language), o = sa(t, e.media_entities ?? [], i, n.getTime()), { warning: s, hasWarning: c } = es(t, e.warning_entity, a), l = e.power_entity ?? e.energy_entity, u = X(t, l), d = l ? String(t?.states[l]?.attributes?.unit_of_measurement ?? "W") : "W", f = u !== void 0 && !Number.isNaN(Number(u)) ? Math.round(Number(u)) : null, { scenario: p, isAuto: m } = no({
-		manual: uo(e, t, r),
+function ns(e, t, n, r, i = []) {
+	let a = ao(e.locale ?? t?.language), o = oa(t, e.media_entities ?? [], i, n.getTime()), { warning: s, hasWarning: c } = uo(t, e.warning_entity, a), l = e.power_entity ?? e.energy_entity, u = X(t, l), d = l ? String(t?.states[l]?.attributes?.unit_of_measurement ?? "W") : "W", f = u !== void 0 && !Number.isNaN(Number(u)) ? Math.round(Number(u)) : null, { scenario: p, isAuto: m } = to({
+		manual: lo(e, t, r),
 		hasMedia: o !== null,
 		hasWarning: c,
 		hour: n.getHours(),
@@ -1428,7 +1416,7 @@ function rs(e, t, n, r, i = []) {
 	}), h = e.weather_entity ? t?.states[e.weather_entity] : void 0, g;
 	if (h && h.state !== "unknown" && h.state !== "unavailable") {
 		let [t, n] = function(e, t) {
-			let n = e ? ao[e] : void 0;
+			let n = e ? io[e] : void 0;
 			return n ? [n[0], t ? n[1] : n[2]] : ["🌤️", e ?? ""];
 		}(h.state, a), r = e.location_label ?? (typeof h.attributes?.friendly_name == "string" ? h.attributes.friendly_name : "");
 		g = {
@@ -1440,7 +1428,7 @@ function rs(e, t, n, r, i = []) {
 			locationLabel: r
 		};
 	}
-	let _ = e.rain_entity ?? e.precipitation_entity, v = X(t, _), y = _ ? String(t?.states[_]?.attributes?.unit_of_measurement ?? "%") : "%", b = e.commute_entity ?? e.transit_entities?.[0], x = X(t, b)?.trim(), S = b ? String(t?.states[b]?.attributes?.unit_of_measurement ?? "").trim() : "", C = so(t, e.commute_delay_entity), w = so(t, e.commute_cancel_entity), T = e.commute_label?.trim() || (a ? "Pendeln" : "Commute"), E;
+	let _ = e.rain_entity ?? e.precipitation_entity, v = X(t, _), y = _ ? String(t?.states[_]?.attributes?.unit_of_measurement ?? "%") : "%", b = e.commute_entity ?? e.transit_entities?.[0], x = X(t, b)?.trim(), S = b ? String(t?.states[b]?.attributes?.unit_of_measurement ?? "").trim() : "", C = oo(t, e.commute_delay_entity), w = oo(t, e.commute_cancel_entity), T = e.commute_label?.trim() || (a ? "Pendeln" : "Commute"), E;
 	if (x !== void 0 || C || w) {
 		let e = x ? /^-?\d+([.,]\d+)?$/.test(x) ? Number(x.replace(",", ".")) <= 0 ? a ? `${T} jetzt!` : `${T} now!` : `${T} in ${Math.round(Number(x.replace(",", ".")))} ${S || "min"}` : `${T} ${x}` : w ? a ? `${T}: Ausfall` : `${T}: Cancelled` : a ? `${T}: Verspätung` : `${T}: Delayed`;
 		E = {
@@ -1451,7 +1439,7 @@ function rs(e, t, n, r, i = []) {
 			cancelled: w
 		};
 	}
-	let D = to(t, e.calendar_entities ?? [], n, a), O = D[0], k = ca(t, e.excluded_lights ?? []);
+	let D = eo(t, e.calendar_entities ?? [], n, a), O = D[0], k = sa(t, e.excluded_lights ?? []);
 	return {
 		weather: g,
 		rain: v === void 0 ? void 0 : {
@@ -1479,7 +1467,7 @@ function rs(e, t, n, r, i = []) {
 		updatedAt: n.getTime()
 	};
 }
-function is(e, t, n, r) {
+function rs(e, t, n, r) {
 	let i = [];
 	if (e.hasWarning && e.warning && i.push({
 		category: n ? "WETTERWARNUNG" : "WEATHER WARNING",
@@ -1514,7 +1502,7 @@ function is(e, t, n, r) {
 		accent_hex: "oklch(0.75 0.14 235)"
 	}), i;
 }
-function as(e, t, n) {
+function is(e, t, n) {
 	let r = [];
 	if (n.showSmarthome) {
 		if (e.energy) {
@@ -1538,8 +1526,8 @@ function as(e, t, n) {
 	};
 }
 // dashboard/src/ambient-render.ts
-function os(e, t = !1, n = !1) {
-	let r = e.state === "paused", i = r ? t ? "Pausiert" : "Paused" : t ? "Wiedergabe" : "Playing", a = e.durationSec > 0 || e.progressPct > 0, o = K("media", n && !r);
+function as(e, t = !1, n = !1) {
+	let r = e.state === "paused", i = r ? t ? "Pausiert" : "Paused" : t ? "Wiedergabe" : "Playing", a = e.durationSec > 0 || e.progressPct > 0, o = G("media", n && !r);
 	return F`
     <div class="media-hero ${r ? "is-paused" : "is-playing"}">
       ${e.picture ? F`<img class="media-art" src=${e.picture} alt=${e.title} />` : L}
@@ -1569,18 +1557,18 @@ function os(e, t = !1, n = !1) {
     </div>
   `;
 }
-function ss(e, t, n = !1) {
+function os(e, t, n = !1) {
 	let r = e.energy ? e.energy.watts !== null && e.energy.unit === "W" ? `${e.energy.watts} W` : `${e.energy.value} ${e.energy.unit}`.trim() : "—", i = t ? e.lightsCount === 1 ? "aktive Lampe" : "aktive Lampen" : e.lightsCount === 1 ? "active light" : "active lights";
 	return F`
     <div class="energy-grid">
       <div class="card" style="border-color:rgba(52,211,153,.45)">
-        <div class="cat" style="color:var(--ambient-ok)"><span class=${K("energy", n)}>⚡</span> ${t ? "ENERGIE LIVE" : "ENERGY LIVE"}</div>
+        <div class="cat" style="color:var(--ambient-ok)"><span class=${G("energy", n)}>⚡</span> ${t ? "ENERGIE LIVE" : "ENERGY LIVE"}</div>
         <div class="power-big">${r}</div>
         <div class="csub">${e.lightsCount} ${i}</div>
       </div>
       <div class="card" style="border-color:rgba(251,191,36,.4)">
         <div class="cat" style="color:var(--ambient-warn)">
-          <span class=${K("light", n)}>💡</span> ${t ? "AKTIVE LICHTER & GERÄTE" : "ACTIVE LIGHTS & DEVICES"}
+          <span class=${G("light", n)}>💡</span> ${t ? "AKTIVE LICHTER & GERÄTE" : "ACTIVE LIGHTS & DEVICES"}
         </div>
         <div class="list-pills">
           ${e.activeLights.length ? e.activeLights.slice(0, 10).map((e) => F`<span class="chip">${e}</span>`) : F`<span class="csub">
@@ -1591,7 +1579,7 @@ function ss(e, t, n = !1) {
     </div>
   `;
 }
-function cs(e) {
+function ss(e) {
 	let { snap: t, showMedia: n, payload: r, cards: i } = e, a = r?.commute_status || t.commute?.formatted, o = t.alerts?.[0];
 	return F`
     ${o ? F`
@@ -1608,31 +1596,34 @@ function cs(e) {
               ${n && t.media ? F`<div class="pill media">🎵 ${t.media.title}</div>` : L}
             </div>
           ` : n && t.media ? F`<div class="mid"><div class="pill media">🎵 ${t.media.title}</div></div>` : L}
-    <div class="insights ${t.scenario === "news" ? "wide" : ""}">
-      ${i.map((e) => {
-		let t = ia(e.qr_url);
+    <div class="insights ${e.hasPinnedAlert && i.length > 1 ? "split" : ""}">
+      ${i.map((t, n) => {
+		let r = ra(t.qr_url), a = t.triage_tier === "urgent" || t.triage_tier === "critical" || t.kind === "camera_alert", o = typeof t.live_card?.progress == "number" ? Math.max(0, Math.min(100, t.live_card.progress)) : null;
 		return F`
-          <div class="card" style=${`border-color:${e.accent_hex || "var(--ambient-accent)"}`}>
+          <div class="card ${a ? "urgent" : ""}" style=${`border-color:${t.accent_hex || "rgba(255,255,255,0.16)"}`}>
             <div class="card-row">
+              ${t.image_url ? F`<img class="snap-thumb" src=${t.image_url} alt=${t.title} />` : L}
               <div class="card-body">
-                <div class="cat" style=${`color:${e.accent_hex || "var(--ambient-accent)"}`}>
-                  ${e.icon || "✨"} ${e.category}
+                <div class="cat" style=${`color:${t.accent_hex || "var(--ambient-accent)"}`}>
+                  ${t.icon || "✨"} ${t.category}${t.live_card?.eta_text ? ` · ${t.live_card.eta_text}` : ""}
                 </div>
-                <div class="ctitle">${e.title}</div>
-                <div class="csub">${e.subtitle}</div>
+                <div class="ctitle">${t.title}</div>
+                <div class="csub">${t.subtitle}</div>
+                ${n === i.length - 1 && (e.rotationCount ?? 0) > 1 ? F`<div class="rot-dots">${Array.from({ length: Math.min(7, e.rotationCount) }, (t, n) => F`<span class="rot-dot ${n === (e.rotationIndex ?? 0) % Math.min(7, e.rotationCount) ? "active" : ""}"></span>`)}</div>` : L}
               </div>
-              ${t ? F`<div class="qr-box">
-                    <img class="qr-img" src=${t} alt="QR" />
-                    <span class="qr-lbl">Scan</span>
+              ${r ? F`<div class="qr-box">
+                    <img class="qr-img" src=${r} alt="QR" />
+                    <span class="qr-lbl">${t.qr_caption || "Scan"}</span>
                   </div>` : L}
             </div>
+            ${o === null ? L : F`<div class="live-track"><div class="live-fill" style=${`width:${o}%;background:${t.accent_hex || "var(--ambient-accent)"}`}></div></div>`}
           </div>
         `;
 	})}
     </div>
   `;
 }
-function ls(e) {
+function cs(e) {
 	let { snap: t, isDe: n, offline: r, hhmm: i, sec: a, showSeconds: o, dateStr: s, showWeather: c, hourly: l, payload: u } = e, d = t.isAuto ? "AUTO" : n ? "MANUELL" : "MANUAL", f = e.spatialMode ?? "subtle";
 	return F`
     <div class="stage" data-spatial=${f} style=${f === "off" ? "" : `--spatial-intensity:${e.spatialIntensity ?? 1}`}>
@@ -1668,7 +1659,7 @@ function ls(e) {
 	}(t.scenario, n)}
               </span>
               ${r ? F`<span class="offline-pill" role="status" aria-live="polite">
-                    <span class="offline-dot"></span>${n ? "HA startet neu / nicht erreichbar (letzter Stand)" : io}
+                    <span class="offline-dot"></span>${n ? "HA startet neu / nicht erreichbar (letzter Stand)" : ro}
                   </span>` : L}
             </div>
             ${t.scenario === "night-clock" ? L : F`
@@ -1683,7 +1674,7 @@ function ls(e) {
           ${c && t.weather ? F`
                 <div class="weather">
                   <div class="w-main">
-                    <span class=${sr(t.weather.condition ?? t.weather.state, !!e.liveVideoUrl)}>${t.weather.icon}</span>
+                    <span class=${t.weather.condition ?? t.weather.state, e.liveVideoUrl, ""}>${t.weather.icon}</span>
                     ${t.weather.temp === void 0 ? u?.weather_formatted || t.weather.label || "—" : `${t.weather.temp}°C`}
                   </div>
                   <div class="w-sub">
@@ -1695,7 +1686,7 @@ function ls(e) {
                   </div>
                   <div class="chips">
                     ${l.map((e) => F`<span class="chip">${e.time} ${e.icon} ${e.temp}</span>`)}
-                    ${t.hasWarning && t.warning ? F`<span class="chip warn"><span class=${K("warn", !!e.liveVideoUrl)}>⚠️</span> ${t.warning}</span>` : L}
+                    ${t.hasWarning && t.warning ? F`<span class="chip warn"><span class=${G("warn", !!e.liveVideoUrl)}>⚠️</span> ${t.warning}</span>` : L}
                   </div>
                 </div>
               ` : L}
@@ -1706,7 +1697,7 @@ function ls(e) {
                 <div class="clock hero">${i}</div>
                 <div class="date">${s}</div>
               </div>
-            ` : t.scenario === "media" && t.media ? os(t.media, n, !!e.liveVideoUrl) : t.scenario === "energy" ? ss(t, n, !!e.liveVideoUrl) : cs(e)}
+            ` : t.scenario === "media" && t.media ? as(t.media, n, !!e.liveVideoUrl) : t.scenario === "energy" ? os(t, n, !!e.liveVideoUrl) : ss(e)}
 
         <div class="bottom">
           <div class="kpi-groups">
@@ -1720,13 +1711,13 @@ function ls(e) {
   `;
 }
 // dashboard/src/ambient-spatial.ts
-var us = "faserf-spatial-depth-change", ds = .55;
-function ec(e) {
+var ls = "faserf-spatial-depth-change", us = .55;
+function ds(e) {
 	let t = typeof e == "string" ? e.trim().toLowerCase() : "";
 	return t === "off" || t === "none" || t === "false" || t === "0" ? "off" : t === "cinema" || t === "cinematic" || t === "high" || t === "strong" ? "cinema" : "subtle";
 }
-function tc(e) {
-	let t = ec(e.bridge?.mode ?? e.configuredMode);
+function ec(e) {
+	let t = ds(e.bridge?.mode ?? e.configuredMode);
 	if (t === "off" || e.reducedMotion || e.scenario === "night-clock" || e.bridge?.nightFlat) return {
 		mode: "off",
 		intensity: 0
@@ -1736,14 +1727,14 @@ function tc(e) {
 		mode: "off",
 		intensity: 0
 	};
-	let a = i >= .85 ? 1 : (i - ds) / .29999999999999993;
+	let a = i >= .85 ? 1 : (i - us) / .29999999999999993;
 	return {
 		mode: t,
 		intensity: Number(a.toFixed(3))
 	};
 }
 // dashboard/src/ambient-spatial-styles.ts
-var nc = o`
+var tc = o`
   .stage[data-spatial="subtle"] {
     --sp-amp: var(--spatial-intensity, 1);
     --sp-sway: calc(1.5deg * var(--sp-amp));
@@ -1899,7 +1890,7 @@ var nc = o`
       transform: none !important;
     }
   }
-`, rc = o`
+`, nc = o`
   :host {
     display: block;
     color: var(--ambient-fg, oklch(0.985 0.005 250));
@@ -1950,24 +1941,7 @@ var nc = o`
   .bg.show { opacity: 1; }
   .bg-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; transition: opacity 1.2s ease-in-out; }
   .bg.kb { animation: kb 34s linear infinite alternate; }
-  .live-icon { display: inline-block; transform-origin: center; will-change: transform, opacity; }
-  @media (prefers-reduced-motion: no-preference) {
-    .icon-live-spin { animation: icon-spin 18s linear infinite; } .icon-live-rain { animation: icon-rain 1.8s ease-in-out infinite; }
-    .icon-live-snow { animation: icon-snow 3.6s ease-in-out infinite; } .icon-live-storm { animation: icon-storm 2.4s steps(1, end) infinite; }
-    .icon-live-wind { animation: icon-wind 2.2s ease-in-out infinite; } .icon-live-drift { animation: icon-drift 5.5s ease-in-out infinite; }
-    .icon-live-spark { animation: icon-spark 2.1s ease-in-out infinite; } .icon-live-breathe { animation: icon-breathe 3.4s ease-in-out infinite; }
-    .icon-live-beat { animation: icon-beat 1.5s ease-in-out infinite; } .icon-live-warn { animation: icon-warn 1.4s ease-in-out infinite; }
-  }
-  @keyframes icon-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-  @keyframes icon-rain { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
-  @keyframes icon-snow { 0%, 100% { transform: translate(-2px, 0); } 50% { transform: translate(2px, 2px); } }
-  @keyframes icon-storm { 0%, 82%, 100% { opacity: 1; } 86%, 93% { opacity: 0.5; } 90% { opacity: 1; } }
-  @keyframes icon-wind { 0%, 100% { transform: translateX(0) rotate(0deg); } 50% { transform: translateX(3px) rotate(6deg); } }
-  @keyframes icon-drift { 0%, 100% { transform: translateX(-2px); } 50% { transform: translateX(2px); } }
-  @keyframes icon-spark { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.72; transform: scale(1.12); } }
-  @keyframes icon-breathe { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.68; transform: scale(1.06); } }
-  @keyframes icon-beat { 0%, 100% { transform: scale(1); } 30% { transform: scale(1.12); } 60% { transform: scale(0.96); } }
-  @keyframes icon-warn { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+  .live-icon { display: inline-block; }
   .bg.dim-art {
     filter: blur(8px) brightness(0.58) saturate(1.15);
     transform: scale(1.06);
@@ -2152,20 +2126,29 @@ var nc = o`
   }
   .insights {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.15rem;
+    grid-template-columns: minmax(0, 760px);
+    gap: 1rem;
     margin-top: auto;
-    margin-bottom: 0.4rem;
+    margin-bottom: 0.45rem;
   }
-  .insights.wide { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .insights.split { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); }
   .card {
-    background: linear-gradient(145deg, rgba(15, 23, 42, 0.58), rgba(11, 17, 32, 0.44));
-    backdrop-filter: blur(18px) saturate(1.15);
-    border: 1.2px solid rgba(56, 189, 248, 0.36);
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(155deg, rgba(15, 23, 42, 0.66), rgba(11, 17, 32, 0.52));
+    backdrop-filter: blur(20px) saturate(1.3);
+    border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: 20px;
     padding: 1.05rem 1.35rem;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.14);
   }
+  .card.urgent { background: linear-gradient(155deg, rgba(69, 10, 10, 0.68), rgba(28, 12, 18, 0.56)); border-color: rgba(248, 113, 113, 0.52); }
+  .snap-thumb { width: 92px; height: 68px; border-radius: 10px; object-fit: cover; flex-shrink: 0; border: 1px solid rgba(255, 255, 255, 0.18); }
+  .live-track { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255, 255, 255, 0.1); }
+  .live-fill { height: 100%; background: var(--ambient-accent); transition: width 0.6s ease; }
+  .rot-dots { display: flex; gap: 5px; margin-top: 0.45rem; align-items: center; }
+  .rot-dot { width: 5px; height: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.28); }
+  .rot-dot.active { width: 14px; background: var(--ambient-accent); }
   .card-row {
     display: flex;
     align-items: center;
@@ -2404,21 +2387,38 @@ function Z(e, t, n, r) {
 	return i > 3 && a && Object.defineProperty(t, n, a), a;
 }
 // dashboard/src/ambient-card.ts
-var ic, ac = "smarthome_tv_ambient_v1", oc = "faserf-ambient-ready", Q = (ic = class extends V {
+var rc, ic = "smarthome_tv_ambient_v1", ac = "faserf-ambient-ready", Q = (rc = class extends B {
 	constructor(...e) {
-		super(...e), this.panel = !1, this._cfg = {}, this._settings = {}, this._now = /* @__PURE__ */ new Date(), this._offline = !1, this._bgIdx = 0, this._showingA = !0, this._urlA = Y[0].url, this._urlB = "", this._deckIdx = 0, this._secKpiPage = 0, this._shift = {
+		super(...e), this.panel = !1, this._cfg = {}, this._settings = {}, this._now = /* @__PURE__ */ new Date(), this._offline = !1, this._bgIdx = 0, this._showingA = !0, this._urlA = Y[0].url, this._urlB = "", this._deckIdx = 0, this._shift = {
 			x: 0,
 			y: 0
-		}, this._integrationMediaEntities = [], this._snapshotWallpapers = [], this._timers = [], this._loadedOnce = !1, this._legacyPayloadUnsupported = !1, this._loadedWallpapers = /* @__PURE__ */ new Set(), this._failedVideoUrls = /* @__PURE__ */ new Set(), this._sessionStartedMs = Date.now(), this._wallpaperReady = !1, this._readyDispatched = !1, this._onOfflineChange = (e) => {
+		}, this._integrationMediaEntities = [], this._snapshotWallpapers = [], this._manualPauseUntilMs = 0, this._timers = [], this._loadedOnce = !1, this._legacyPayloadUnsupported = !1, this._loadedWallpapers = /* @__PURE__ */ new Set(), this._failedVideoUrls = /* @__PURE__ */ new Set(), this._sessionStartedMs = Date.now(), this._wallpaperReady = !1, this._readyDispatched = !1, this._onOfflineChange = (e) => {
 			let t = e.detail;
-			this._offline = t?.offline ?? co(this.hass, window);
+			this._offline = t?.offline ?? so(this.hass, window);
 		}, this._onSpatialChange = (e) => {
 			let t = e.detail;
 			this._spatialBridge = t ?? window.__faserfSpatialDepth;
+		}, this._onStepEvent = (e) => {
+			let t = e.detail?.dir ?? 1;
+			this._stepSpotlight(t);
+		}, this._onKeyDown = (e) => {
+			if (e.key === "ArrowRight") e.preventDefault(), this._stepSpotlight(1);
+			else if (e.key === "ArrowLeft") e.preventDefault(), this._stepSpotlight(-1);
+			else if (e.key === "Enter") {
+				let t = this._serverSnapshot?.spotlight_stage?.primary_card;
+				t?.id && (t.kind === "notification" || t.kind === "camera_alert") && (e.preventDefault(), this.hass?.callWS({
+					type: "smarthome_launcher/ambient_action",
+					action: "dismiss",
+					id: t.id
+				}));
+			}
 		}, this._onCycle = (e) => {
-			let t = e.detail?.dir ?? 1, n = this._manualScenario && J.includes(this._manualScenario) ? J.indexOf(this._manualScenario) : -1;
-			this._manualScenario = J[(n + t + J.length) % J.length];
+			let t = e.detail?.dir ?? 1, n = this._manualScenario && q.includes(this._manualScenario) ? q.indexOf(this._manualScenario) : -1;
+			this._manualScenario = q[(n + t + q.length) % q.length];
 		};
+	}
+	_stepSpotlight(e) {
+		this._deckIdx = Math.max(0, this._deckIdx + e), this._manualPauseUntilMs = Date.now() + 2e4;
 	}
 	setConfig(e) {
 		this._cfg = { ...e ?? {} }, this._bgIdx = 0;
@@ -2429,13 +2429,11 @@ var ic, ac = "smarthome_tv_ambient_v1", oc = "faserf-ambient-ready", Q = (ic = c
 		return this._isKiosk() ? 10 : 6;
 	}
 	connectedCallback() {
-		super.connectedCallback(), this._offline = co(this.hass, window), this._hydrateCache(), this._syncKioskClass(), this._shouldHideChrome() && (this._releaseChrome = tr(document)), window.addEventListener(ro, this._onOfflineChange), window.addEventListener(us, this._onSpatialChange), window.__faserfSpatialDepth && (this._spatialBridge = window.__faserfSpatialDepth), window.addEventListener("smarthome-tv-cycle-scenario", this._onCycle), window.addEventListener("hermes-tv-cycle-scenario", this._onCycle), this._timers.push(window.setInterval(() => {
+		super.connectedCallback(), this._offline = so(this.hass, window), this._hydrateCache(), this._syncKioskClass(), this._shouldHideChrome() && (this._releaseChrome = nr(document)), window.addEventListener(no, this._onOfflineChange), window.addEventListener(ls, this._onSpatialChange), window.__faserfSpatialDepth && (this._spatialBridge = window.__faserfSpatialDepth), window.addEventListener("smarthome-tv-cycle-scenario", this._onCycle), window.addEventListener("hermes-tv-cycle-scenario", this._onCycle), window.addEventListener("faserf-ambient-step", this._onStepEvent), window.addEventListener("keydown", this._onKeyDown), this._timers.push(window.setInterval(() => {
 			this._now = /* @__PURE__ */ new Date();
 		}, 1e3), window.setInterval(() => {
-			this._deckIdx += 2;
-		}, 28e3), window.setInterval(() => {
-			this._secKpiPage += 1;
-		}, 15e3), window.setInterval(() => {
+			Date.now() < this._manualPauseUntilMs || (this._deckIdx += 1);
+		}, 18e3), window.setInterval(() => {
 			(this._payload?.settings?.oled_shift ?? !0) && (this._shift = {
 				x: Math.round((Math.random() - .5) * 10),
 				y: Math.round((Math.random() - .5) * 6)
@@ -2443,31 +2441,31 @@ var ic, ac = "smarthome_tv_ambient_v1", oc = "faserf-ambient-ready", Q = (ic = c
 		}, 6e4)), this._resetDynamicTimers(), this._ensureWallpaperLoaded(this._urlA), this.hass && !this._loadedOnce && this._fetchPayload();
 	}
 	disconnectedCallback() {
-		super.disconnectedCallback(), window.removeEventListener(ro, this._onOfflineChange), window.removeEventListener(us, this._onSpatialChange), window.removeEventListener("smarthome-tv-cycle-scenario", this._onCycle), window.removeEventListener("hermes-tv-cycle-scenario", this._onCycle), this._timers.forEach((e) => window.clearInterval(e)), this._timers = [], this._clearDynamicTimers(), this._releaseChrome?.(), this._releaseChrome = void 0;
+		super.disconnectedCallback(), window.removeEventListener(no, this._onOfflineChange), window.removeEventListener(ls, this._onSpatialChange), window.removeEventListener("smarthome-tv-cycle-scenario", this._onCycle), window.removeEventListener("hermes-tv-cycle-scenario", this._onCycle), window.removeEventListener("faserf-ambient-step", this._onStepEvent), window.removeEventListener("keydown", this._onKeyDown), this._timers.forEach((e) => window.clearInterval(e)), this._timers = [], this._clearDynamicTimers(), this._releaseChrome?.(), this._releaseChrome = void 0;
 	}
 	updated(e) {
-		super.updated(e), this._syncKioskClass(), e.has("hass") && this.hass && !this._loadedOnce && !this._isOffline() && this._fetchPayload(), e.has("panel") && (this._shouldHideChrome() && !this._releaseChrome ? this._releaseChrome = tr(document) : !this._shouldHideChrome() && this._releaseChrome && (this._releaseChrome(), this._releaseChrome = void 0));
+		super.updated(e), this._syncKioskClass(), e.has("hass") && this.hass && !this._loadedOnce && !this._isOffline() && this._fetchPayload(), e.has("panel") && (this._shouldHideChrome() && !this._releaseChrome ? this._releaseChrome = nr(document) : !this._shouldHideChrome() && this._releaseChrome && (this._releaseChrome(), this._releaseChrome = void 0));
 		let t = this._showingA ? this._urlA : this._urlB;
 		t && this._ensureWallpaperLoaded(t), this._maybeMarkReady();
 	}
 	willUpdate(e) {
 		super.willUpdate(e);
 		let t = !this._isOffline() && this.hass ? this.hass : void 0;
-		(t || !this._lastSnapshot) && (this._lastSnapshot = rs(this._cfg, t, this._now, this._manualScenario, this._integrationMediaEntities), t && this._persistCache());
+		(t || !this._lastSnapshot) && (this._lastSnapshot = ns(this._cfg, t, this._now, this._manualScenario, this._integrationMediaEntities), t && this._persistCache());
 	}
 	_isKiosk() {
 		let e = typeof window < "u" ? window.location?.search ?? "" : "";
-		return this.panel || lo(e) || ln(this);
+		return this.panel || co(e) || un(this);
 	}
 	_shouldHideChrome() {
-		return !G(typeof window < "u" ? window.location?.search ?? "" : "") && this._isKiosk();
+		return !W(typeof window < "u" ? window.location?.search ?? "" : "") && this._isKiosk();
 	}
 	_syncKioskClass() {
-		let e = this._isKiosk() && !G(window.location?.search ?? "");
+		let e = this._isKiosk() && !W(window.location?.search ?? "");
 		this.classList.toggle("kiosk", e);
 	}
 	_isOffline() {
-		return this._offline || co(this.hass, window);
+		return this._offline || so(this.hass, window);
 	}
 	_dimOpacity() {
 		if (this._cfg.dim_level !== void 0) {
@@ -2477,8 +2475,8 @@ var ic, ac = "smarthome_tv_ambient_v1", oc = "faserf-ambient-ready", Q = (ic = c
 		return this._settings.dim_level === void 0 ? this._payload?.settings?.dim_percent === void 0 ? .14 : Math.min(.65, Math.max(.08, this._payload.settings.dim_percent / 100)) * .42 : Math.min(.95, Math.max(0, Number(this._settings.dim_level) || 0));
 	}
 	_pool() {
-		let e = ns(this._cfg.wallpapers, this._settings.custom_url, this._snapshotWallpapers, this._payload?.wallpapers);
-		return this._isLiveTimedOut() || this._settings.wallpaper_type !== "live" ? ar(e) : e;
+		let e = ts(this._cfg.wallpapers, this._settings.custom_url, this._snapshotWallpapers, this._payload?.wallpapers);
+		return this._isLiveTimedOut() || this._settings.wallpaper_type !== "live" ? or(e) : e;
 	}
 	_isLiveTimedOut() {
 		let e = Number(this._settings.live_wallpaper_timeout_minutes ?? 15);
@@ -2513,7 +2511,7 @@ var ic, ac = "smarthome_tv_ambient_v1", oc = "faserf-ambient-ready", Q = (ic = c
 		t.onload = n, t.onerror = n, t.src = e, t.complete && n();
 	}
 	_maybeMarkReady() {
-		!this._readyDispatched && this._wallpaperReady && this._lastSnapshot && (this._readyDispatched = !0, typeof window < "u" && (window.__faserfAmbientReady = !0, window.dispatchEvent(new CustomEvent(oc, { detail: {
+		!this._readyDispatched && this._wallpaperReady && this._lastSnapshot && (this._readyDispatched = !0, typeof window < "u" && (window.__faserfAmbientReady = !0, window.dispatchEvent(new CustomEvent(ac, { detail: {
 			scenario: this._lastSnapshot.scenario,
 			hasMedia: !!this._lastSnapshot.media
 		} }))));
@@ -2527,7 +2525,7 @@ var ic, ac = "smarthome_tv_ambient_v1", oc = "faserf-ambient-ready", Q = (ic = c
 	}
 	_hydrateCache() {
 		try {
-			let e = window.localStorage.getItem(ac);
+			let e = window.localStorage.getItem(ic);
 			if (!e) return;
 			let t = JSON.parse(e);
 			t.settings && (this._settings = t.settings), t.payload?.ok && (this._payload = t.payload, t.payload.wallpapers?.[0]?.url && (this._urlA = t.payload.wallpapers[0].url), t.payload.wallpapers?.[1]?.url && this._preload(t.payload.wallpapers[1].url)), t.snapshot && !this._lastSnapshot && (this._lastSnapshot = t.snapshot), t.snapshotWallpapers?.length && (this._snapshotWallpapers = t.snapshotWallpapers), Array.isArray(t.mediaEntities) && (this._integrationMediaEntities = t.mediaEntities);
@@ -2535,7 +2533,7 @@ var ic, ac = "smarthome_tv_ambient_v1", oc = "faserf-ambient-ready", Q = (ic = c
 	}
 	_persistCache() {
 		try {
-			window.localStorage.setItem(ac, JSON.stringify({
+			window.localStorage.setItem(ic, JSON.stringify({
 				payload: this._payload,
 				settings: this._settings,
 				snapshot: this._lastSnapshot,
@@ -2550,7 +2548,7 @@ var ic, ac = "smarthome_tv_ambient_v1", oc = "faserf-ambient-ready", Q = (ic = c
 		let e = !1;
 		try {
 			let t = await this.hass.callWS({ type: "smarthome_launcher/ambient_snapshot" });
-			t?.ok && (e = !0, t.settings && (this._settings = t.settings, this._integrationMediaEntities = [...t.settings.primary_media_player ? [t.settings.primary_media_player] : [], ...t.settings.linked_media_players ?? []], this._resetDynamicTimers()), t.wallpapers?.length && (this._snapshotWallpapers = t.wallpapers, this._urlA && this._urlA !== Y[0].url || (this._urlA = t.wallpapers[0].url, this._ensureWallpaperLoaded(this._urlA))));
+			t?.ok && (e = !0, this._serverSnapshot = t, t.settings && (this._settings = t.settings, this._integrationMediaEntities = [...t.settings.primary_media_player ? [t.settings.primary_media_player] : [], ...t.settings.linked_media_players ?? []], this._resetDynamicTimers()), t.wallpapers?.length && (this._snapshotWallpapers = t.wallpapers, this._urlA && this._urlA !== Y[0].url || (this._urlA = t.wallpapers[0].url, this._ensureWallpaperLoaded(this._urlA))));
 		} catch {}
 		if (!e) try {
 			let e = await this.hass.callWS({ type: "smarthome_launcher/ambient_config" });
@@ -2569,18 +2567,18 @@ var ic, ac = "smarthome_tv_ambient_v1", oc = "faserf-ambient-ready", Q = (ic = c
 		this._persistCache();
 	}
 	render() {
-		let e = this._cfg.locale || this.hass?.language || (typeof navigator < "u" ? navigator.language : "") || "de", t = oo(e), n = (this._cfg.time_format ?? this._settings.time_format) === "12h", r = this._lastSnapshot ?? rs(this._cfg, this.hass, this._now, this._manualScenario, this._integrationMediaEntities), i = this._cfg.show_seconds ?? this._settings.show_seconds ?? this._payload?.settings?.show_seconds ?? !1, a = this._settings.show_weather ?? this._payload?.settings?.show_weather ?? !0, o = this._settings.show_energy ?? this._payload?.settings?.show_smarthome ?? !0, s = this._settings.show_media ?? this._payload?.settings?.show_media ?? !0, c = this._settings.energy_saver ?? this._payload?.settings?.energy_saver ?? !0, l = this._pool(), u = l[this._bgIdx % l.length], d = (Date.now() - this._sessionStartedMs) / 6e4, f = typeof document < "u" && document.hidden, p = ir(u, this._settings.wallpaper_type === "live", this._isLiveTimedOut(), this._failedVideoUrls, f), m = !c && !p && (this._payload?.settings?.ken_burns ?? !0) && r.scenario !== "night-clock", h = r.media?.backdrop || r.media?.picture, g = r.scenario === "media" && !!h, _ = is(r, this._payload, t, this._cfg.commute_label), v = r.scenario === "news" ? 3 : 2, y = Array.from({ length: Math.min(v, _.length) }, (e, t) => _[(this._deckIdx + t) % _.length]), { pinned: b, secondary: x } = as(r, this._payload, {
+		let e = this._cfg.locale || this.hass?.language || (typeof navigator < "u" ? navigator.language : "") || "de", t = ao(e), n = (this._cfg.time_format ?? this._settings.time_format) === "12h", r = this._lastSnapshot ?? ns(this._cfg, this.hass, this._now, this._manualScenario, this._integrationMediaEntities), i = this._cfg.show_seconds ?? this._settings.show_seconds ?? this._payload?.settings?.show_seconds ?? !1, a = this._settings.show_weather ?? this._payload?.settings?.show_weather ?? !0, o = this._settings.show_energy ?? this._payload?.settings?.show_smarthome ?? !0, s = this._settings.show_media ?? this._payload?.settings?.show_media ?? !0, c = this._settings.energy_saver ?? this._payload?.settings?.energy_saver ?? !0, l = this._pool(), u = l[this._bgIdx % l.length], d = (Date.now() - this._sessionStartedMs) / 6e4, f = typeof document < "u" && document.hidden, p = ar(u, this._settings.wallpaper_type === "live", this._isLiveTimedOut(), this._failedVideoUrls, f), m = !c && !p && (this._payload?.settings?.ken_burns ?? !0) && r.scenario !== "night-clock", h = r.media?.backdrop || r.media?.picture, g = r.scenario === "media" && !!h, _ = this._serverSnapshot?.spotlight_stage, v = _?.items?.length ? _.items : rs(r, this._payload, t, this._cfg.commute_label), y = !!_?.has_pinned_alert, b = y ? _?.primary_card ?? v[0] : void 0, x = b ? v.filter((e) => e.id !== b.id && e.title !== b.title) : v, S = x.length > 0 ? this._deckIdx % x.length : 0, C = b ? x.length > 0 ? [b, x[S]] : [b] : x.length > 0 ? [x[S]] : [], { pinned: w, secondary: T } = is(r, this._payload, {
 			showSmarthome: o,
 			showMedia: s,
 			isDe: t
-		}), S = Math.max(1, Math.ceil(x.length / 3)), C = x.slice(this._secKpiPage % S * 3, this._secKpiPage % S * 3 + 3), w = or(this._dimOpacity(), d, r.scenario === "night-clock"), T = typeof window < "u" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches, E = tc({
+		}), E = _?.status_pills?.length ? _.status_pills : [...w, ...T].slice(0, 3), D = sr(this._dimOpacity(), d, r.scenario === "night-clock"), O = typeof window < "u" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches, k = ec({
 			configuredMode: this._cfg.spatial_depth_mode ?? this._settings.spatial_depth_mode ?? this._payload?.settings?.spatial_depth_mode,
 			bridge: this._spatialBridge,
 			scenario: r.scenario,
-			dimOpacity: w,
-			reducedMotion: T
+			dimOpacity: D,
+			reducedMotion: O
 		});
-		return ls({
+		return cs({
 			snap: r,
 			isDe: t,
 			offline: this._isOffline(),
@@ -2603,7 +2601,7 @@ var ic, ac = "smarthome_tv_ambient_v1", oc = "faserf-ambient-ready", Q = (ic = c
 			}),
 			showWeather: a,
 			showMedia: s,
-			bgA: g ? h : rr(u) ? u.poster_url || Y[0].url : this._urlA,
+			bgA: g ? h : ir(u) ? u.poster_url || Y[0].url : this._urlA,
 			bgB: g ? h : this._urlB,
 			showingA: this._showingA,
 			liveVideoUrl: p ? u?.url : void 0,
@@ -2613,31 +2611,34 @@ var ic, ac = "smarthome_tv_ambient_v1", oc = "faserf-ambient-ready", Q = (ic = c
 			},
 			kb: m,
 			useMediaBg: g,
-			dimOpacity: w,
+			dimOpacity: D,
 			shift: this._shift,
 			payload: this._payload,
-			cards: y,
-			pinned: b,
-			secSlice: C,
+			cards: C,
+			hasPinnedAlert: y,
+			rotationCount: x.length,
+			rotationIndex: S,
+			pinned: E.slice(0, 3),
+			secSlice: [],
 			creditText: [
 				u?.reason,
 				u?.title,
 				u?.source
 			].filter(Boolean).join(" • "),
 			hourly: (this._payload?.hourly_forecast ?? []).slice(0, r.scenario === "morning" ? 5 : 4),
-			spatialMode: E.mode,
-			spatialIntensity: E.intensity
+			spatialMode: k.mode,
+			spatialIntensity: k.intensity
 		});
 	}
-}, ic.styles = [rc, nc], ic);
-Z([H({ attribute: !1 })], Q.prototype, "hass", void 0), Z([H({
+}, rc.styles = [nc, tc], rc);
+Z([V({ attribute: !1 })], Q.prototype, "hass", void 0), Z([V({
 	type: Boolean,
 	reflect: !0
-})], Q.prototype, "panel", void 0), Z([U()], Q.prototype, "_cfg", void 0), Z([U()], Q.prototype, "_settings", void 0), Z([U()], Q.prototype, "_payload", void 0), Z([U()], Q.prototype, "_now", void 0), Z([U()], Q.prototype, "_offline", void 0), Z([U()], Q.prototype, "_bgIdx", void 0), Z([U()], Q.prototype, "_showingA", void 0), Z([U()], Q.prototype, "_urlA", void 0), Z([U()], Q.prototype, "_urlB", void 0), Z([U()], Q.prototype, "_deckIdx", void 0), Z([U()], Q.prototype, "_secKpiPage", void 0), Z([U()], Q.prototype, "_shift", void 0), Z([U()], Q.prototype, "_manualScenario", void 0), Z([U()], Q.prototype, "_integrationMediaEntities", void 0), Z([U()], Q.prototype, "_snapshotWallpapers", void 0), Z([U()], Q.prototype, "_spatialBridge", void 0), Q = Z([ut("smarthome-launcher-ambient-card")], Q);
-var sc = class extends Q {};
-typeof customElements < "u" && !customElements.get("hermes-tv-ambient-card") && customElements.define("hermes-tv-ambient-card", sc);
+})], Q.prototype, "panel", void 0), Z([H()], Q.prototype, "_cfg", void 0), Z([H()], Q.prototype, "_settings", void 0), Z([H()], Q.prototype, "_payload", void 0), Z([H()], Q.prototype, "_now", void 0), Z([H()], Q.prototype, "_offline", void 0), Z([H()], Q.prototype, "_bgIdx", void 0), Z([H()], Q.prototype, "_showingA", void 0), Z([H()], Q.prototype, "_urlA", void 0), Z([H()], Q.prototype, "_urlB", void 0), Z([H()], Q.prototype, "_deckIdx", void 0), Z([H()], Q.prototype, "_shift", void 0), Z([H()], Q.prototype, "_manualScenario", void 0), Z([H()], Q.prototype, "_integrationMediaEntities", void 0), Z([H()], Q.prototype, "_snapshotWallpapers", void 0), Z([H()], Q.prototype, "_serverSnapshot", void 0), Z([H()], Q.prototype, "_spatialBridge", void 0), Z([H()], Q.prototype, "_manualPauseUntilMs", void 0), Q = Z([dt("smarthome-launcher-ambient-card")], Q);
+var oc = class extends Q {};
+typeof customElements < "u" && !customElements.get("hermes-tv-ambient-card") && customElements.define("hermes-tv-ambient-card", oc);
 // dashboard/src/remote-card.ts
-var cc = class extends V {
+var sc = class extends B {
 	constructor(...e) {
 		super(...e), this._cfg = { remote_entity: "" };
 	}
@@ -2696,7 +2697,7 @@ var cc = class extends V {
       </div>
     `;
 	}
-}, $ = (cc.styles = o`
+}, $ = (sc.styles = o`
     :host {
       display: block;
     }
@@ -2745,8 +2746,8 @@ var cc = class extends V {
       border-color: transparent;
       font-weight: 700;
     }
-  `, cc);
-Z([H({ attribute: !1 })], $.prototype, "hass", void 0), Z([U()], $.prototype, "_cfg", void 0), $ = Z([ut("smarthome-launcher-remote-card")], $), window.customCards = window.customCards || [], window.customCards.push({
+  `, sc);
+Z([V({ attribute: !1 })], $.prototype, "hass", void 0), Z([H()], $.prototype, "_cfg", void 0), $ = Z([dt("smarthome-launcher-remote-card")], $), window.customCards = window.customCards || [], window.customCards.push({
 	type: "smarthome-launcher-ambient-card",
 	name: "Smart Home Launcher Ambient Card",
 	description: "Generic 10-foot ambient kiosk card with configurable entities and scenarios."
@@ -2755,4 +2756,4 @@ Z([H({ attribute: !1 })], $.prototype, "hass", void 0), Z([U()], $.prototype, "_
 	name: "Smart Home Launcher Remote Card",
 	description: "Responsive D-Pad, media, volume, and app launcher remote card."
 });
-export { sc as HermesTvAmbientCard, Q as SmartHomeLauncherAmbientCard, $ as SmartHomeLauncherRemoteCard };
+export { oc as HermesTvAmbientCard, Q as SmartHomeLauncherAmbientCard, $ as SmartHomeLauncherRemoteCard };

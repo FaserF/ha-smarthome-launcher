@@ -66,12 +66,28 @@ export interface AmbientWallpaper {
 }
 
 export interface AmbientInsightCard {
+  id?: string;
+  kind?: string;
+  triage_tier?: string;
   category: string;
   icon?: string;
   title: string;
   subtitle: string;
   accent_hex?: string;
   qr_url?: string;
+  qr_caption?: string;
+  image_url?: string;
+  camera_entity_id?: string;
+  dwell_multiplier?: number;
+  live_card?: { progress?: number | null; eta_text?: string; status_text?: string } | null;
+}
+
+export interface AmbientSpotlightStage {
+  primary_card: AmbientInsightCard | null;
+  secondary_card: AmbientInsightCard | null;
+  items: AmbientInsightCard[];
+  status_pills: string[];
+  has_pinned_alert: boolean;
 }
 
 export interface AmbientHourlyForecast {
@@ -142,6 +158,9 @@ export interface AmbientServerSnapshot {
     active_lights: string[];
   };
   media: AmbientServerMedia | null;
+  active_notices?: Array<Record<string, unknown>>;
+  appliances?: Array<Record<string, unknown>>;
+  spotlight_stage?: AmbientSpotlightStage;
   insights: AmbientInsightCard[];
   kpis: string[];
   wallpapers: AmbientWallpaper[];
