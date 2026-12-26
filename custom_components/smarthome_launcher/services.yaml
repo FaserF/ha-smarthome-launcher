@@ -2,509 +2,275 @@ adb_command:
   name: ADB / APK command
   description: Send a named remote key natively (zero ADB) or execute a shell command inside the installed SmartHome Launcher APK via Companion. Home Assistant never opens an external ADB socket.
   fields:
-    entry_id:
-      name: Device entry ID
-      selector:
-        text:
-    command:
-      name: Command
-      required: true
-      selector:
-        text:
+    entry_id: { name: Device entry ID, selector: { text: } }
+    command: { name: Command, required: true, selector: { text: } }
 download:
   name: Download file from device
   description: Download a file from the device via the SmartHome Launcher APK Companion API into an allowed Home Assistant directory.
   fields:
-    entry_id:
-      name: Device entry ID
-      selector:
-        text:
-    device_path:
-      name: Device path
-      required: true
-      selector:
-        text:
-    ha_path:
-      name: Home Assistant path
-      required: true
-      selector:
-        text:
+    entry_id: { name: Device entry ID, selector: { text: } }
+    device_path: { name: Device path, required: true, selector: { text: } }
+    ha_path: { name: Home Assistant path, required: true, selector: { text: } }
 upload:
   name: Upload file to device
   description: Upload a file from an allowed Home Assistant directory to the device via the SmartHome Launcher APK Companion API.
   fields:
-    entry_id:
-      name: Device entry ID
-      selector:
-        text:
-    device_path:
-      name: Device path
-      required: true
-      selector:
-        text:
-    ha_path:
-      name: Home Assistant path
-      required: true
-      selector:
-        text:
+    entry_id: { name: Device entry ID, selector: { text: } }
+    device_path: { name: Device path, required: true, selector: { text: } }
+    ha_path: { name: Home Assistant path, required: true, selector: { text: } }
 learn_sendevent:
   name: Learn sendevent
   description: Capture a short getevent burst on-device via the SmartHome Launcher APK ephemeral 15s self-ADB and fire smarthome_launcher_learn_sendevent.
   fields:
-    entry_id:
-      name: Device entry ID
-      selector:
-        text:
-    duration_s:
-      name: Capture duration (seconds)
-      default: 8
-      selector:
-        number:
-          min: 2
-          max: 15
+    entry_id: { name: Device entry ID, selector: { text: } }
+    duration_s: { name: Capture duration (seconds), default: 8, selector: { number: { min: 2, max: 15 } } }
 launch_app:
   name: Launch app
-  description: Launch an installed application by package name.
+  description: Launch an installed application by package name (Android) or executable/app target (Windows).
   fields:
-    entry_id:
-      name: Device entry ID
-      selector:
-        text:
-    package:
-      name: Package name
-      required: true
-      selector:
-        text:
+    entry_id: { name: Device entry ID, selector: { text: } }
+    package: { name: Package name, selector: { text: } }
+    target: { name: App or executable target, selector: { text: } }
 stop_process:
   name: Stop process
   description: Force-stop a running application via Companion.
   fields:
-    entry_id:
-      name: Device entry ID
-      selector:
-        text:
-    package:
-      name: Package name
-      required: true
-      selector:
-        text:
+    entry_id: { name: Device entry ID, selector: { text: } }
+    package: { name: Package name, required: true, selector: { text: } }
 install_apk:
   name: Install APK
   description: Install an APK or split-APK bundle from a path/URL. Requires privileged actions enabled.
   fields:
-    entry_id:
-      name: Device entry ID
-      selector:
-        text:
-    path:
-      name: Path or URL
-      required: true
-      selector:
-        text:
+    entry_id: { name: Device entry ID, selector: { text: } }
+    path: { name: Path or URL, required: true, selector: { text: } }
 uninstall_app:
   name: Uninstall app
   description: Uninstall an app package. Requires privileged actions enabled.
   fields:
-    entry_id:
-      name: Device entry ID
-      selector:
-        text:
-    package:
-      name: Package name
-      required: true
-      selector:
-        text:
+    entry_id: { name: Device entry ID, selector: { text: } }
+    package: { name: Package name, required: true, selector: { text: } }
 set_tweak:
   name: Set tweak
   description: Apply a supported Companion tweak (private_dns, animation_scale, clear_caches).
   fields:
-    entry_id:
-      name: Device entry ID
-      selector:
-        text:
-    key:
-      name: Tweak key
-      required: true
-      selector:
-        text:
-    value:
-      name: Value
-      required: true
-      selector:
-        object:
+    entry_id: { name: Device entry ID, selector: { text: } }
+    key: { name: Tweak key, required: true, selector: { text: } }
+    value: { name: Value, required: true, selector: { object: } }
 debloat_package:
   name: Debloat package
   description: Disable or re-enable a package via safe debloat. Requires privileged actions enabled.
   fields:
-    entry_id:
-      name: Device entry ID
-      selector:
-        text:
-    package:
-      name: Package name
-      required: true
-      selector:
-        text:
-    undo:
-      name: Undo (re-enable)
-      default: false
-      selector:
-        boolean:
+    entry_id: { name: Device entry ID, selector: { text: } }
+    package: { name: Package name, required: true, selector: { text: } }
+    undo: { name: Undo (re-enable), default: false, selector: { boolean: } }
 open_camera:
   name: Open camera
   description: Open a Home Assistant camera overlay on the launcher screen.
   fields:
-    entry_id:
-      name: Device entry ID
-      selector:
-        text:
-    camera_entity_id:
-      name: Camera entity
-      required: true
-      selector:
-        entity:
-          domain: camera
-    title:
-      name: Title
-      selector:
-        text:
+    entry_id: { name: Device entry ID, selector: { text: } }
+    camera_entity_id: { name: Camera entity, required: true, selector: { entity: { domain: camera } } }
+    title: { name: Title, selector: { text: } }
 send_notification:
   name: Send notification
   description: Send a rich floating overlay notification to the launcher.
   fields:
-    entry_id:
-      name: Device entry ID
-      selector:
-        text:
-    title:
-      name: Title
-      selector:
-        text:
-    message:
-      name: Message
-      required: true
-      selector:
-        text:
-    image:
-      name: Image URL
-      selector:
-        text:
-    timeout:
-      name: Timeout (seconds)
-      selector:
-        number:
-          min: 0
-          max: 120
-    persistent:
-      name: Persistent
-      default: false
-      selector:
-        boolean:
-    actions:
-      name: Actions
-      selector:
-        object:
+    entry_id: { name: Device entry ID, selector: { text: } }
+    title: { name: Title, selector: { text: } }
+    message: { name: Message, required: true, selector: { text: } }
+    image: { name: Image URL, selector: { text: } }
+    timeout: { name: Timeout (seconds), selector: { number: { min: 0, max: 120 } } }
+    persistent: { name: Persistent, default: false, selector: { boolean: } }
+    actions: { name: Actions, selector: { object: } }
 send_text:
   name: Send text
   description: Inject text into the focused input field.
   fields:
-    entry_id:
-      name: Device entry ID
-      selector:
-        text:
-    text:
-      name: Text
-      required: true
-      selector:
-        text:
+    entry_id: { name: Device entry ID, selector: { text: } }
+    text: { name: Text, required: true, selector: { text: } }
 send_pointer:
   name: Send pointer
   description: Send a pointer tap or swipe event via Companion.
   fields:
-    entry_id:
-      name: Device entry ID
-      selector:
-        text:
-    payload:
-      name: Payload
-      required: true
-      selector:
-        object:
+    entry_id: { name: Device entry ID, selector: { text: } }
+    payload: { name: Payload, required: true, selector: { object: } }
 push_wallpapers:
   name: Push wallpapers
   description: Push a list of wallpaper image URLs to the launcher.
   fields:
-    entry_id:
-      name: Device entry ID
-      selector:
-        text:
-    photos:
-      name: Photo URLs
-      required: true
-      selector:
-        object:
-    replace:
-      name: Replace existing list
-      default: true
-      selector:
-        boolean:
+    entry_id: { name: Device entry ID, selector: { text: } }
+    photos: { name: Photo URLs, required: true, selector: { object: } }
+    replace: { name: Replace existing list, default: true, selector: { boolean: } }
 sync_settings:
   name: Sync settings
   description: Persist and push a secret-redacted settings patch to the launcher.
   fields:
-    entry_id:
-      name: Device entry ID
-      selector:
-        text:
-    patch:
-      name: Settings patch
-      required: true
-      selector:
-        object:
+    entry_id: { name: Device entry ID, selector: { text: } }
+    patch: { name: Settings patch, required: true, selector: { object: } }
 backup_config:
   name: Backup configuration
   description: Trigger a local configuration backup export.
   fields:
-    entry_id:
-      name: Device entry ID
-      selector:
-        text:
+    entry_id: { name: Device entry ID, selector: { text: } }
 restore_config:
   name: Restore configuration
   description: Trigger a configuration backup restore.
   fields:
-    entry_id:
-      name: Device entry ID
-      selector:
-        text:
-    payload:
-      name: Restore payload
-      required: true
-      selector:
-        object:
+    entry_id: { name: Device entry ID, selector: { text: } }
+    payload: { name: Restore payload, required: true, selector: { object: } }
 get_briefing_context:
   name: Get briefing context
   description: Build a generic HA-native briefing context from configured entities.
   fields:
-    entry_id:
-      name: Device entry ID
-      selector:
-        text:
+    entry_id: { name: Device entry ID, selector: { text: } }
+run_powershell:
+  name: Run PowerShell command
+  description: Execute a PowerShell command on a Windows Desktop Companion v2 device (Tier 2 gated).
+  fields:
+    entry_id: { name: Device entry ID, selector: { text: } }
+    command: { name: PowerShell command, required: true, selector: { text: } }
+    timeout_seconds: { name: Timeout (seconds), default: 30, selector: { number: { min: 1, max: 600 } } }
+    telegram_approved: { name: Telegram approved, default: false, selector: { boolean: } }
+run_shell:
+  name: Run shell command
+  description: Execute a shell or PowerShell command on a Desktop Companion v2 device (Tier 2 gated).
+  fields:
+    entry_id: { name: Device entry ID, selector: { text: } }
+    command: { name: Command, required: true, selector: { text: } }
+    shell: { name: Shell, default: shell, selector: { select: { options: [shell, powershell] } } }
+    timeout_seconds: { name: Timeout (seconds), default: 30, selector: { number: { min: 1, max: 600 } } }
+    telegram_approved: { name: Telegram approved, default: false, selector: { boolean: } }
+window_action:
+  name: Window action
+  description: List, focus, move, resize, minimize, maximize, or close desktop windows.
+  fields:
+    entry_id: { name: Device entry ID, selector: { text: } }
+    action: { name: Action, required: true, selector: { select: { options: [list, focus, minimize, maximize, restore, close, move, resize] } } }
+    target: { name: Window ID or title, selector: { text: } }
+    x: { name: X coordinate, selector: { number: { mode: box } } }
+    y: { name: Y coordinate, selector: { number: { mode: box } } }
+    width: { name: Width, selector: { number: { min: 1, mode: box } } }
+    height: { name: Height, selector: { number: { min: 1, mode: box } } }
+process_action:
+  name: Process action
+  description: List running processes or terminate a process by PID (kill is Tier 2 gated).
+  fields:
+    entry_id: { name: Device entry ID, selector: { text: } }
+    action: { name: Action, required: true, selector: { select: { options: [list, kill] } } }
+    pid: { name: Process ID, selector: { number: { min: 0, mode: box } } }
+    force: { name: Force terminate, default: false, selector: { boolean: } }
+    telegram_approved: { name: Telegram approved, default: false, selector: { boolean: } }
+file_list:
+  name: List remote files
+  description: List directory contents on a Desktop Companion v2 device.
+  fields:
+    entry_id: { name: Device entry ID, selector: { text: } }
+    path: { name: Path, required: true, selector: { text: } }
+file_read:
+  name: Read remote file
+  description: Read a text file from an allowed path on a Desktop Companion v2 device.
+  fields:
+    entry_id: { name: Device entry ID, selector: { text: } }
+    path: { name: Path, required: true, selector: { text: } }
+file_write:
+  name: Write remote file
+  description: Write content to an allowed path on a Desktop Companion v2 device (Tier 2 gated).
+  fields:
+    entry_id: { name: Device entry ID, selector: { text: } }
+    path: { name: Path, required: true, selector: { text: } }
+    content: { name: Content, required: true, selector: { text: { multiline: true } } }
+    overwrite: { name: Overwrite existing file, default: true, selector: { boolean: } }
+    telegram_approved: { name: Telegram approved, default: false, selector: { boolean: } }
+send_input:
+  name: Send desktop input
+  description: Forward mouse, keyboard, or shortcut input events to a Desktop Companion v2 device.
+  fields:
+    entry_id: { name: Device entry ID, selector: { text: } }
+    action: { name: Input kind, required: true, selector: { select: { options: [click, move, drag, scroll, type, shortcut, key] } } }
+    params: { name: Parameters, selector: { object: } }
+    telegram_approved: { name: Telegram approved, default: false, selector: { boolean: } }
+set_clipboard:
+  name: Set remote clipboard
+  description: Write text to the remote desktop clipboard via Companion v2.
+  fields:
+    entry_id: { name: Device entry ID, selector: { text: } }
+    text: { name: Clipboard text, required: true, selector: { text: { multiline: true } } }
 play_uri:
   name: Play Media Hub URI
   description: Start playback of a track, album, or playlist URI on connected Media Hub instances.
   fields:
-    uri:
-      name: URI
-      required: true
-      selector:
-        text:
+    uri: { name: URI, required: true, selector: { text: } }
 play_deep_link:
   name: Play Media Hub deep link
   description: Trigger playback from a mediahub:// deep link.
   fields:
-    uri:
-      name: Deep link URI
-      required: true
-      selector:
-        text:
+    uri: { name: Deep link URI, required: true, selector: { text: } }
 install_extension:
   name: Install Media Hub extension
   description: Install an extension into Media Hub by ID or URL.
   fields:
-    extension_id:
-      name: Extension ID
-      selector:
-        text:
-    url:
-      name: Extension URL
-      selector:
-        text:
+    extension_id: { name: Extension ID, selector: { text: } }
+    url: { name: Extension URL, selector: { text: } }
 create_together_session:
   name: Create Listen Together room
   description: Create a synchronized listening room on Media Hub.
   fields:
-    name:
-      name: Room name
-      default: Listening Room
-      selector:
-        text:
+    name: { name: Room name, default: Listening Room, selector: { text: } }
 join_together_session:
   name: Join Listen Together room
   description: Join an existing Listen Together room on Media Hub.
   fields:
-    room_id:
-      name: Room ID
-      required: true
-      selector:
-        text:
+    room_id: { name: Room ID, required: true, selector: { text: } }
 transfer_playlist:
   name: Export playlist (M3U)
   description: Export a playlist to M3U via Media Hub.
   fields:
-    name:
-      name: Playlist name
-      default: Exported Playlist
-      selector:
-        text:
-    tracks:
-      name: Tracks
-      selector:
-        object:
+    name: { name: Playlist name, default: Exported Playlist, selector: { text: } }
+    tracks: { name: Tracks, selector: { object: } }
 handoff:
   name: Universal handoff
   description: Dispatch a universal cross-device handoff payload via Media Hub.
   fields:
-    entry_id:
-      name: Media Hub entry ID
-      selector:
-        text:
+    entry_id: { name: Media Hub entry ID, selector: { text: } }
     kind:
       name: Content kind
       required: true
       selector:
         select:
-          options:
-            - music_audio
-            - video_youtube
-            - cinema_video
-            - live_tv
-            - camera_stream
-            - virtual_app
-            - web_url
-            - clipboard_text
-            - shared_file
-            - screen_mirror
-            - voice_call
-            - continuity_camera
-    title:
-      name: Title
-      selector:
-        text:
-    target_ids:
-      name: Target IDs
-      selector:
-        object:
+          options: [music_audio, video_youtube, cinema_video, live_tv, camera_stream, virtual_app, web_url, clipboard_text, shared_file, screen_mirror, voice_call, continuity_camera]
+    title: { name: Title, selector: { text: } }
+    target_ids: { name: Target IDs, selector: { object: } }
     forced_protocol:
       name: Forced protocol
       selector:
         select:
-          options:
-            - faserf_peer
-            - server_relay
-            - google_cast
-            - matter_casting
-            - airplay_2
-            - dlna_upnp
-            - home_assistant
-    item_id:
-      name: Item ID
-      selector:
-        text:
-    video_id:
-      name: Video ID
-      selector:
-        text:
-    stream_url:
-      name: Stream URL
-      selector:
-        text:
-    position_ms:
-      name: Position (ms)
-      selector:
-        number:
-          min: 0
-          mode: box
-    audio_stream_index:
-      name: Audio stream index
-      selector:
-        number:
-          min: 0
-          mode: box
-    subtitle_stream_index:
-      name: Subtitle stream index
-      selector:
-        number:
-          min: 0
-          mode: box
-    virtual_app_id:
-      name: Virtual app ID
-      selector:
-        text:
-    virtual_app_route:
-      name: Virtual app route
-      selector:
-        text:
-    virtual_app_state_json:
-      name: Virtual app state (JSON)
-      selector:
-        text:
-    web_url:
-      name: Web URL
-      selector:
-        text:
-    clipboard_text:
-      name: Clipboard text
-      selector:
-        text:
-    together_room_id:
-      name: Together room ID
-      selector:
-        text:
-    pause_source_on_success:
-      name: Pause source on success
-      default: true
-      selector:
-        boolean:
+          options: [faserf_peer, server_relay, google_cast, matter_casting, airplay_2, dlna_upnp, home_assistant]
+    item_id: { name: Item ID, selector: { text: } }
+    video_id: { name: Video ID, selector: { text: } }
+    stream_url: { name: Stream URL, selector: { text: } }
+    position_ms: { name: Position (ms), selector: { number: { min: 0, mode: box } } }
+    audio_stream_index: { name: Audio stream index, selector: { number: { min: 0, mode: box } } }
+    subtitle_stream_index: { name: Subtitle stream index, selector: { number: { min: 0, mode: box } } }
+    virtual_app_id: { name: Virtual app ID, selector: { text: } }
+    virtual_app_route: { name: Virtual app route, selector: { text: } }
+    virtual_app_state_json: { name: Virtual app state (JSON), selector: { text: } }
+    web_url: { name: Web URL, selector: { text: } }
+    clipboard_text: { name: Clipboard text, selector: { text: } }
+    together_room_id: { name: Together room ID, selector: { text: } }
+    pause_source_on_success: { name: Pause source on success, default: true, selector: { boolean: } }
 handoff_proximity:
   name: Report handoff proximity
   description: Report a room transition to Media Hub for proximity handoff suggestions or auto-switching.
   fields:
-    entry_id:
-      name: Media Hub entry ID
-      selector:
-        text:
-    room:
-      name: Room
-      required: true
-      selector:
-        text:
-    user_id:
-      name: User ID
-      selector:
-        text:
-    person_entity_id:
-      name: Person entity
-      selector:
-        entity:
-          domain: person
-    source_entity_id:
-      name: Source tracker entity
-      selector:
-        entity:
-    previous_room:
-      name: Previous room
-      selector:
-        text:
-    confidence:
-      name: Confidence
-      selector:
-        number:
-          min: 0
-          max: 1
-          step: 0.05
-    source:
-      name: Source
-      selector:
-        text:
-    device_id:
-      name: Device ID
-      selector:
-        text:
-    auto_switch:
-      name: Auto switch
-      selector:
-        boolean:
+    entry_id: { name: Media Hub entry ID, selector: { text: } }
+    room: { name: Room, required: true, selector: { text: } }
+    user_id: { name: User ID, selector: { text: } }
+    person_entity_id: { name: Person entity, selector: { entity: { domain: person } } }
+    source_entity_id: { name: Source tracker entity, selector: { entity: } }
+    previous_room: { name: Previous room, selector: { text: } }
+    confidence: { name: Confidence, selector: { number: { min: 0, max: 1, step: 0.05 } } }
+    source: { name: Source, selector: { text: } }
+    device_id: { name: Device ID, selector: { text: } }
+    auto_switch: { name: Auto switch, selector: { boolean: } }
 check_extension_updates:
   name: Check extension updates
   description: Refresh pending updates for all Media Hub extensions.
@@ -515,34 +281,20 @@ approve_extension_update:
   name: Approve extension update
   description: Approve and apply a pending update for a Media Hub extension.
   fields:
-    extension_id:
-      name: Extension ID
-      required: true
-      selector: { text: }
+    extension_id: { name: Extension ID, required: true, selector: { text: } }
 toggle_extension:
   name: Toggle extension
   description: Enable or disable a Media Hub extension.
   fields:
-    extension_id:
-      name: Extension ID
-      required: true
-      selector: { text: }
-    enabled:
-      name: Enabled
-      required: true
-      selector: { boolean: }
+    extension_id: { name: Extension ID, required: true, selector: { text: } }
+    enabled: { name: Enabled, required: true, selector: { boolean: } }
 uninstall_extension:
   name: Uninstall extension
   description: Uninstall a Media Hub extension.
   fields:
-    extension_id:
-      name: Extension ID
-      required: true
-      selector: { text: }
+    extension_id: { name: Extension ID, required: true, selector: { text: } }
 update_all_device_updates:
   name: Update all device updates
   description: Trigger Update All via Companion on one or all launcher devices.
   fields:
-    entry_id:
-      name: Device entry ID
-      selector: { text: }
+    entry_id: { name: Device entry ID, selector: { text: } }

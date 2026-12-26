@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import uuid
 from typing import Any
 
@@ -13,11 +14,27 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from .briefing import CANONICAL_TOPICS, TOPIC_BADGES, _normalize_du_form
 from .const import (
     DATA_PENDING_NOTIFICATIONS,
+    DEVICE_CLASS_WINDOWS_DESKTOP,
     MAX_NOTIFICATION_MSG_LEN,
     MAX_NOTIFICATION_TITLE_LEN,
 )
 from .entity import SmartHomeLauncherEntity
+from .exceptions import CannotConnect, CommandTimeout
 from .ws_api import async_send_device_command
+
+_LOGGER = logging.getLogger(__name__)
+_WINDOWS_CAPS = frozenset({"remote_agent", "mcp", "windows_remote", "remote_v2"})
+
+
+def _has_windows_remote(coordinator: Any) -> bool:
+    entry = getattr(coordinator, "config_entry", None)
+    data = getattr(coordinator, "data", None)
+    dclass = str(
+        getattr(data, "device_class", None)
+        or (getattr(entry, "data", {}) or {}).get("device_class", "")
+    ).lower()
+    caps = {str(c).lower() for c in (getattr(data, "capabilities", None) or ())}
+    return dclass == DEVICE_CLASS_WINDOWS_DESKTOP or bool(caps & _WINDOWS_CAPS)
 
 TRIAGE_TIERS: tuple[str, ...] = ("silent", "ambient", "normal", "digest", "urgent", "critical")
 DEFAULT_FEEDBACK_ACTIONS: tuple[dict[str, str], ...] = (
@@ -210,6 +227,17 @@ class SmartHomeLauncherNotifyEntity(SmartHomeLauncherEntity, NotifyEntity):
             for action in payload.get("actions", ())
             if isinstance(action, dict) and action.get("id")
         }
+        companion = getattr(getattr(self.coordinator, "hub", None), "companion", None)
+        if companion is not None and _has_windows_remote(self.coordinator):
+            try:
+                await companion.send_notification(
+                    str(title or "Home Assistant"), message
+                )
+                return
+            except (CannotConnect, CommandTimeout) as err:
+                _LOGGER.debug(
+                    "Windows Toast delivery failed, falling back to WS: %s", err
+                )
         async_send_device_command(
             self.hass,
             self.coordinator.data.device_id,

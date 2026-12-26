@@ -16,9 +16,23 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
+from .const import DEVICE_CLASS_WINDOWS_DESKTOP
 from .coordinator import SmartHomeLauncherCoordinator
 from .entity import SmartHomeLauncherEntity
 from .ws_api import async_send_device_command
+
+_WINDOWS_CAPS = frozenset({"remote_agent", "mcp", "windows_remote", "remote_v2"})
+
+
+def _has_windows_remote(coordinator: Any) -> bool:
+    entry = getattr(coordinator, "config_entry", None)
+    data = getattr(coordinator, "data", None)
+    dclass = str(
+        getattr(data, "device_class", None)
+        or (getattr(entry, "data", {}) or {}).get("device_class", "")
+    ).lower()
+    caps = {str(c).lower() for c in (getattr(data, "capabilities", None) or ())}
+    return dclass == DEVICE_CLASS_WINDOWS_DESKTOP or bool(caps & _WINDOWS_CAPS)
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -26,6 +40,24 @@ class LauncherButtonDescription(ButtonEntityDescription):
     """Describes a Smart Home Launcher button."""
 
     press_fn: Callable[[SmartHomeLauncherCoordinator], Awaitable[Any]]
+
+
+async def _noop() -> None:
+    return None
+
+
+async def _ws_noop(coord: SmartHomeLauncherCoordinator, command: str) -> None:
+    async_send_device_command(coord.hass, coord.data.device_id, command, {})
+
+
+async def _win_sys_action(coord: SmartHomeLauncherCoordinator, action: str) -> None:
+    if coord.hub.companion is not None:
+        await coord.hub.companion.system_action(action)
+
+
+async def _win_refresh_screenshot(coord: SmartHomeLauncherCoordinator) -> None:
+    if coord.hub.companion is not None:
+        await coord.hub.companion.fetch_remote_screenshot()
 
 
 BUTTON_DESCRIPTIONS: tuple[LauncherButtonDescription, ...] = (
@@ -94,13 +126,28 @@ BUTTON_DESCRIPTIONS: tuple[LauncherButtonDescription, ...] = (
     ),
 )
 
-
-async def _noop() -> None:
-    return None
-
-
-async def _ws_noop(coord: SmartHomeLauncherCoordinator, command: str) -> None:
-    async_send_device_command(coord.hass, coord.data.device_id, command, {})
+WINDOWS_BUTTON_DESCRIPTIONS: tuple[LauncherButtonDescription, ...] = (
+    LauncherButtonDescription(
+        key="lock_pc",
+        translation_key="lock_pc",
+        press_fn=lambda c: _win_sys_action(c, "lock"),
+    ),
+    LauncherButtonDescription(
+        key="display_off",
+        translation_key="display_off",
+        press_fn=lambda c: _win_sys_action(c, "display_off"),
+    ),
+    LauncherButtonDescription(
+        key="sleep_pc",
+        translation_key="sleep_pc",
+        press_fn=lambda c: _win_sys_action(c, "sleep"),
+    ),
+    LauncherButtonDescription(
+        key="refresh_screenshot",
+        translation_key="refresh_screenshot",
+        press_fn=_win_refresh_screenshot,
+    ),
+)
 
 
 async def async_setup_entry(
@@ -110,10 +157,12 @@ async def async_setup_entry(
 ) -> None:
     """Set up button entities."""
     coord = entry.runtime_data.coordinator
-    if coord is not None:
-        async_add_entities(
-            [LauncherButtonEntity(coord, desc) for desc in BUTTON_DESCRIPTIONS]
-        )
+    if coord is None:
+        return
+    descs = list(BUTTON_DESCRIPTIONS)
+    if _has_windows_remote(coord):
+        descs.extend(WINDOWS_BUTTON_DESCRIPTIONS)
+    async_add_entities([LauncherButtonEntity(coord, desc) for desc in descs])
 
 
 class LauncherButtonEntity(SmartHomeLauncherEntity, ButtonEntity):

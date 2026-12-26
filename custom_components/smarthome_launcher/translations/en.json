@@ -198,6 +198,18 @@
       "ambilight_active": {
         "name": "Ambilight active"
       },
+      "ac_online": {
+        "name": "AC power connected"
+      },
+      "focus_assist_busy": {
+        "name": "Focus assist active"
+      },
+      "mcp_available": {
+        "name": "MCP server available"
+      },
+      "remote_kill_switch": {
+        "name": "Remote kill switch engaged"
+      },
       "update_available": {
         "name": "Update available"
       }
@@ -229,11 +241,26 @@
       },
       "reboot": {
         "name": "Reboot"
+      },
+      "lock_pc": {
+        "name": "Lock PC"
+      },
+      "display_off": {
+        "name": "Turn display off"
+      },
+      "sleep_pc": {
+        "name": "Sleep PC"
+      },
+      "refresh_screenshot": {
+        "name": "Refresh screenshot"
       }
     },
     "camera": {
       "screen": {
         "name": "Screen"
+      },
+      "windows_screen": {
+        "name": "Desktop screen"
       }
     },
     "notify": {
@@ -293,6 +320,18 @@
       },
       "error_count": {
         "name": "Error count"
+      },
+      "battery_percent": {
+        "name": "Battery"
+      },
+      "active_window_title": {
+        "name": "Active window"
+      },
+      "remote_tier2_mode": {
+        "name": "Remote Tier 2 mode"
+      },
+      "mcp_url": {
+        "name": "MCP URL"
       }
     },
     "switch": {
@@ -304,12 +343,63 @@
       },
       "private_dns": {
         "name": "Private DNS"
+      },
+      "remote_agent_enabled": {
+        "name": "Remote agent enabled"
+      },
+      "remote_kill_switch": {
+        "name": "Remote kill switch"
+      },
+      "windows_master_mute": {
+        "name": "Master mute"
       }
     },
     "text": {
       "home_banner": {
         "name": "Home screen banner"
       }
+    }
+  },
+  "services": {
+    "launch_app": {
+      "name": "Launch app",
+      "description": "Launch an installed app by package name (Android) or target (Windows)."
+    },
+    "run_powershell": {
+      "name": "Run PowerShell command",
+      "description": "Execute a PowerShell command on a Windows Desktop Companion v2 device."
+    },
+    "run_shell": {
+      "name": "Run shell command",
+      "description": "Execute a shell or PowerShell command on a Desktop Companion v2 device."
+    },
+    "window_action": {
+      "name": "Window action",
+      "description": "List, focus, move, resize, minimize, maximize, or close desktop windows."
+    },
+    "process_action": {
+      "name": "Process action",
+      "description": "List running processes or terminate a process by PID."
+    },
+    "file_list": {
+      "name": "List remote files",
+      "description": "List directory contents on a Desktop Companion v2 device."
+    },
+    "file_read": {
+      "name": "Read remote file",
+      "description": "Read a text file from an allowed path on a Desktop Companion v2 device."
+    },
+    "file_write": {
+      "name": "Write remote file",
+      "description": "Write content to an allowed path on a Desktop Companion v2 device."
+    },
+    "send_input": {
+      "name": "Send desktop input",
+      "description": "Forward mouse, keyboard, or shortcut input events to a Desktop Companion v2 device."
+    },
+    "set_clipboard": {
+      "name": "Set remote clipboard",
+      "description": "Write text to the remote desktop clipboard."
     }
   }
 }

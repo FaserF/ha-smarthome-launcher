@@ -1,4 +1,4 @@
-"""Remote platform replacing official androidtv_remote."""
+"""Remote platform replacing official androidtv_remote and forwarding desktop input."""
 
 from __future__ import annotations
 
@@ -10,7 +10,51 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
+from .const import DEVICE_CLASS_WINDOWS_DESKTOP
 from .entity import SmartHomeLauncherEntity
+
+_WINDOWS_CAPS = frozenset({"remote_agent", "mcp", "windows_remote", "remote_v2"})
+_INPUT_KINDS = frozenset({"click", "move", "drag", "scroll", "type", "shortcut", "key"})
+
+
+def _has_windows_remote(coordinator: Any) -> bool:
+    entry = getattr(coordinator, "config_entry", None)
+    data = getattr(coordinator, "data", None)
+    dclass = str(
+        getattr(data, "device_class", None)
+        or (getattr(entry, "data", {}) or {}).get("device_class", "")
+    ).lower()
+    caps = {str(c).lower() for c in (getattr(data, "capabilities", None) or ())}
+    return dclass == DEVICE_CLASS_WINDOWS_DESKTOP or bool(caps & _WINDOWS_CAPS)
+
+
+def _parse_input_command(raw: str) -> tuple[str, dict[str, Any]] | None:
+    """Parse prefix commands like click:10,20, shortcut:CTRL+C, type:hi, key:ENTER."""
+    if ":" not in raw:
+        return None
+    kind, arg = raw.split(":", 1)
+    norm = kind.strip().lower()
+    if norm not in _INPUT_KINDS:
+        return None
+    val = arg.strip()
+    if norm in ("click", "move") and "," in val:
+        parts = val.split(",", 1)
+        try:
+            return norm, {"x": int(parts[0]), "y": int(parts[1])}
+        except ValueError:
+            return norm, {}
+    if norm == "scroll":
+        try:
+            return norm, {"deltaY": int(val)}
+        except ValueError:
+            return norm, {"deltaY": 0}
+    if norm == "type":
+        return norm, {"text": arg}
+    if norm == "shortcut":
+        return norm, {"keys": [k.strip() for k in val.split("+") if k.strip()]}
+    if norm == "key":
+        return norm, {"key": val}
+    return norm, {}
 
 
 async def async_setup_entry(
@@ -54,5 +98,14 @@ class SmartHomeLauncherRemote(SmartHomeLauncherEntity, RemoteEntity):
         await self.coordinator.hub.async_send_key("SLEEP")
 
     async def async_send_command(self, command: Iterable[str], **kwargs: Any) -> None:
+        companion = getattr(self.coordinator.hub, "companion", None)
+        use_remote_input = companion is not None and _has_windows_remote(self.coordinator)
         for cmd in command:
-            await self.coordinator.hub.async_send_key(str(cmd))
+            text = str(cmd)
+            if use_remote_input:
+                parsed = _parse_input_command(text)
+                if parsed is not None:
+                    kind, params = parsed
+                    await companion.send_remote_input(kind, params)
+                    continue
+            await self.coordinator.hub.async_send_key(text)

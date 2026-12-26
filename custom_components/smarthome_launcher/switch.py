@@ -1,4 +1,4 @@
-"""Switch entities for Ambilight, Screensaver, and Private DNS."""
+"""Switch entities for Ambilight, Screensaver, Private DNS, and Windows Remote."""
 
 from __future__ import annotations
 
@@ -7,9 +7,24 @@ from typing import Any
 from homeassistant.components.switch import SwitchEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
+from .const import DEVICE_CLASS_WINDOWS_DESKTOP
 from .entity import SmartHomeLauncherEntity
+
+_WINDOWS_CAPS = frozenset({"remote_agent", "mcp", "windows_remote", "remote_v2"})
+
+
+def _has_windows_remote(coordinator: Any) -> bool:
+    entry = getattr(coordinator, "config_entry", None)
+    data = getattr(coordinator, "data", None)
+    dclass = str(
+        getattr(data, "device_class", None)
+        or (getattr(entry, "data", {}) or {}).get("device_class", "")
+    ).lower()
+    caps = {str(c).lower() for c in (getattr(data, "capabilities", None) or ())}
+    return dclass == DEVICE_CLASS_WINDOWS_DESKTOP or bool(caps & _WINDOWS_CAPS)
 
 
 async def async_setup_entry(
@@ -27,13 +42,20 @@ async def async_setup_entry(
     if runtime.coordinator is None:
         return
     coord = runtime.coordinator
-    async_add_entities(
-        [
-            AmbilightSwitchEntity(coord),
-            ScreensaverSwitchEntity(coord),
-            PrivateDnsSwitchEntity(coord),
-        ]
-    )
+    entities: list[SwitchEntity] = [
+        AmbilightSwitchEntity(coord),
+        ScreensaverSwitchEntity(coord),
+        PrivateDnsSwitchEntity(coord),
+    ]
+    if _has_windows_remote(coord):
+        entities.extend(
+            [
+                RemoteAgentSwitchEntity(coord),
+                RemoteKillSwitchEntity(coord),
+                WindowsMasterMuteSwitchEntity(coord),
+            ]
+        )
+    async_add_entities(entities)
 
 
 class AmbilightSwitchEntity(SmartHomeLauncherEntity, SwitchEntity):
@@ -54,9 +76,7 @@ class AmbilightSwitchEntity(SmartHomeLauncherEntity, SwitchEntity):
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         self.coordinator.data.ambilight_enabled = False
-        await (
-            self.coordinator.config_entry.runtime_data.ambilight.async_restore_lights()
-        )
+        await self.coordinator.config_entry.runtime_data.ambilight.async_restore_lights()
         self.coordinator.async_set_updated_data(self.coordinator.data)
 
 
@@ -103,9 +123,7 @@ class PrivateDnsSwitchEntity(SmartHomeLauncherEntity, SwitchEntity):
             or "dns.adguard-dns.com"
         )
         if self.coordinator.hub.companion is not None:
-            await self.coordinator.hub.companion.async_set_tweak(
-                "private_dns", hostname
-            )
+            await self.coordinator.hub.companion.async_set_tweak("private_dns", hostname)
         self.coordinator.data.private_dns_enabled = True
         self.coordinator.async_set_updated_data(self.coordinator.data)
 
@@ -113,4 +131,87 @@ class PrivateDnsSwitchEntity(SmartHomeLauncherEntity, SwitchEntity):
         if self.coordinator.hub.companion is not None:
             await self.coordinator.hub.companion.async_set_tweak("private_dns", "off")
         self.coordinator.data.private_dns_enabled = False
+        self.coordinator.async_set_updated_data(self.coordinator.data)
+
+
+class RemoteAgentSwitchEntity(SmartHomeLauncherEntity, SwitchEntity):
+    """Master enable switch for Desktop Remote Agent v2 policy."""
+
+    _attr_translation_key = "remote_agent_enabled"
+    _attr_entity_category = EntityCategory.CONFIG
+
+    def __init__(self, coordinator: Any) -> None:
+        super().__init__(coordinator, "remote_agent_enabled")
+        self._enabled = True
+
+    @property
+    def is_on(self) -> bool:
+        return self._enabled and not bool(
+            getattr(self.coordinator.data, "remote_kill_switch", False)
+        )
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        if self.coordinator.hub.companion is not None:
+            await self.coordinator.hub.companion.update_policy({"enabled": True})
+        self._enabled = True
+        self.async_write_ha_state()
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        if self.coordinator.hub.companion is not None:
+            await self.coordinator.hub.companion.update_policy({"enabled": False})
+        self._enabled = False
+        self.async_write_ha_state()
+
+
+class RemoteKillSwitchEntity(SmartHomeLauncherEntity, SwitchEntity):
+    """Emergency kill switch disabling all remote-control actions when ON."""
+
+    _attr_translation_key = "remote_kill_switch"
+    _attr_entity_category = EntityCategory.CONFIG
+
+    def __init__(self, coordinator: Any) -> None:
+        super().__init__(coordinator, "remote_kill_switch")
+        self._engaged = False
+
+    @property
+    def is_on(self) -> bool:
+        return self._engaged or bool(
+            getattr(self.coordinator.data, "remote_kill_switch", False)
+        )
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        if self.coordinator.hub.companion is not None:
+            await self.coordinator.hub.companion.update_policy({"enabled": False})
+        self._engaged = True
+        self.async_write_ha_state()
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        if self.coordinator.hub.companion is not None:
+            await self.coordinator.hub.companion.update_policy({"enabled": True})
+        self._engaged = False
+        self.async_write_ha_state()
+
+
+class WindowsMasterMuteSwitchEntity(SmartHomeLauncherEntity, SwitchEntity):
+    """Master audio mute switch for Windows Desktop Companion."""
+
+    _attr_translation_key = "windows_master_mute"
+
+    def __init__(self, coordinator: Any) -> None:
+        super().__init__(coordinator, "windows_master_mute")
+
+    @property
+    def is_on(self) -> bool:
+        return bool(self.coordinator.data.media.is_volume_muted)
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        if self.coordinator.hub.companion is not None:
+            await self.coordinator.hub.companion.system_action("mute", {"value": True})
+        self.coordinator.data.media.is_volume_muted = True
+        self.coordinator.async_set_updated_data(self.coordinator.data)
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        if self.coordinator.hub.companion is not None:
+            await self.coordinator.hub.companion.system_action("mute", {"value": False})
+        self.coordinator.data.media.is_volume_muted = False
         self.coordinator.async_set_updated_data(self.coordinator.data)

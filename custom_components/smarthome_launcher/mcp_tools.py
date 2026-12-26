@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 from typing import TYPE_CHECKING, Any
 
 from .const import (
@@ -50,6 +51,28 @@ def _resolve_entry_id(hass: HomeAssistant, device_filter: str | None) -> str | N
     return found[0][0] if found else None
 
 
+def _get_companion(
+    hass: HomeAssistant, device_filter: str | None
+) -> tuple[str | None, Any | None, str | None]:
+    found = _iter_devices(hass, device_filter)
+    if not found:
+        return None, None, "device_not_found"
+    eid, coord = found[0]
+    comp = getattr(coord.config_entry.runtime_data.hub, "companion", None)
+    if comp is None:
+        return eid, None, "companion_unavailable"
+    return eid, comp, None
+
+
+def _obj_schema(
+    properties: dict[str, Any], required: tuple[str, ...] = ()
+) -> dict[str, Any]:
+    schema: dict[str, Any] = {"type": "object", "properties": properties}
+    if required:
+        schema["required"] = list(required)
+    return schema
+
+
 def build_launcher_mcp_core(hass: HomeAssistant) -> McpServerCore:
     """Create and populate the Smart Home Launcher McpServerCore."""
     core = McpServerCore(
@@ -58,7 +81,7 @@ def build_launcher_mcp_core(hass: HomeAssistant) -> McpServerCore:
         instructions=(
             "Smart Home Launcher MCP server: list TV/mobile/desktop devices, launch or stop apps, "
             "send remote keys, control media/ambilight/briefing, open cameras, send notifications, "
-            "apply tweaks, and execute gated ADB commands."
+            "apply tweaks, execute gated ADB commands, and manage Windows Desktop Companion v2."
         ),
     )
 
@@ -76,9 +99,7 @@ def build_launcher_mcp_core(hass: HomeAssistant) -> McpServerCore:
             d = coord.data
             is_dict = isinstance(d, dict)
 
-            def _field(
-                key: str, default: Any = None, _d: Any = d, _is_dict: bool = is_dict
-            ) -> Any:
+            def _field(key: str, default: Any = None, _d: Any = d, _is_dict: bool = is_dict) -> Any:
                 if _d is None:
                     return default
                 return _d.get(key, default) if _is_dict else getattr(_d, key, default)
@@ -95,9 +116,7 @@ def build_launcher_mcp_core(hass: HomeAssistant) -> McpServerCore:
                     "media_playing": _field("media_playing"),
                     "active_transport": _field("active_transport"),
                     "pending_updates": _field("pending_updates"),
-                    "privileged_actions": bool(
-                        entry.options.get("allow_privileged_actions", False)
-                    ),
+                    "privileged_actions": bool(entry.options.get("allow_privileged_actions", False)),
                 }
             )
         return {"count": len(devices), "devices": devices}
@@ -105,11 +124,7 @@ def build_launcher_mcp_core(hass: HomeAssistant) -> McpServerCore:
     @core.tool(
         "launcher_launch_app",
         "Launch an installed app by package name on a Smart Home Launcher device.",
-        {
-            "type": "object",
-            "properties": {"device": {"type": "string"}, "package": {"type": "string"}},
-            "required": ["package"],
-        },
+        {"type": "object", "properties": {"device": {"type": "string"}, "package": {"type": "string"}}, "required": ["package"]},
         read_only=False,
         category="apps",
     )
@@ -118,19 +133,13 @@ def build_launcher_mcp_core(hass: HomeAssistant) -> McpServerCore:
         eid = _resolve_entry_id(hass, args.get("device"))
         if eid:
             payload["entry_id"] = eid
-        await hass.services.async_call(
-            DOMAIN, SERVICE_LAUNCH_APP, payload, blocking=True
-        )
+        await hass.services.async_call(DOMAIN, SERVICE_LAUNCH_APP, payload, blocking=True)
         return {"ok": True, **payload}
 
     @core.tool(
         "launcher_stop_app",
         "Force-stop a running app package via Companion transport.",
-        {
-            "type": "object",
-            "properties": {"device": {"type": "string"}, "package": {"type": "string"}},
-            "required": ["package"],
-        },
+        {"type": "object", "properties": {"device": {"type": "string"}, "package": {"type": "string"}}, "required": ["package"]},
         read_only=False,
         category="apps",
     )
@@ -139,19 +148,13 @@ def build_launcher_mcp_core(hass: HomeAssistant) -> McpServerCore:
         eid = _resolve_entry_id(hass, args.get("device"))
         if eid:
             payload["entry_id"] = eid
-        await hass.services.async_call(
-            DOMAIN, SERVICE_STOP_PROCESS, payload, blocking=True
-        )
+        await hass.services.async_call(DOMAIN, SERVICE_STOP_PROCESS, payload, blocking=True)
         return {"ok": True, **payload}
 
     @core.tool(
         "launcher_send_remote_key",
         "Send a remote control keycode (e.g. DPAD_UP, HOME, BACK, ENTER, PLAY_PAUSE, VOLUME_UP).",
-        {
-            "type": "object",
-            "properties": {"device": {"type": "string"}, "key": {"type": "string"}},
-            "required": ["key"],
-        },
+        {"type": "object", "properties": {"device": {"type": "string"}, "key": {"type": "string"}}, "required": ["key"]},
         read_only=False,
         category="remote",
     )
@@ -170,19 +173,7 @@ def build_launcher_mcp_core(hass: HomeAssistant) -> McpServerCore:
             "type": "object",
             "properties": {
                 "device": {"type": "string"},
-                "action": {
-                    "type": "string",
-                    "enum": [
-                        "play",
-                        "pause",
-                        "stop",
-                        "next",
-                        "previous",
-                        "volume_up",
-                        "volume_down",
-                        "mute",
-                    ],
-                },
+                "action": {"type": "string", "enum": ["play", "pause", "stop", "next", "previous", "volume_up", "volume_down", "mute"]},
             },
             "required": ["action"],
         },
@@ -191,14 +182,9 @@ def build_launcher_mcp_core(hass: HomeAssistant) -> McpServerCore:
     )
     async def _media_ctrl(args: dict[str, Any]) -> dict[str, Any]:
         key_map = {
-            "play": "MEDIA_PLAY",
-            "pause": "MEDIA_PAUSE",
-            "stop": "MEDIA_STOP",
-            "next": "MEDIA_NEXT",
-            "previous": "MEDIA_PREVIOUS",
-            "volume_up": "VOLUME_UP",
-            "volume_down": "VOLUME_DOWN",
-            "mute": "VOLUME_MUTE",
+            "play": "MEDIA_PLAY", "pause": "MEDIA_PAUSE", "stop": "MEDIA_STOP",
+            "next": "MEDIA_NEXT", "previous": "MEDIA_PREVIOUS",
+            "volume_up": "VOLUME_UP", "volume_down": "VOLUME_DOWN", "mute": "VOLUME_MUTE",
         }
         found = _iter_devices(hass, args.get("device"))
         if not found:
@@ -213,12 +199,7 @@ def build_launcher_mcp_core(hass: HomeAssistant) -> McpServerCore:
         "Display a toast/overlay notification on a Smart Home Launcher device.",
         {
             "type": "object",
-            "properties": {
-                "device": {"type": "string"},
-                "title": {"type": "string"},
-                "message": {"type": "string"},
-                "timeout": {"type": "integer"},
-            },
+            "properties": {"device": {"type": "string"}, "title": {"type": "string"}, "message": {"type": "string"}, "timeout": {"type": "integer"}},
             "required": ["message"],
         },
         read_only=False,
@@ -233,9 +214,7 @@ def build_launcher_mcp_core(hass: HomeAssistant) -> McpServerCore:
         eid = _resolve_entry_id(hass, args.get("device"))
         if eid:
             payload["entry_id"] = eid
-        await hass.services.async_call(
-            DOMAIN, SERVICE_SEND_NOTIFICATION, payload, blocking=True
-        )
+        await hass.services.async_call(DOMAIN, SERVICE_SEND_NOTIFICATION, payload, blocking=True)
         return {"ok": True, **payload}
 
     @core.tool(
@@ -243,11 +222,7 @@ def build_launcher_mcp_core(hass: HomeAssistant) -> McpServerCore:
         "Open a Home Assistant camera overlay on the launcher screen.",
         {
             "type": "object",
-            "properties": {
-                "device": {"type": "string"},
-                "camera_entity_id": {"type": "string"},
-                "title": {"type": "string"},
-            },
+            "properties": {"device": {"type": "string"}, "camera_entity_id": {"type": "string"}, "title": {"type": "string"}},
             "required": ["camera_entity_id"],
         },
         read_only=False,
@@ -260,9 +235,7 @@ def build_launcher_mcp_core(hass: HomeAssistant) -> McpServerCore:
         eid = _resolve_entry_id(hass, args.get("device"))
         if eid:
             payload["entry_id"] = eid
-        await hass.services.async_call(
-            DOMAIN, SERVICE_OPEN_CAMERA, payload, blocking=True
-        )
+        await hass.services.async_call(DOMAIN, SERVICE_OPEN_CAMERA, payload, blocking=True)
         return {"ok": True, **payload}
 
     @core.tool(
@@ -279,11 +252,7 @@ def build_launcher_mcp_core(hass: HomeAssistant) -> McpServerCore:
         if not found:
             return {"ok": False, "error": "device_not_found"}
         eid, coord = found[0]
-        return {
-            "ok": True,
-            "entry_id": eid,
-            "briefing": build_briefing_context(hass, dict(coord.config_entry.options)),
-        }
+        return {"ok": True, "entry_id": eid, "briefing": build_briefing_context(hass, dict(coord.config_entry.options))}
 
     @core.tool(
         "launcher_check_updates",
@@ -307,15 +276,7 @@ def build_launcher_mcp_core(hass: HomeAssistant) -> McpServerCore:
     @core.tool(
         "launcher_install_update",
         "Install a pending update (or 'all') on a Smart Home Launcher device.",
-        {
-            "type": "object",
-            "properties": {
-                "device": {"type": "string"},
-                "item_id": {"type": "string"},
-                "version": {"type": "string"},
-            },
-            "required": ["item_id"],
-        },
+        {"type": "object", "properties": {"device": {"type": "string"}, "item_id": {"type": "string"}, "version": {"type": "string"}}, "required": ["item_id"]},
         read_only=False,
         category="updates",
     )
@@ -327,20 +288,14 @@ def build_launcher_mcp_core(hass: HomeAssistant) -> McpServerCore:
         companion = coord.config_entry.runtime_data.hub.companion
         if companion is None:
             return {"ok": False, "error": "companion_unavailable"}
-        resp = await companion.async_install_update(
-            str(args["item_id"]), args.get("version")
-        )
+        resp = await companion.async_install_update(str(args["item_id"]), args.get("version"))
         await coord.async_request_refresh()
         return {"ok": resp.get("ok", True), "entry_id": eid, "result": resp}
 
     @core.tool(
         "launcher_install_apk",
         "Install an APK by local path or HTTP(S) URL on a Smart Home Launcher device (requires allow_privileged_actions).",
-        {
-            "type": "object",
-            "properties": {"device": {"type": "string"}, "url": {"type": "string"}},
-            "required": ["url"],
-        },
+        {"type": "object", "properties": {"device": {"type": "string"}, "url": {"type": "string"}}, "required": ["url"]},
         read_only=False,
         category="apps",
     )
@@ -355,14 +310,7 @@ def build_launcher_mcp_core(hass: HomeAssistant) -> McpServerCore:
     @core.tool(
         "launcher_ambilight_control",
         "Toggle or restore native Ambilight light sync for a device.",
-        {
-            "type": "object",
-            "properties": {
-                "device": {"type": "string"},
-                "enabled": {"type": "boolean"},
-            },
-            "required": ["enabled"],
-        },
+        {"type": "object", "properties": {"device": {"type": "string"}, "enabled": {"type": "boolean"}}, "required": ["enabled"]},
         read_only=False,
         category="ambilight",
     )
@@ -382,15 +330,7 @@ def build_launcher_mcp_core(hass: HomeAssistant) -> McpServerCore:
     @core.tool(
         "launcher_set_tweak",
         "Apply a Companion tweak (private_dns, animation_scale, clear_caches).",
-        {
-            "type": "object",
-            "properties": {
-                "device": {"type": "string"},
-                "key": {"type": "string"},
-                "value": {},
-            },
-            "required": ["key", "value"],
-        },
+        {"type": "object", "properties": {"device": {"type": "string"}, "key": {"type": "string"}, "value": {}}, "required": ["key", "value"]},
         read_only=False,
         category="device",
     )
@@ -399,19 +339,13 @@ def build_launcher_mcp_core(hass: HomeAssistant) -> McpServerCore:
         eid = _resolve_entry_id(hass, args.get("device"))
         if eid:
             payload["entry_id"] = eid
-        await hass.services.async_call(
-            DOMAIN, SERVICE_SET_TWEAK, payload, blocking=True
-        )
+        await hass.services.async_call(DOMAIN, SERVICE_SET_TWEAK, payload, blocking=True)
         return {"ok": True, **payload}
 
     @core.tool(
         "launcher_adb_command",
         "Run a raw ADB shell command on a device (requires allow_privileged_actions enabled on that device).",
-        {
-            "type": "object",
-            "properties": {"device": {"type": "string"}, "command": {"type": "string"}},
-            "required": ["command"],
-        },
+        {"type": "object", "properties": {"device": {"type": "string"}, "command": {"type": "string"}}, "required": ["command"]},
         read_only=False,
         category="adb",
     )
@@ -420,9 +354,137 @@ def build_launcher_mcp_core(hass: HomeAssistant) -> McpServerCore:
         eid = _resolve_entry_id(hass, args.get("device"))
         if eid:
             payload["entry_id"] = eid
-        resp = await hass.services.async_call(
-            DOMAIN, SERVICE_ADB_COMMAND, payload, blocking=True, return_response=True
-        )
+        resp = await hass.services.async_call(DOMAIN, SERVICE_ADB_COMMAND, payload, blocking=True, return_response=True)
         return {"ok": True, "entry_id": eid, "response": resp}
+
+    # --- Windows Desktop Companion v2 MCP tools ---
+
+    @core.tool(
+        "windows_powershell",
+        "Run a PowerShell command on a Windows Desktop Companion v2 device (Tier 2 gated).",
+        _obj_schema({"device": {"type": "string"}, "command": {"type": "string"}, "timeout_seconds": {"type": "integer"}, "telegram_approved": {"type": "boolean"}}, ("command",)),
+        read_only=False,
+        category="windows",
+    )
+    async def _win_ps(args: dict[str, Any]) -> dict[str, Any]:
+        eid, comp, err = _get_companion(hass, args.get("device"))
+        if err:
+            return {"ok": False, "error": err}
+        res = await comp.run_shell(
+            str(args["command"]),
+            shell="powershell",
+            timeout_seconds=int(args.get("timeout_seconds", 30)),
+            telegram_approved=bool(args.get("telegram_approved", False)),
+        )
+        return {"ok": True, "entry_id": eid, "result": res}
+
+    @core.tool(
+        "windows_screenshot",
+        "Capture a screenshot from a Windows Desktop Companion v2 device (returns base64 PNG/JPEG).",
+        _obj_schema({"device": {"type": "string"}}),
+        read_only=True,
+        category="windows",
+    )
+    async def _win_shot(args: dict[str, Any]) -> dict[str, Any]:
+        eid, comp, err = _get_companion(hass, args.get("device"))
+        if err:
+            return {"ok": False, "error": err}
+        blob = await comp.fetch_remote_screenshot()
+        if blob is None:
+            return {"ok": False, "entry_id": eid, "error": "screenshot_unavailable"}
+        return {"ok": True, "entry_id": eid, "bytes": len(blob), "data_base64": base64.b64encode(blob).decode("ascii")}
+
+    @core.tool(
+        "windows_input",
+        "Send mouse, keyboard, or shortcut input events to a Windows Desktop Companion v2 device.",
+        _obj_schema({"device": {"type": "string"}, "action": {"type": "string", "enum": ["click", "move", "drag", "scroll", "type", "shortcut", "key"]}, "params": {"type": "object"}, "telegram_approved": {"type": "boolean"}}, ("action",)),
+        read_only=False,
+        category="windows",
+    )
+    async def _win_input(args: dict[str, Any]) -> dict[str, Any]:
+        eid, comp, err = _get_companion(hass, args.get("device"))
+        if err:
+            return {"ok": False, "error": err}
+        res = await comp.send_remote_input(
+            str(args["action"]),
+            dict(args.get("params") or {}),
+            telegram_approved=bool(args.get("telegram_approved", False)),
+        )
+        return {"ok": True, "entry_id": eid, "result": res}
+
+    @core.tool(
+        "windows_window_action",
+        "List, focus, minimize, maximize, restore, close, move, or resize desktop windows.",
+        _obj_schema({"device": {"type": "string"}, "action": {"type": "string"}, "target": {"type": "string"}, "x": {"type": "integer"}, "y": {"type": "integer"}, "width": {"type": "integer"}, "height": {"type": "integer"}}, ("action",)),
+        read_only=False,
+        category="windows",
+    )
+    async def _win_window(args: dict[str, Any]) -> dict[str, Any]:
+        eid, comp, err = _get_companion(hass, args.get("device"))
+        if err:
+            return {"ok": False, "error": err}
+        action = str(args["action"]).lower()
+        if action == "list":
+            return {"ok": True, "entry_id": eid, "windows": await comp.list_windows()}
+        res = await comp.window_action(
+            action, target=args.get("target"), x=args.get("x"), y=args.get("y"), width=args.get("width"), height=args.get("height")
+        )
+        return {"ok": True, "entry_id": eid, "result": res}
+
+    @core.tool(
+        "windows_file_op",
+        "List, read, write, or delete files on a Windows Desktop Companion v2 device (write/delete Tier 2 gated).",
+        _obj_schema({"device": {"type": "string"}, "op": {"type": "string", "enum": ["list", "read", "write", "delete"]}, "path": {"type": "string"}, "content": {"type": "string"}, "overwrite": {"type": "boolean"}, "telegram_approved": {"type": "boolean"}}, ("op", "path")),
+        read_only=False,
+        category="windows",
+    )
+    async def _win_file(args: dict[str, Any]) -> dict[str, Any]:
+        eid, comp, err = _get_companion(hass, args.get("device"))
+        if err:
+            return {"ok": False, "error": err}
+        op = str(args["op"]).lower()
+        path = str(args["path"])
+        approved = bool(args.get("telegram_approved", False))
+        if op == "list":
+            res = await comp.file_list(path)
+        elif op == "read":
+            res = await comp.file_read(path)
+        elif op == "write":
+            res = await comp.file_write(path, str(args.get("content") or ""), overwrite=bool(args.get("overwrite", True)), telegram_approved=approved)
+        else:
+            res = await comp.file_delete(path, telegram_approved=approved)
+        return {"ok": True, "entry_id": eid, "result": res}
+
+    @core.tool(
+        "windows_notify",
+        "Display a native Windows Toast notification via Desktop Companion v2.",
+        _obj_schema({"device": {"type": "string"}, "title": {"type": "string"}, "message": {"type": "string"}}, ("message",)),
+        read_only=False,
+        category="windows",
+    )
+    async def _win_notify(args: dict[str, Any]) -> dict[str, Any]:
+        eid, comp, err = _get_companion(hass, args.get("device"))
+        if err:
+            return {"ok": False, "error": err}
+        res = await comp.send_notification(str(args.get("title") or "Home Assistant"), str(args["message"]))
+        return {"ok": True, "entry_id": eid, "result": res}
+
+    @core.tool(
+        "windows_system_action",
+        "Execute a desktop system action (lock, sleep, display_off, shutdown, mute, volume, brightness).",
+        _obj_schema({"device": {"type": "string"}, "action": {"type": "string"}, "params": {"type": "object"}, "telegram_approved": {"type": "boolean"}}, ("action",)),
+        read_only=False,
+        category="windows",
+    )
+    async def _win_sys(args: dict[str, Any]) -> dict[str, Any]:
+        eid, comp, err = _get_companion(hass, args.get("device"))
+        if err:
+            return {"ok": False, "error": err}
+        res = await comp.system_action(
+            str(args["action"]),
+            dict(args.get("params") or {}),
+            telegram_approved=bool(args.get("telegram_approved", False)),
+        )
+        return {"ok": True, "entry_id": eid, "result": res}
 
     return core

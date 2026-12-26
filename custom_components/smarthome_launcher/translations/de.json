@@ -198,6 +198,18 @@
       "ambilight_active": {
         "name": "Ambilight aktiv"
       },
+      "ac_online": {
+        "name": "Netzteil verbunden"
+      },
+      "focus_assist_busy": {
+        "name": "Bitte nicht stören aktiv"
+      },
+      "mcp_available": {
+        "name": "MCP-Server verfügbar"
+      },
+      "remote_kill_switch": {
+        "name": "Remote-Not-Aus aktiv"
+      },
       "update_available": {
         "name": "Update verfügbar"
       }
@@ -229,11 +241,26 @@
       },
       "reboot": {
         "name": "Neu starten"
+      },
+      "lock_pc": {
+        "name": "PC sperren"
+      },
+      "display_off": {
+        "name": "Bildschirm ausschalten"
+      },
+      "sleep_pc": {
+        "name": "PC in Energiesparmodus"
+      },
+      "refresh_screenshot": {
+        "name": "Screenshot aktualisieren"
       }
     },
     "camera": {
       "screen": {
         "name": "Bildschirm"
+      },
+      "windows_screen": {
+        "name": "Desktop-Bildschirm"
       }
     },
     "notify": {
@@ -293,6 +320,18 @@
       },
       "error_count": {
         "name": "Fehleranzahl"
+      },
+      "battery_percent": {
+        "name": "Akku"
+      },
+      "active_window_title": {
+        "name": "Aktives Fenster"
+      },
+      "remote_tier2_mode": {
+        "name": "Remote-Stufe-2-Modus"
+      },
+      "mcp_url": {
+        "name": "MCP-URL"
       }
     },
     "switch": {
@@ -304,12 +343,63 @@
       },
       "private_dns": {
         "name": "Privates DNS"
+      },
+      "remote_agent_enabled": {
+        "name": "Remote-Agent aktiviert"
+      },
+      "remote_kill_switch": {
+        "name": "Remote-Not-Aus"
+      },
+      "windows_master_mute": {
+        "name": "Gesamt-Stummschaltung"
       }
     },
     "text": {
       "home_banner": {
         "name": "Startbildschirm-Banner"
       }
+    }
+  },
+  "services": {
+    "launch_app": {
+      "name": "App starten",
+      "description": "Startet eine installierte App per Paketname (Android) oder Ziel (Windows)."
+    },
+    "run_powershell": {
+      "name": "PowerShell-Befehl ausführen",
+      "description": "Führt einen PowerShell-Befehl auf einem Windows-Desktop-Companion-v2-Gerät aus."
+    },
+    "run_shell": {
+      "name": "Shell-Befehl ausführen",
+      "description": "Führt einen Shell- oder PowerShell-Befehl auf einem Desktop-Companion-v2-Gerät aus."
+    },
+    "window_action": {
+      "name": "Fensteraktion",
+      "description": "Desktop-Fenster auflisten, fokussieren, verschieben, skalieren, minimieren, maximieren oder schließen."
+    },
+    "process_action": {
+      "name": "Prozessaktion",
+      "description": "Laufende Prozesse auflisten oder per PID beenden."
+    },
+    "file_list": {
+      "name": "Dateien auflisten",
+      "description": "Verzeichnisinhalt auf einem Desktop-Companion-v2-Gerät auflisten."
+    },
+    "file_read": {
+      "name": "Datei lesen",
+      "description": "Textdatei aus einem erlaubten Pfad auf einem Desktop-Companion-v2-Gerät lesen."
+    },
+    "file_write": {
+      "name": "Datei schreiben",
+      "description": "Inhalt in einen erlaubten Pfad auf einem Desktop-Companion-v2-Gerät schreiben."
+    },
+    "send_input": {
+      "name": "Desktop-Eingabe senden",
+      "description": "Maus-, Tastatur- oder Tastenkürzel-Eingaben an ein Desktop-Companion-v2-Gerät senden."
+    },
+    "set_clipboard": {
+      "name": "Zwischenablage setzen",
+      "description": "Text in die entfernte Desktop-Zwischenablage schreiben."
     }
   }
 }
