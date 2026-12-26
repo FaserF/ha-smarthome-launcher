@@ -361,6 +361,60 @@ def ws_ambient_action(
         connection.send_error(msg["id"], "unknown_action", f"Unknown action: {action}")
 
 
+from .remote_settings_relay import (
+    async_fetch_remote_settings_schema,
+    async_mutate_remote_setting,
+    list_fleet_devices,
+    register_ui_subscriber,
+)
+
+
+@_ws({vol.Required("type"): f"{DOMAIN}/ui_remote_settings_get", vol.Required("target_device_id"): str})
+@websocket_api.async_response
+async def ws_ui_remote_settings_get(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Fetch live remote settings schema for a device (UI / Web PWA)."""
+    try:
+        schema = await async_fetch_remote_settings_schema(hass, msg["target_device_id"])
+        connection.send_result(msg["id"], {"ok": True, "schema": schema})
+    except RuntimeError as err:
+        connection.send_error(msg["id"], "device_unreachable", str(err))
+
+
+@_ws(
+    {
+        vol.Required("type"): f"{DOMAIN}/ui_remote_settings_mutate",
+        vol.Required("target_device_id"): str,
+        vol.Required("mutation"): dict,
+    }
+)
+@websocket_api.async_response
+async def ws_ui_remote_settings_mutate(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Apply a live remote settings mutation on a target device (UI / Web PWA)."""
+    res = await async_mutate_remote_setting(hass, msg["target_device_id"], msg["mutation"])
+    connection.send_result(msg["id"], res)
+
+
+@_ws({vol.Required("type"): f"{DOMAIN}/ui_remote_settings_subscribe"})
+@callback
+def ws_ui_remote_settings_subscribe(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Subscribe a UI / Web PWA connection to live settings_schema_updated events."""
+    cleanup = register_ui_subscriber(hass, connection, msg["id"])
+    connection.subscriptions[msg["id"]] = cleanup
+    connection.send_result(msg["id"], {"ok": True, "devices": list_fleet_devices(hass)})
+
+
 UI_WS_HANDLERS = (
     ws_devices_snapshot,
     ws_ambient_config,
@@ -371,4 +425,7 @@ UI_WS_HANDLERS = (
     ws_device_action,
     ws_handoff_targets,
     ws_handoff_send,
+    ws_ui_remote_settings_get,
+    ws_ui_remote_settings_mutate,
+    ws_ui_remote_settings_subscribe,
 )

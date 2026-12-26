@@ -25,6 +25,13 @@ from .const import (
     MAX_HOME_TEXT_LEN,
     WS_PROTOCOL_VERSION,
 )
+from .remote_settings_relay import (
+    async_broadcast_settings_push,
+    async_fetch_remote_settings_schema,
+    async_mutate_remote_setting,
+    list_fleet_devices,
+    resolve_pending_response,
+)
 from .ws_api_handlers import UI_WS_HANDLERS, _ws
 from .ws_sync import (
     async_get_synced_settings,
@@ -450,6 +457,123 @@ def _register_v2_sync_commands(hass: HomeAssistant) -> None:
             items = await async_list_backups(hass, msg["device_id"])
             connection.send_result(msg["id"], {"ok": True, "backups": items})
 
+    @_ws(
+        {
+            vol.Required("type"): f"{DOMAIN}/fleet_devices",
+            vol.Required("device_id"): str,
+            vol.Required("device_secret"): str,
+        }
+    )
+    @callback
+    def _ws_fleet_devices(
+        hass: HomeAssistant,
+        connection: websocket_api.ActiveConnection,
+        msg: dict[str, Any],
+    ) -> None:
+        if _verify_ws_device(hass, msg["device_id"], msg["device_secret"]) is None:
+            connection.send_error(
+                msg["id"], "unauthorized", "Invalid device credentials"
+            )
+            return
+        connection.send_result(msg["id"], {"ok": True, "devices": list_fleet_devices(hass)})
+
+    @_ws(
+        {
+            vol.Required("type"): f"{DOMAIN}/remote_settings_get",
+            vol.Required("device_id"): str,
+            vol.Required("device_secret"): str,
+            vol.Required("target_device_id"): str,
+        }
+    )
+    @websocket_api.async_response
+    async def _ws_remote_settings_get(
+        hass: HomeAssistant,
+        connection: websocket_api.ActiveConnection,
+        msg: dict[str, Any],
+    ) -> None:
+        if _verify_ws_device(hass, msg["device_id"], msg["device_secret"]) is None:
+            connection.send_error(
+                msg["id"], "unauthorized", "Invalid device credentials"
+            )
+            return
+        try:
+            schema = await async_fetch_remote_settings_schema(hass, msg["target_device_id"])
+            connection.send_result(msg["id"], {"ok": True, "schema": schema})
+        except RuntimeError as err:
+            connection.send_error(msg["id"], "device_unreachable", str(err))
+
+    @_ws(
+        {
+            vol.Required("type"): f"{DOMAIN}/remote_settings_mutate",
+            vol.Required("device_id"): str,
+            vol.Required("device_secret"): str,
+            vol.Required("target_device_id"): str,
+            vol.Required("mutation"): dict,
+        }
+    )
+    @websocket_api.async_response
+    async def _ws_remote_settings_mutate(
+        hass: HomeAssistant,
+        connection: websocket_api.ActiveConnection,
+        msg: dict[str, Any],
+    ) -> None:
+        if _verify_ws_device(hass, msg["device_id"], msg["device_secret"]) is None:
+            connection.send_error(
+                msg["id"], "unauthorized", "Invalid device credentials"
+            )
+            return
+        res = await async_mutate_remote_setting(
+            hass, msg["target_device_id"], msg["mutation"]
+        )
+        connection.send_result(msg["id"], res)
+
+    @_ws(
+        {
+            vol.Required("type"): f"{DOMAIN}/settings_schema_response",
+            vol.Required("device_id"): str,
+            vol.Required("device_secret"): str,
+            vol.Required("request_id"): str,
+            vol.Required("payload"): dict,
+        }
+    )
+    @callback
+    def _ws_settings_schema_response(
+        hass: HomeAssistant,
+        connection: websocket_api.ActiveConnection,
+        msg: dict[str, Any],
+    ) -> None:
+        if _verify_ws_device(hass, msg["device_id"], msg["device_secret"]) is None:
+            connection.send_error(
+                msg["id"], "unauthorized", "Invalid device credentials"
+            )
+            return
+        resolved = resolve_pending_response(hass, msg["request_id"], msg["payload"])
+        connection.send_result(msg["id"], {"ok": True, "resolved": resolved})
+
+    @_ws(
+        {
+            vol.Required("type"): f"{DOMAIN}/settings_schema_push",
+            vol.Required("device_id"): str,
+            vol.Required("device_secret"): str,
+            vol.Required("revision"): int,
+            vol.Optional("schema"): dict,
+            vol.Optional("changed_entries"): list,
+        }
+    )
+    @callback
+    def _ws_settings_schema_push(
+        hass: HomeAssistant,
+        connection: websocket_api.ActiveConnection,
+        msg: dict[str, Any],
+    ) -> None:
+        if _verify_ws_device(hass, msg["device_id"], msg["device_secret"]) is None:
+            connection.send_error(
+                msg["id"], "unauthorized", "Invalid device credentials"
+            )
+            return
+        sent = async_broadcast_settings_push(hass, msg["device_id"], msg)
+        connection.send_result(msg["id"], {"ok": True, "broadcast_count": sent})
+
     for handler in (
         _ws_updates_snapshot,
         _ws_update_progress,
@@ -457,6 +581,11 @@ def _register_v2_sync_commands(hass: HomeAssistant) -> None:
         _ws_sync_delta,
         _ws_settings_sync,
         _ws_backup_sync,
+        _ws_fleet_devices,
+        _ws_remote_settings_get,
+        _ws_remote_settings_mutate,
+        _ws_settings_schema_response,
+        _ws_settings_schema_push,
     ):
         websocket_api.async_register_command(hass, handler)
 

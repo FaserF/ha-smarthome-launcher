@@ -370,6 +370,8 @@ class CompanionClient:
     async def async_learn_sendevent(self, duration_s: int = 8) -> dict[str, Any]: return await self._req_dict("POST", "/api/v1/learn_sendevent", json_body={"duration_s": max(2, min(int(duration_s), 15))}, timeout=30)
     async def async_get_settings_snapshot(self) -> dict[str, Any]: return await self._req_dict("GET", "/api/v1/settings/snapshot")
     async def async_apply_settings_patch(self, patch: dict[str, Any]) -> dict[str, Any]: return await self._req_dict("POST", "/api/v1/settings/patch", json_body={"patch": patch})
+    async def async_get_settings_schema(self) -> dict[str, Any]: return await self._req_dict("GET", "/api/v1/settings/schema")
+    async def async_mutate_setting(self, mutation: dict[str, Any]) -> dict[str, Any]: return await self._req_dict("POST", "/api/v1/settings/mutate", json_body=mutation)
     async def async_export_backup(self) -> dict[str, Any]: return await self._req_dict("POST", "/api/v1/backup/export", json_body={}, timeout=60)
     async def async_restore_backup(self, payload: dict[str, Any]) -> dict[str, Any]: return await self._req_dict("POST", "/api/v1/backup/restore", json_body=payload, timeout=60)
 
