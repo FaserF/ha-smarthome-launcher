@@ -95,7 +95,9 @@ def sanitize_ambient_settings(raw: dict[str, Any] | None) -> dict[str, Any]:
             norm = "off"
         elif norm in ("cinematic", "high", "strong"):
             norm = "cinema"
-        merged["spatial_depth_mode"] = norm if norm in _VALID_SPATIAL_MODES else "subtle"
+        merged["spatial_depth_mode"] = (
+            norm if norm in _VALID_SPATIAL_MODES else "subtle"
+        )
     return merged
 
 
