@@ -254,7 +254,8 @@ export function buildAmbientSnapshot(
   manualOverride?: string,
   extraMediaEntities: string[] = []
 ): AmbientSnapshot {
-  const isDe = isGermanLocale(cfg.locale ?? hass?.language);
+  const browserLocale = typeof navigator !== "undefined" ? navigator.language : undefined;
+  const isDe = isGermanLocale(cfg.locale ?? hass?.language ?? browserLocale);
   const media = getActiveMedia(hass, cfg.media_entities ?? [], extraMediaEntities, now.getTime());
   const { warning, hasWarning } = resolveWarningText(hass, cfg.warning_entity, isDe);
 
@@ -323,7 +324,7 @@ export function buildAmbientSnapshot(
         ? Number(commuteVal.replace(",", ".")) <= 0
           ? isDe ? `${commutePrefix} jetzt!` : `${commutePrefix} now!`
           : isDe
-            ? `${commutePrefix} in ${Math.round(Number(commuteVal.replace(",", ".")))} ${commuteUnit || "min"}`
+            ? `${commutePrefix} in ${Math.round(Number(commuteVal.replace(",", ".")))} ${commuteUnit && commuteUnit.toLowerCase() !== "min" ? commuteUnit : "Min."}`
             : `${commutePrefix} in ${Math.round(Number(commuteVal.replace(",", ".")))} ${commuteUnit || "min"}`
         : `${commutePrefix} ${commuteVal}`
       : cancelled

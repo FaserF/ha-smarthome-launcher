@@ -118,30 +118,21 @@ export function renderEnergyBody(snap: AmbientSnapshot, isDe: boolean, liveIcons
 }
 
 function renderInsightsGrid(ctx: AmbientRenderContext) {
-  const { snap, showMedia, payload, cards } = ctx;
-  const commutePill = payload?.commute_status || snap.commute?.formatted;
+  const { snap, showMedia, cards } = ctx;
   const alertItem = snap.alerts?.[0];
   return html`
     ${alertItem
       ? html`
           <div class="mid">
             <div class="pill alert ${alertItem.severity === "critical" ? "critical" : ""}">
-              ⚠️ ${alertItem.title}
+              ⚠️ ${alertItem.title}${alertItem.detail ? ` — ${alertItem.detail}` : ""}
             </div>
-            ${commutePill ? html`<div class="pill">🚆 ${commutePill}</div>` : nothing}
             ${showMedia && snap.media ? html`<div class="pill media">🎵 ${snap.media.title}</div>` : nothing}
           </div>
         `
-      : snap.scenario === "morning" && commutePill
-        ? html`
-            <div class="mid">
-              <div class="pill">🚆 ${commutePill}</div>
-              ${showMedia && snap.media ? html`<div class="pill media">🎵 ${snap.media.title}</div>` : nothing}
-            </div>
-          `
-        : showMedia && snap.media
-          ? html`<div class="mid"><div class="pill media">🎵 ${snap.media.title}</div></div>`
-          : nothing}
+      : showMedia && snap.media
+        ? html`<div class="mid"><div class="pill media">🎵 ${snap.media.title}</div></div>`
+        : nothing}
     <div class="insights ${ctx.hasPinnedAlert && cards.length > 1 ? "split" : ""}">
       ${cards.map((c, idx) => {
         const qrSrc = buildQrDataUrl(c.qr_url);

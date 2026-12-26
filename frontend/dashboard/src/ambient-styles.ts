@@ -110,8 +110,8 @@ export const ambientCardStyles = css`
     font-weight: 700;
     text-transform: uppercase;
     color: rgba(226, 232, 240, 0.85);
-    background: rgba(15, 23, 42, 0.42);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(15, 23, 42, 0.26);
+    border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 999px;
     padding: 0.22rem 0.7rem;
     backdrop-filter: blur(10px);
@@ -192,9 +192,9 @@ export const ambientCardStyles = css`
     margin-top: 0.55rem;
   }
   .chip {
-    background: rgba(15, 23, 42, 0.42);
+    background: rgba(15, 23, 42, 0.26);
     backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.12);
     padding: 0.3rem 0.72rem;
     border-radius: 10px;
     font-size: 0.94rem;
@@ -211,12 +211,12 @@ export const ambientCardStyles = css`
     flex-wrap: wrap;
     gap: 0.9rem;
     align-items: center;
-    margin: auto 0 0.8rem;
+    margin: auto 0 0.25rem;
   }
   .pill {
-    background: rgba(11, 17, 32, 0.46);
+    background: rgba(11, 17, 32, 0.26);
     backdrop-filter: blur(14px);
-    border: 1px solid rgba(56, 189, 248, 0.38);
+    border: 1px solid rgba(56, 189, 248, 0.30);
     border-radius: 14px;
     padding: 0.7rem 1.25rem;
     font-size: clamp(1rem, 1.45vw, 1.22rem);
@@ -241,18 +241,19 @@ export const ambientCardStyles = css`
     margin-top: auto;
     margin-bottom: 0.45rem;
   }
+  .mid + .insights { margin-top: 0; }
   .insights.split { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); }
   .card {
     position: relative;
     overflow: hidden;
-    background: linear-gradient(155deg, rgba(15, 23, 42, 0.66), rgba(11, 17, 32, 0.52));
-    backdrop-filter: blur(20px) saturate(1.3);
-    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: linear-gradient(155deg, rgba(15, 23, 42, 0.36), rgba(11, 17, 32, 0.24));
+    backdrop-filter: blur(16px) saturate(1.25);
+    border: 1px solid rgba(255, 255, 255, 0.13);
     border-radius: 20px;
     padding: 1.05rem 1.35rem;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.12);
   }
-  .card.urgent { background: linear-gradient(155deg, rgba(69, 10, 10, 0.68), rgba(28, 12, 18, 0.56)); border-color: rgba(248, 113, 113, 0.52); }
+  .card.urgent { background: linear-gradient(155deg, rgba(69, 10, 10, 0.42), rgba(28, 12, 18, 0.30)); border-color: rgba(248, 113, 113, 0.45); }
   .snap-thumb { width: 92px; height: 68px; border-radius: 10px; object-fit: cover; flex-shrink: 0; border: 1px solid rgba(255, 255, 255, 0.18); }
   .live-track { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255, 255, 255, 0.1); }
   .live-fill { height: 100%; background: var(--ambient-accent); transition: width 0.6s ease; }
@@ -461,9 +462,9 @@ export const ambientCardStyles = css`
     align-items: center;
   }
   .kpi {
-    background: rgba(11, 17, 32, 0.44);
+    background: rgba(11, 17, 32, 0.24);
     backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 11px;
     padding: 0.4rem 0.85rem;
     font-size: 0.98rem;
@@ -472,8 +473,8 @@ export const ambientCardStyles = css`
     white-space: nowrap;
   }
   .kpi.pinned {
-    border-color: rgba(56, 189, 248, 0.34);
-    background: rgba(11, 17, 32, 0.52);
+    border-color: rgba(56, 189, 248, 0.30);
+    background: rgba(11, 17, 32, 0.30);
   }
   .credit {
     font-size: 0.8rem;
