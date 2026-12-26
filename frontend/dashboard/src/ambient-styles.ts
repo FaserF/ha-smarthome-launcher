@@ -51,24 +51,7 @@ export const ambientCardStyles = css`
   .bg.show { opacity: 1; }
   .bg-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; transition: opacity 1.2s ease-in-out; }
   .bg.kb { animation: kb 34s linear infinite alternate; }
-  .live-icon { display: inline-block; transform-origin: center; will-change: transform, opacity; }
-  @media (prefers-reduced-motion: no-preference) {
-    .icon-live-spin { animation: icon-spin 18s linear infinite; } .icon-live-rain { animation: icon-rain 1.8s ease-in-out infinite; }
-    .icon-live-snow { animation: icon-snow 3.6s ease-in-out infinite; } .icon-live-storm { animation: icon-storm 2.4s steps(1, end) infinite; }
-    .icon-live-wind { animation: icon-wind 2.2s ease-in-out infinite; } .icon-live-drift { animation: icon-drift 5.5s ease-in-out infinite; }
-    .icon-live-spark { animation: icon-spark 2.1s ease-in-out infinite; } .icon-live-breathe { animation: icon-breathe 3.4s ease-in-out infinite; }
-    .icon-live-beat { animation: icon-beat 1.5s ease-in-out infinite; } .icon-live-warn { animation: icon-warn 1.4s ease-in-out infinite; }
-  }
-  @keyframes icon-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-  @keyframes icon-rain { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
-  @keyframes icon-snow { 0%, 100% { transform: translate(-2px, 0); } 50% { transform: translate(2px, 2px); } }
-  @keyframes icon-storm { 0%, 82%, 100% { opacity: 1; } 86%, 93% { opacity: 0.5; } 90% { opacity: 1; } }
-  @keyframes icon-wind { 0%, 100% { transform: translateX(0) rotate(0deg); } 50% { transform: translateX(3px) rotate(6deg); } }
-  @keyframes icon-drift { 0%, 100% { transform: translateX(-2px); } 50% { transform: translateX(2px); } }
-  @keyframes icon-spark { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.72; transform: scale(1.12); } }
-  @keyframes icon-breathe { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.68; transform: scale(1.06); } }
-  @keyframes icon-beat { 0%, 100% { transform: scale(1); } 30% { transform: scale(1.12); } 60% { transform: scale(0.96); } }
-  @keyframes icon-warn { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+  .live-icon { display: inline-block; }
   .bg.dim-art {
     filter: blur(8px) brightness(0.58) saturate(1.15);
     transform: scale(1.06);
@@ -253,20 +236,29 @@ export const ambientCardStyles = css`
   }
   .insights {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.15rem;
+    grid-template-columns: minmax(0, 760px);
+    gap: 1rem;
     margin-top: auto;
-    margin-bottom: 0.4rem;
+    margin-bottom: 0.45rem;
   }
-  .insights.wide { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .insights.split { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); }
   .card {
-    background: linear-gradient(145deg, rgba(15, 23, 42, 0.58), rgba(11, 17, 32, 0.44));
-    backdrop-filter: blur(18px) saturate(1.15);
-    border: 1.2px solid rgba(56, 189, 248, 0.36);
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(155deg, rgba(15, 23, 42, 0.66), rgba(11, 17, 32, 0.52));
+    backdrop-filter: blur(20px) saturate(1.3);
+    border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: 20px;
     padding: 1.05rem 1.35rem;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.14);
   }
+  .card.urgent { background: linear-gradient(155deg, rgba(69, 10, 10, 0.68), rgba(28, 12, 18, 0.56)); border-color: rgba(248, 113, 113, 0.52); }
+  .snap-thumb { width: 92px; height: 68px; border-radius: 10px; object-fit: cover; flex-shrink: 0; border: 1px solid rgba(255, 255, 255, 0.18); }
+  .live-track { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255, 255, 255, 0.1); }
+  .live-fill { height: 100%; background: var(--ambient-accent); transition: width 0.6s ease; }
+  .rot-dots { display: flex; gap: 5px; margin-top: 0.45rem; align-items: center; }
+  .rot-dot { width: 5px; height: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.28); }
+  .rot-dot.active { width: 14px; background: var(--ambient-accent); }
   .card-row {
     display: flex;
     align-items: center;

@@ -26,6 +26,9 @@ export interface AmbientRenderContext {
   shift: { x: number; y: number };
   payload?: AmbientScreensaverPayload;
   cards: AmbientInsightCard[];
+  hasPinnedAlert?: boolean;
+  rotationCount?: number;
+  rotationIndex?: number;
   pinned: string[];
   secSlice: string[];
   creditText: string;
@@ -139,26 +142,35 @@ function renderInsightsGrid(ctx: AmbientRenderContext) {
         : showMedia && snap.media
           ? html`<div class="mid"><div class="pill media">🎵 ${snap.media.title}</div></div>`
           : nothing}
-    <div class="insights ${snap.scenario === "news" ? "wide" : ""}">
-      ${cards.map((c) => {
+    <div class="insights ${ctx.hasPinnedAlert && cards.length > 1 ? "split" : ""}">
+      ${cards.map((c, idx) => {
         const qrSrc = buildQrDataUrl(c.qr_url);
+        const isUrgent = c.triage_tier === "urgent" || c.triage_tier === "critical" || c.kind === "camera_alert";
+        const pct = typeof c.live_card?.progress === "number" ? Math.max(0, Math.min(100, c.live_card.progress)) : null;
         return html`
-          <div class="card" style=${`border-color:${c.accent_hex || "var(--ambient-accent)"}`}>
+          <div class="card ${isUrgent ? "urgent" : ""}" style=${`border-color:${c.accent_hex || "rgba(255,255,255,0.16)"}`}>
             <div class="card-row">
+              ${c.image_url ? html`<img class="snap-thumb" src=${c.image_url} alt=${c.title} />` : nothing}
               <div class="card-body">
                 <div class="cat" style=${`color:${c.accent_hex || "var(--ambient-accent)"}`}>
-                  ${c.icon || "✨"} ${c.category}
+                  ${c.icon || "✨"} ${c.category}${c.live_card?.eta_text ? ` · ${c.live_card.eta_text}` : ""}
                 </div>
                 <div class="ctitle">${c.title}</div>
                 <div class="csub">${c.subtitle}</div>
+                ${idx === cards.length - 1 && (ctx.rotationCount ?? 0) > 1
+                  ? html`<div class="rot-dots">${Array.from({ length: Math.min(7, ctx.rotationCount!) }, (_, d) => html`<span class="rot-dot ${d === ((ctx.rotationIndex ?? 0) % Math.min(7, ctx.rotationCount!)) ? "active" : ""}"></span>`)}</div>`
+                  : nothing}
               </div>
               ${qrSrc
                 ? html`<div class="qr-box">
                     <img class="qr-img" src=${qrSrc} alt="QR" />
-                    <span class="qr-lbl">Scan</span>
+                    <span class="qr-lbl">${c.qr_caption || "Scan"}</span>
                   </div>`
                 : nothing}
             </div>
+            ${pct !== null
+              ? html`<div class="live-track"><div class="live-fill" style=${`width:${pct}%;background:${c.accent_hex || "var(--ambient-accent)"}`}></div></div>`
+              : nothing}
           </div>
         `;
       })}
