@@ -536,4 +536,34 @@ def build_launcher_mcp_core(hass: HomeAssistant) -> McpServerCore:
         resp = await hass.services.async_call(DOMAIN, "open_tcl_settings", payload, blocking=True, return_response=True)
         return {"ok": True, "entry_id": eid, "response": resp}
 
+    @core.tool(
+        "launcher_tcl_audit",
+        "Run universal TCL TV settings optimization audit and return current vs recommended values.",
+        _obj_schema({"device": {"type": "string"}}),
+        read_only=True,
+        category="tcl_tv",
+    )
+    async def _tcl_audit(args: dict[str, Any]) -> dict[str, Any]:
+        payload: dict[str, Any] = {}
+        eid = _resolve_entry_id(hass, args.get("device"))
+        if eid:
+            payload["entry_id"] = eid
+        resp = await hass.services.async_call(DOMAIN, "tcl_audit", payload, blocking=True, return_response=True)
+        return {"ok": True, "entry_id": eid, "response": resp}
+
+    @core.tool(
+        "launcher_tcl_optimize",
+        "Apply one recommended TCL TV optimization by id or 'all' safe optimizations.",
+        _obj_schema({"device": {"type": "string"}, "id": {"type": "string"}}),
+        read_only=False,
+        category="tcl_tv",
+    )
+    async def _tcl_opt(args: dict[str, Any]) -> dict[str, Any]:
+        payload: dict[str, Any] = {"id": str(args.get("id") or "all")}
+        eid = _resolve_entry_id(hass, args.get("device"))
+        if eid:
+            payload["entry_id"] = eid
+        resp = await hass.services.async_call(DOMAIN, "tcl_optimize", payload, blocking=True, return_response=True)
+        return {"ok": True, "entry_id": eid, "response": resp}
+
     return core

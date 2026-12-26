@@ -326,3 +326,14 @@ open_tcl_settings:
       selector:
         select:
           options: [main, quick, picture, sound, audio_output, live_tv, bt_pair]
+tcl_audit:
+  name: Audit TCL TV settings
+  description: Run universal TCL TV settings optimization audit via Companion API.
+  fields:
+    entry_id: { name: Device entry ID, selector: { text: } }
+tcl_optimize:
+  name: Optimize TCL TV settings
+  description: Apply one recommended TCL TV optimization or all safe optimizations.
+  fields:
+    entry_id: { name: Device entry ID, selector: { text: } }
+    id: { name: Optimization ID or 'all', default: all, selector: { text: } }

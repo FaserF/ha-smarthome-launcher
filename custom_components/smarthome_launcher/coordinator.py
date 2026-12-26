@@ -413,7 +413,19 @@ class SmartHomeLauncherCoordinator(DataUpdateCoordinator[LauncherState]):
             except (CannotConnect, CommandTimeout, InvalidAuth) as err:
                 _LOGGER.debug("Updates refresh skipped: %s", err)
 
-            if "tcl_tv" in self._state.capabilities or "tcl" in str(snap.get("manufacturer") or "").lower():
+            if not self._state.tcl_tv_supported and "tcl_tv" not in self._state.capabilities:
+                try:
+                    info = await self.hub.companion.async_get_info()
+                    if isinstance(info, dict):
+                        caps = info.get("capabilities")
+                        if isinstance(caps, list):
+                            self._state.capabilities = [str(c) for c in caps]
+                        if "tcl_tv" in self._state.capabilities or "tcl" in str(info.get("manufacturer") or "").lower():
+                            self._state.tcl_tv_supported = True
+                except (CannotConnect, CommandTimeout, InvalidAuth) as err:
+                    _LOGGER.debug("Companion info refresh skipped: %s", err)
+
+            if self._state.tcl_tv_supported or "tcl_tv" in self._state.capabilities or "tcl" in str(snap.get("manufacturer") or "").lower():
                 self._state.tcl_tv_supported = True
                 try:
                     tcl_state = await self.hub.companion.async_get_tcl_state()

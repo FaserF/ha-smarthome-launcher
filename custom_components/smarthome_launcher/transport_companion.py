@@ -388,6 +388,12 @@ class CompanionClient:
     async def async_open_tcl_settings(self, section: str = "main") -> dict[str, Any]:
         return await self._req_dict("POST", "/api/v1/tv/tcl/settings", json_body={"section": str(section)})
 
+    async def async_get_tcl_audit(self) -> dict[str, Any]:
+        return await self._req_dict("GET", "/api/v1/tv/tcl/audit")
+
+    async def async_apply_tcl_optimization(self, item_id: str = "all") -> dict[str, Any]:
+        return await self._req_dict("POST", "/api/v1/tv/tcl/optimize", json_body={"id": str(item_id)})
+
     async def async_install_update(self, item_id: str, version: str | None = None) -> dict[str, Any]:
         body: dict[str, Any] = {"id": item_id, **({"version": version} if version else {})}
         return await self._req_dict("POST", "/api/v1/updates/install", json_body=body, timeout=60)
