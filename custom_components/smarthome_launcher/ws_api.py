@@ -25,6 +25,7 @@ from .const import (
     WS_PROTOCOL_VERSION,
 )
 from .ws_api_handlers import UI_WS_HANDLERS, _ws
+from .ws_api_mesh import register_mesh_device_commands
 from .ws_api_sync import register_v2_sync_commands
 
 _LOGGER = logging.getLogger(__name__)
@@ -251,6 +252,7 @@ def _register_for_prefix(hass: HomeAssistant, prefix: str) -> None:
 
     if prefix == DOMAIN:
         register_v2_sync_commands(hass, _verify_ws_device)
+        register_mesh_device_commands(hass, _verify_ws_device)
 
 
 @callback

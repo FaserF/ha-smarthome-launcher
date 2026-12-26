@@ -415,6 +415,8 @@ def ws_ui_remote_settings_subscribe(
     connection.send_result(msg["id"], {"ok": True, "devices": list_fleet_devices(hass)})
 
 
+from .ws_api_mesh import UI_MESH_WS_HANDLERS
+
 UI_WS_HANDLERS = (
     ws_devices_snapshot,
     ws_ambient_config,
@@ -428,4 +430,5 @@ UI_WS_HANDLERS = (
     ws_ui_remote_settings_get,
     ws_ui_remote_settings_mutate,
     ws_ui_remote_settings_subscribe,
+    *UI_MESH_WS_HANDLERS,
 )

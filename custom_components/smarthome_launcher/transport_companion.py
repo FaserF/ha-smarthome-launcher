@@ -396,6 +396,18 @@ class CompanionClient:
     async def async_apply_tcl_optimization(self, item_id: str = "all") -> dict[str, Any]:
         return await self._req_dict("POST", "/api/v1/tv/tcl/optimize", json_body={"id": str(item_id)})
 
+    async def async_mesh_activity(self) -> dict[str, Any]:
+        return await self._req_dict("GET", "/api/v1/mesh/activity")
+
+    async def async_mesh_connect_command(self, command: dict[str, Any]) -> dict[str, Any]:
+        return await self._req_dict("POST", "/api/v1/mesh/connect", json_body=command)
+
+    async def async_mesh_handoff(self, envelope: dict[str, Any]) -> dict[str, Any]:
+        return await self._req_dict("POST", "/api/v1/mesh/handoff", json_body=envelope)
+
+    async def async_mesh_file_drop(self, payload: dict[str, Any]) -> dict[str, Any]:
+        return await self._req_dict("POST", "/api/v1/mesh/file", json_body=payload, timeout=30)
+
     async def async_install_update(self, item_id: str, version: str | None = None) -> dict[str, Any]:
         body: dict[str, Any] = {"id": item_id, **({"version": version} if version else {})}
         return await self._req_dict("POST", "/api/v1/updates/install", json_body=body, timeout=60)

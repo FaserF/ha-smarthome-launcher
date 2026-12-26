@@ -222,8 +222,27 @@ def async_register_handoff_services(hass: HomeAssistant) -> None:
     """Register universal handoff and proximity services on Home Assistant."""
 
     async def _handle_handoff(call: ServiceCall) -> ServiceResponse:
-        clients = resolve_media_hub_clients(hass, call.data.get("entry_id"))
+        from .device_mesh_relay import async_dispatch_handoff
+        from .remote_settings_relay import list_fleet_devices
+
         payload = build_handoff_payload(dict(call.data))
+        target_ids = [str(t) for t in payload.get("target_ids") or []]
+        fleet_ids = {d["deviceId"] for d in list_fleet_devices(hass)}
+        try:
+            clients = resolve_media_hub_clients(hass, call.data.get("entry_id"))
+        except CannotConnect:
+            clients = []
+
+        if not clients or (target_ids and all(tid in fleet_ids for tid in target_ids)):
+            mesh_results = [
+                await async_dispatch_handoff(hass, "home_assistant", tid, payload)
+                for tid in (target_ids or sorted(fleet_ids))
+            ]
+            return (
+                mesh_results[0]
+                if len(mesh_results) == 1
+                else cast(ServiceResponse, {"results": mesh_results})
+            )
         results: list[dict[str, Any]] = []
         for client in clients:
             results.append(await client.send_handoff(payload))
