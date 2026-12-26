@@ -306,7 +306,9 @@ async def async_build_ambient_snapshot(
                 "accent_hex": "#F87171" if al["severity"] == "critical" else "#FBBF24",
             }
         )
-    enable_news = bool(card_cfg.get("enable_news", opts.get("ambient_enable_news", False)))
+    enable_news = bool(
+        card_cfg.get("enable_news", opts.get("ambient_enable_news", False))
+    )
     news_items = await async_fetch_ambient_news(
         hass,
         enabled=enable_news,
@@ -453,7 +455,11 @@ class WallpaperCurrentView(HomeAssistantView):
         wallpapers = snapshot.get("wallpapers") or []
         if request.query.get("format") == "redirect":
             target = next(
-                (w["url"] for w in wallpapers if w.get("media_type") != "video" and w.get("url")),
+                (
+                    w["url"]
+                    for w in wallpapers
+                    if w.get("media_type") != "video" and w.get("url")
+                ),
                 None,
             ) or (wallpapers[0]["url"] if wallpapers else None)
             if target:

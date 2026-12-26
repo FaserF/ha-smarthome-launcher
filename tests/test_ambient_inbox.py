@@ -57,7 +57,9 @@ def test_spotlight_stage_adaptive_one_to_two_and_pill_cap() -> None:
     calm = build_spotlight_stage(
         notices=[],
         appliances=[],
-        insights=[{"category": "AI BRIEFING", "title": "Good morning", "subtitle": "Sunny"}],
+        insights=[
+            {"category": "AI BRIEFING", "title": "Good morning", "subtitle": "Sunny"}
+        ],
         kpis=["⚡ 200 W", "💡 2", "🚆 On time", "Overflow"],
         settings={"show_fleet_pill": True},
         local_hour=9,
@@ -69,8 +71,24 @@ def test_spotlight_stage_adaptive_one_to_two_and_pill_cap() -> None:
     assert len(calm["status_pills"]) == MAX_STATUS_PILLS
 
     live = build_spotlight_stage(
-        notices=[{"id": "d", "triage_tier": "urgent", "title": "Doorbell", "message": "Motion", "camera_entity_id": "camera.front"}],
-        appliances=[{"id": "timer.pasta", "name": "Pasta", "state_label": "Running", "eta_label": "4m", "progress_percent": 60}],
+        notices=[
+            {
+                "id": "d",
+                "triage_tier": "urgent",
+                "title": "Doorbell",
+                "message": "Motion",
+                "camera_entity_id": "camera.front",
+            }
+        ],
+        appliances=[
+            {
+                "id": "timer.pasta",
+                "name": "Pasta",
+                "state_label": "Running",
+                "eta_label": "4m",
+                "progress_percent": 60,
+            }
+        ],
         insights=[{"category": "NEWS", "title": "Headline", "subtitle": "Source"}],
         kpis=[],
         settings={},
