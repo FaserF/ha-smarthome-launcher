@@ -95,6 +95,16 @@ CONF_BRIEFING_MEDIA_ENTITIES: Final = "briefing_media_entities"
 CONF_BRIEFING_TRANSIT_ENTITIES: Final = "briefing_transit_entities"
 CONF_BRIEFING_EXCLUDED_LIGHTS: Final = "briefing_excluded_lights"
 CONF_SYNC_ENTITY_ALLOWLIST: Final = "sync_entity_allowlist"
+CONF_SYNC_EXCLUDED_ENTITIES: Final = "sync_excluded_entities"
+DEFAULT_SYNC_EXCLUDED_PATTERNS: Final[tuple[str, ...]] = (
+    "switch.*_route_*",
+    "switch.*_internetzugang",
+    "switch.*_internetzugriff",
+    "switch.mcp_*",
+    "switch.adaptive_lighting_*",
+    "switch.*_port_forward_*",
+    "*_physical_radio*",
+)
 CONF_SCREENSAVER_SCENARIO: Final = "screensaver_scenario"
 CONF_PRIMARY_MEDIA_PLAYER: Final = "primary_media_player"
 CONF_LINKED_MEDIA_PLAYERS: Final = "linked_media_players"

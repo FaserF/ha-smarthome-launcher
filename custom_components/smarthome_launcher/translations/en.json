@@ -139,7 +139,8 @@
           "briefing_transit_entities": "Briefing transit sensors",
           "mcp_enabled": "Enable MCP Server (/api/smarthome_launcher/mcp)",
           "mcp_api_token": "MCP API Token (auto-generated if empty when enabled)",
-          "mcp_read_only": "MCP Read-Only Mode"
+          "mcp_read_only": "MCP Read-Only Mode",
+          "sync_excluded_entities": "Excluded entities / patterns (CSV or newline, supports * and ?)"
         }
       }
     }
