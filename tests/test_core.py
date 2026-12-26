@@ -37,7 +37,6 @@ from custom_components.smarthome_launcher.const import (
     DOMAIN,
     EVENT_WALLPAPER_SYNC,
     SETUP_MODE_COMPANION,
-    TRANSPORT_ADB,
     TRANSPORT_COMPANION,
     TRANSPORT_REMOTE_V2,
 )
@@ -47,7 +46,10 @@ from custom_components.smarthome_launcher.coordinator import (
 from custom_components.smarthome_launcher.diagnostics import (
     async_get_config_entry_diagnostics,
 )
-from custom_components.smarthome_launcher.exceptions import PrivilegedActionDisabled
+from custom_components.smarthome_launcher.exceptions import (
+    CannotConnect,
+    PrivilegedActionDisabled,
+)
 from custom_components.smarthome_launcher.models import UpdateStoreItem
 from custom_components.smarthome_launcher.transport_hub import TransportHub
 
@@ -98,7 +100,7 @@ async def test_refresh_token_mint_and_revoke(hass: HomeAssistant) -> None:
 
 
 async def test_hybrid_transport_priority_and_fallback() -> None:
-    """TransportHub routes Companion -> Remote v2 -> ADB."""
+    """TransportHub routes MQTT -> Companion -> Remote v2 (zero external HA ADB)."""
     companion = MagicMock()
     companion.token = "tok"
     companion.connected = False
@@ -108,24 +110,19 @@ async def test_hybrid_transport_priority_and_fallback() -> None:
     remote_v2.connected = True
     remote_v2.async_send_key = AsyncMock()
 
-    adb = MagicMock()
-    adb.connected = True
-    adb.async_send_key = AsyncMock()
-
-    hub = TransportHub(companion=None, remote_v2=remote_v2, adb=adb)
+    hub = TransportHub(companion=None, remote_v2=remote_v2)
     assert hub.active_transport == TRANSPORT_REMOTE_V2
     used = await hub.async_send_key("HOME")
     assert used == TRANSPORT_REMOTE_V2
     remote_v2.async_send_key.assert_awaited_once_with("HOME")
 
     remote_v2.connected = False
-    assert hub.active_transport == TRANSPORT_ADB
-    used2 = await hub.async_send_key("DPAD_UP")
-    assert used2 == TRANSPORT_ADB
-    adb.async_send_key.assert_awaited_once_with("19")
+    assert hub.active_transport is None
+    with pytest.raises(CannotConnect):
+        await hub.async_send_key("DPAD_UP")
 
     companion.connected = True
-    hub_full = TransportHub(companion=companion, remote_v2=remote_v2, adb=adb)
+    hub_full = TransportHub(companion=companion, remote_v2=remote_v2)
     assert hub_full.active_transport == TRANSPORT_COMPANION
 
 
@@ -189,11 +186,6 @@ async def test_setup_unload_and_privileged_gate(hass: HomeAssistant) -> None:
         ),
         patch(
             "custom_components.smarthome_launcher.transport_androidtv_remote.AndroidTvRemoteTransport.async_connect",
-            new_callable=AsyncMock,
-            return_value=False,
-        ),
-        patch(
-            "custom_components.smarthome_launcher.transport_adb.AdbTransport.async_connect",
             new_callable=AsyncMock,
             return_value=False,
         ),

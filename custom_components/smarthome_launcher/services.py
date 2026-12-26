@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from pathlib import Path
 from typing import Any
 
 import voluptuous as vol
@@ -25,11 +26,13 @@ from .const import (
     SERVICE_BACKUP_CONFIG,
     SERVICE_CREATE_TOGETHER_SESSION,
     SERVICE_DEBLOAT_PACKAGE,
+    SERVICE_DOWNLOAD,
     SERVICE_GET_BRIEFING_CONTEXT,
     SERVICE_INSTALL_APK,
     SERVICE_INSTALL_EXTENSION,
     SERVICE_JOIN_TOGETHER_SESSION,
     SERVICE_LAUNCH_APP,
+    SERVICE_LEARN_SENDEVENT,
     SERVICE_OPEN_CAMERA,
     SERVICE_PLAY_DEEP_LINK,
     SERVICE_PLAY_URI,
@@ -43,9 +46,11 @@ from .const import (
     SERVICE_SYNC_SETTINGS,
     SERVICE_TRANSFER_PLAYLIST,
     SERVICE_UNINSTALL_APP,
+    SERVICE_UPLOAD,
 )
 from .exceptions import CannotConnect, PrivilegedActionDisabled
 from .handoff import async_register_handoff_services
+from .notify import build_notify_payload
 from .ws_api import async_send_device_command
 from .ws_sync import async_save_synced_settings
 
@@ -73,13 +78,57 @@ def async_register_services(hass: HomeAssistant) -> None:
     if hass.data.get(DATA_SERVICES_REGISTERED):
         return
 
+    _NAMED_KEYS = frozenset(
+        {
+            "POWER", "SLEEP", "WAKEUP", "HOME", "BACK", "MENU", "CENTER",
+            "UP", "DOWN", "LEFT", "RIGHT", "DPAD_UP", "DPAD_DOWN",
+            "DPAD_LEFT", "DPAD_RIGHT", "DPAD_CENTER", "ENTER",
+            "VOLUME_UP", "VOLUME_DOWN", "MUTE", "VOLUME_MUTE",
+            "MEDIA_PLAY", "MEDIA_PAUSE", "MEDIA_PLAY_PAUSE", "MEDIA_STOP",
+            "MEDIA_NEXT", "MEDIA_PREVIOUS", "SETTINGS",
+        }
+    )
+
     async def _handle_adb_command(call: ServiceCall) -> ServiceResponse:
         coord = _resolve_coordinator(hass, call.data.get("entry_id"))
+        cmd = str(call.data["command"]).strip()
+        if cmd.upper() in _NAMED_KEYS:
+            transport = await coord.config_entry.runtime_data.hub.async_send_key(cmd.upper())
+            return {"output": f"sent key {cmd.upper()} via {transport}"}
         _require_privileged(coord, SERVICE_ADB_COMMAND)
-        output = await coord.config_entry.runtime_data.hub.async_shell(
-            call.data["command"]
+        output = await coord.config_entry.runtime_data.hub.async_shell(cmd)
+        hass.bus.async_fire(
+            f"{DOMAIN}_adb_response",
+            {"device_id": coord.data.device_id, "command": cmd, "output": output},
         )
         return {"output": output}
+
+    async def _handle_download(call: ServiceCall) -> ServiceResponse:
+        coord = _resolve_coordinator(hass, call.data.get("entry_id"))
+        _require_privileged(coord, SERVICE_DOWNLOAD)
+        ha_path = str(call.data["ha_path"])
+        if not hass.config.is_allowed_path(ha_path):
+            raise PrivilegedActionDisabled(f"HA path not in allowlist_external_dirs: {ha_path}")
+        blob = await coord.config_entry.runtime_data.hub.async_download_file(str(call.data["device_path"]))
+        await hass.async_add_executor_job(Path(ha_path).write_bytes, blob)
+        return {"bytes": len(blob), "ha_path": ha_path}
+
+    async def _handle_upload(call: ServiceCall) -> ServiceResponse:
+        coord = _resolve_coordinator(hass, call.data.get("entry_id"))
+        _require_privileged(coord, SERVICE_UPLOAD)
+        ha_path = str(call.data["ha_path"])
+        if not hass.config.is_allowed_path(ha_path):
+            raise PrivilegedActionDisabled(f"HA path not in allowlist_external_dirs: {ha_path}")
+        blob = await hass.async_add_executor_job(Path(ha_path).read_bytes)
+        res = await coord.config_entry.runtime_data.hub.async_upload_file(str(call.data["device_path"]), blob)
+        return {"bytes": len(blob), "result": res}
+
+    async def _handle_learn_sendevent(call: ServiceCall) -> ServiceResponse:
+        coord = _resolve_coordinator(hass, call.data.get("entry_id"))
+        _require_privileged(coord, SERVICE_LEARN_SENDEVENT)
+        res = await coord.config_entry.runtime_data.hub.async_learn_sendevent(int(call.data.get("duration_s", 8)))
+        hass.bus.async_fire(f"{DOMAIN}_learn_sendevent", {"device_id": coord.data.device_id, **res})
+        return res
 
     async def _handle_launch_app(call: ServiceCall) -> None:
         coord = _resolve_coordinator(hass, call.data.get("entry_id"))
@@ -139,9 +188,17 @@ def async_register_services(hass: HomeAssistant) -> None:
 
     async def _handle_send_notification(call: ServiceCall) -> None:
         coord = _resolve_coordinator(hass, call.data.get("entry_id"))
-        payload = {
-            k: v for k, v in call.data.items() if k != "entry_id" and v is not None
-        }
+        extra = dict(call.data.get("data") or {})
+        for k in ("image", "timeout", "persistent", "actions", "tag", "channel", "group", "color", "clickAction", "live_update", "escalation", "progress", "progress_max"):
+            if call.data.get(k) is not None and k not in extra:
+                extra[k] = call.data[k]
+        payload = build_notify_payload(
+            str(call.data["message"]),
+            call.data.get("title"),
+            topic=str(extra.get("topic") or "smarthome"),
+            actions=extra.get("actions"),
+            extra=extra,
+        )
         async_send_device_command(hass, coord.data.device_id, "notify", payload)
 
     async def _handle_send_text(call: ServiceCall) -> None:
@@ -277,8 +334,39 @@ def async_register_services(hass: HomeAssistant) -> None:
                 vol.Optional("timeout"): vol.All(int, vol.Range(min=0, max=120)),
                 vol.Optional("persistent", default=False): cv.boolean,
                 vol.Optional("actions"): list,
+                vol.Optional("tag"): cv.string,
+                vol.Optional("channel"): cv.string,
+                vol.Optional("group"): cv.string,
+                vol.Optional("color"): cv.string,
+                vol.Optional("clickAction"): cv.string,
+                vol.Optional("progress"): int,
+                vol.Optional("progress_max"): int,
+                vol.Optional("live_update"): dict,
+                vol.Optional("escalation"): dict,
+                vol.Optional("data"): dict,
             }
         ),
+    )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_DOWNLOAD,
+        _handle_download,
+        schema=vol.Schema({**base, vol.Required("device_path"): cv.string, vol.Required("ha_path"): cv.string}),
+        supports_response=SupportsResponse.OPTIONAL,
+    )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_UPLOAD,
+        _handle_upload,
+        schema=vol.Schema({**base, vol.Required("device_path"): cv.string, vol.Required("ha_path"): cv.string}),
+        supports_response=SupportsResponse.OPTIONAL,
+    )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_LEARN_SENDEVENT,
+        _handle_learn_sendevent,
+        schema=vol.Schema({**base, vol.Optional("duration_s", default=8): vol.All(int, vol.Range(min=2, max=15))}),
+        supports_response=SupportsResponse.OPTIONAL,
     )
     hass.services.async_register(
         DOMAIN,

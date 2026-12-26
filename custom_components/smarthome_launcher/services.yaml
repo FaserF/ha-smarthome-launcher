@@ -1,6 +1,6 @@
 adb_command:
-  name: ADB command
-  description: Run a raw shell command via loopback ADB (preferred) or direct ADB fallback. Requires privileged actions enabled.
+  name: ADB / APK command
+  description: Send a named remote key natively (zero ADB) or execute a shell command inside the installed SmartHome Launcher APK via Companion. Home Assistant never opens an external ADB socket.
   fields:
     entry_id:
       name: Device entry ID
@@ -11,6 +11,57 @@ adb_command:
       required: true
       selector:
         text:
+download:
+  name: Download file from device
+  description: Download a file from the device via the SmartHome Launcher APK Companion API into an allowed Home Assistant directory.
+  fields:
+    entry_id:
+      name: Device entry ID
+      selector:
+        text:
+    device_path:
+      name: Device path
+      required: true
+      selector:
+        text:
+    ha_path:
+      name: Home Assistant path
+      required: true
+      selector:
+        text:
+upload:
+  name: Upload file to device
+  description: Upload a file from an allowed Home Assistant directory to the device via the SmartHome Launcher APK Companion API.
+  fields:
+    entry_id:
+      name: Device entry ID
+      selector:
+        text:
+    device_path:
+      name: Device path
+      required: true
+      selector:
+        text:
+    ha_path:
+      name: Home Assistant path
+      required: true
+      selector:
+        text:
+learn_sendevent:
+  name: Learn sendevent
+  description: Capture a short getevent burst on-device via the SmartHome Launcher APK ephemeral 15s self-ADB and fire smarthome_launcher_learn_sendevent.
+  fields:
+    entry_id:
+      name: Device entry ID
+      selector:
+        text:
+    duration_s:
+      name: Capture duration (seconds)
+      default: 8
+      selector:
+        number:
+          min: 2
+          max: 15
 launch_app:
   name: Launch app
   description: Launch an installed application by package name.

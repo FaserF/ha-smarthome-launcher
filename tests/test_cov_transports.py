@@ -10,7 +10,6 @@ import pytest
 
 from custom_components.smarthome_launcher.const import (
     DATA_COORDINATOR_MAP,
-    TRANSPORT_ADB,
     TRANSPORT_COMPANION,
     TRANSPORT_REMOTE_V2,
 )
@@ -178,20 +177,10 @@ async def test_transport_hub_routing_and_fallbacks() -> None:
     remote.async_launch_app = AsyncMock()
     remote.get_snapshot = MagicMock(return_value={"state": "on"})
 
-    adb = MagicMock()
-    adb.connected = True
-    adb.async_connect = AsyncMock(return_value=True)
-    adb.async_disconnect = AsyncMock()
-    adb.async_send_key = AsyncMock()
-    adb.async_launch_app = AsyncMock()
-    adb.async_shell = AsyncMock(return_value="adb-ok")
-    adb.async_screencap = AsyncMock(return_value=b"ADBIMG")
-
-    hub = TransportHub(companion=comp, remote_v2=remote, adb=adb)
+    hub = TransportHub(companion=comp, remote_v2=remote)
     assert hub.active_transport == TRANSPORT_COMPANION
     await hub.async_start()
     comp.async_start_ws.assert_awaited_once()
-    adb.async_connect.assert_not_awaited()
 
     assert await hub.async_send_key("home") == TRANSPORT_COMPANION
     assert await hub.async_launch_app("pkg") == TRANSPORT_COMPANION
@@ -202,7 +191,7 @@ async def test_transport_hub_routing_and_fallbacks() -> None:
     snap = await hub.async_get_status_snapshot()
     assert snap["transport"] == TRANSPORT_COMPANION
 
-    # Fallback to Remote v2
+    # Fallback to Remote v2 (no external HA ADB fallback)
     comp.async_send_key = AsyncMock(side_effect=CannotConnect("down"))
     comp.async_launch_app = AsyncMock(side_effect=CannotConnect("down"))
     comp.async_get_info = AsyncMock(side_effect=CannotConnect("down"))
@@ -212,19 +201,18 @@ async def test_transport_hub_routing_and_fallbacks() -> None:
     assert await hub.async_launch_app("pkg") == TRANSPORT_REMOTE_V2
     assert (await hub.async_get_status_snapshot())["transport"] == TRANSPORT_REMOTE_V2
 
-    # Fallback to ADB
+    # When Remote v2 is also down, TransportHub raises CannotConnect cleanly
     remote.connected = False
     comp.async_shell = AsyncMock(side_effect=CannotConnect("down"))
     comp.async_get_screenshot = AsyncMock(side_effect=CannotConnect("down"))
     comp.async_send_text = AsyncMock(side_effect=CannotConnect("down"))
     hub._last_screenshot = None
-    assert hub.active_transport == TRANSPORT_ADB
-    assert await hub.async_send_key("home") == TRANSPORT_ADB
-    assert await hub.async_launch_app("pkg") == TRANSPORT_ADB
-    assert await hub.async_shell("id") == "adb-ok"
-    assert await hub.async_screenshot() == b"ADBIMG"
-    await hub.async_send_text("a b")
-    assert (await hub.async_get_status_snapshot())["transport"] == TRANSPORT_ADB
+    assert hub.active_transport is None
+    with pytest.raises(CannotConnect):
+        await hub.async_send_key("home")
+    with pytest.raises(CannotConnect):
+        await hub.async_shell("id")
+    assert await hub.async_screenshot() is None
     await hub.async_stop()
 
     empty_hub = TransportHub()

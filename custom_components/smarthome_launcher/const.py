@@ -41,7 +41,6 @@ TRANSPORT_PRIORITY: Final = (
     TRANSPORT_MQTT,
     TRANSPORT_COMPANION,
     TRANSPORT_REMOTE_V2,
-    TRANSPORT_ADB,
 )
 CONF_MQTT_TOPIC_PREFIX: Final = "mqtt_topic_prefix"
 DEFAULT_MQTT_TOPIC_PREFIX: Final = "faserf"
@@ -225,6 +224,9 @@ EXCLUDED_UPDATE_SOURCES: Final = frozenset({"ha_fleet", "home_assistant", "ha"})
 
 # Services
 SERVICE_ADB_COMMAND: Final = "adb_command"
+SERVICE_DOWNLOAD: Final = "download"
+SERVICE_UPLOAD: Final = "upload"
+SERVICE_LEARN_SENDEVENT: Final = "learn_sendevent"
 SERVICE_LAUNCH_APP: Final = "launch_app"
 SERVICE_STOP_PROCESS: Final = "stop_process"
 SERVICE_INSTALL_APK: Final = "install_apk"

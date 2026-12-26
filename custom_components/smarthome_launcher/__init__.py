@@ -16,7 +16,6 @@ from .ambient_api import async_register_ambient_http_view
 from .ambilight_sync import AmbilightSyncCoordinator
 from .auth_manager import async_revoke_device_token
 from .const import (
-    CONF_ADB_PORT,
     CONF_API_KEY,
     CONF_COMPANION_TOKEN,
     CONF_DEVICE_ID,
@@ -27,7 +26,6 @@ from .const import (
     CONF_WEBHOOK_ID,
     DATA_COORDINATOR_MAP,
     DATA_MEDIA_HUB_MAP,
-    DEFAULT_ADB_PORT,
     DEFAULT_COMPANION_PORT,
     DEFAULT_MEDIA_HUB_PORT,
     DOMAIN,
@@ -46,7 +44,6 @@ from .media_hub_client import MediaHubApiClient
 from .media_hub_coordinator import MediaHubCoordinator
 from .models import LauncherRuntimeData
 from .services import async_register_services
-from .transport_adb import AdbTransport
 from .transport_androidtv_remote import AndroidTvRemoteTransport
 from .transport_companion import CompanionClient
 from .transport_hub import TransportHub
@@ -141,13 +138,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     host = str(entry.data[CONF_HOST])
     device_id = str(entry.data.get(CONF_DEVICE_ID, entry.entry_id))
     port = int(entry.data.get(CONF_PORT, DEFAULT_COMPANION_PORT))
-    adb_port = int(entry.data.get(CONF_ADB_PORT, DEFAULT_ADB_PORT))
 
     companion: CompanionClient | None = None
     remote_v2: AndroidTvRemoteTransport | None = None
-    adb: AdbTransport | None = None
 
-    if mode == SETUP_MODE_COMPANION:
+    if mode == SETUP_MODE_COMPANION or (
+        mode == SETUP_MODE_ADB and entry.data.get(CONF_COMPANION_TOKEN)
+    ):
         session = async_get_clientsession(hass)
         companion = CompanionClient(
             session,
@@ -156,19 +153,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             token=entry.data.get(CONF_COMPANION_TOKEN),
         )
         remote_v2 = AndroidTvRemoteTransport(hass, host, device_id=device_id)
-        adb = AdbTransport(hass, host, adb_port)
-    elif mode == SETUP_MODE_REMOTE_V2:
+    elif mode in (SETUP_MODE_REMOTE_V2, SETUP_MODE_ADB):
         remote_v2 = AndroidTvRemoteTransport(hass, host, device_id=device_id)
-        adb = AdbTransport(hass, host, adb_port)
-    elif mode == SETUP_MODE_ADB:
-        adb = AdbTransport(hass, host, adb_port)
 
     mqtt_transport = MqttTransport(hass, device_id)
     hub = TransportHub(
         mqtt=mqtt_transport,
         companion=companion,
         remote_v2=remote_v2,
-        adb=adb,
     )
     coordinator = SmartHomeLauncherCoordinator(hass, entry, hub)
     mqtt_transport._on_event = lambda ev, data: coordinator.handle_push_event(

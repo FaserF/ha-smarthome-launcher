@@ -30,9 +30,6 @@ from .auth_manager import (
 from .config_flow_media_hub import MediaHubFlowMixin
 from .config_flow_options import SmartHomeLauncherOptionsFlow
 from .const import (
-    CONF_ADB_PAIR_CODE,
-    CONF_ADB_PAIR_PORT,
-    CONF_ADB_PORT,
     CONF_ALLOW_PRIVILEGED_ACTIONS,
     CONF_COMPANION_TOKEN,
     CONF_DEVICE_CLASS,
@@ -46,7 +43,6 @@ from .const import (
     CONF_SCAN_INTERVAL,
     CONF_SETUP_MODE,
     CONF_USER_ID,
-    DEFAULT_ADB_PORT,
     DEFAULT_ALLOW_PRIVILEGED_ACTIONS,
     DEFAULT_COMPANION_PORT,
     DEFAULT_MEDIA_HUB_PORT,
@@ -54,7 +50,6 @@ from .const import (
     DEFAULT_SCAN_INTERVAL,
     DEVICE_CLASS_ANDROID_TV,
     DOMAIN,
-    SETUP_MODE_ADB,
     SETUP_MODE_COMPANION,
     SETUP_MODE_MEDIA_HUB,
     SETUP_MODE_REMOTE_V2,
@@ -64,7 +59,6 @@ from .media_hub_client import (
     MediaHubApiClient,
     async_probe_media_hub_host,
 )
-from .transport_adb import AdbTransport
 from .transport_androidtv_remote import AndroidTvRemoteTransport
 from .transport_companion import CompanionClient
 
@@ -107,7 +101,6 @@ class SmartHomeLauncherConfigFlow(MediaHubFlowMixin, ConfigFlow, domain=DOMAIN):
             menu_options=[
                 "companion",
                 "androidtv_remote",
-                "adb",
                 "media_hub",
                 "media_hub_companion",
             ],
@@ -328,60 +321,6 @@ class SmartHomeLauncherConfigFlow(MediaHubFlowMixin, ConfigFlow, domain=DOMAIN):
             data_schema=vol.Schema({vol.Required("pin"): str}),
             errors=errors,
         )
-
-    async def async_step_adb(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """Set up ADB TCP or Android 11+ Wireless Debugging fallback."""
-        errors: dict[str, str] = {}
-        if user_input is not None:
-            host = str(user_input[CONF_HOST]).strip()
-            port = int(user_input.get(CONF_ADB_PORT, DEFAULT_ADB_PORT))
-            name = str(user_input.get(CONF_DEVICE_NAME) or host).strip()
-            pair_port = user_input.get(CONF_ADB_PAIR_PORT)
-            pair_code = str(user_input.get(CONF_ADB_PAIR_CODE) or "").strip()
-            adb = AdbTransport(self.hass, host, port)
-            try:
-                if pair_port and pair_code:
-                    await adb.async_pair_wireless(int(pair_port), pair_code)
-                ok = await adb.async_connect()
-                await adb.async_disconnect()
-                if not ok:
-                    errors["base"] = "cannot_connect"
-                else:
-                    device_id = f"adb_{host.replace('.', '_')}_{port}"
-                    await self.async_set_unique_id(device_id)
-                    self._abort_if_unique_id_configured()
-                    return self.async_create_entry(
-                        title=name,
-                        data={
-                            CONF_SETUP_MODE: SETUP_MODE_ADB,
-                            CONF_HOST: host,
-                            CONF_ADB_PORT: port,
-                            CONF_DEVICE_ID: device_id,
-                            CONF_DEVICE_NAME: name,
-                            CONF_DEVICE_CLASS: DEVICE_CLASS_ANDROID_TV,
-                            CONF_DEVICE_SECRET: generate_device_secret(),
-                        },
-                        options={
-                            CONF_ALLOW_PRIVILEGED_ACTIONS: DEFAULT_ALLOW_PRIVILEGED_ACTIONS,
-                        },
-                    )
-            except PairingFailed:
-                errors["base"] = "pairing_failed"
-
-        schema = vol.Schema(
-            {
-                vol.Required(CONF_HOST, default=self._discovered_host or ""): str,
-                vol.Optional(CONF_ADB_PORT, default=DEFAULT_ADB_PORT): int,
-                vol.Optional(
-                    CONF_DEVICE_NAME, default=self._discovered_name or ""
-                ): str,
-                vol.Optional(CONF_ADB_PAIR_PORT): int,
-                vol.Optional(CONF_ADB_PAIR_CODE): str,
-            }
-        )
-        return self.async_show_form(step_id="adb", data_schema=schema, errors=errors)
 
     async def async_step_reauth(self, entry_data: dict[str, Any]) -> ConfigFlowResult:
         """Start re-authentication flow for a revoked Companion token."""

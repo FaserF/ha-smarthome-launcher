@@ -231,7 +231,6 @@ async def test_services_all_handlers_registered_and_invoked() -> None:
 
 @pytest.mark.asyncio
 async def test_adb_and_remote_v2_transports(tmp_path: Path) -> None:
-    from custom_components.smarthome_launcher.transport_adb import AdbTransport
     from custom_components.smarthome_launcher.transport_androidtv_remote import (
         AndroidTvRemoteTransport,
     )
@@ -241,24 +240,8 @@ async def test_adb_and_remote_v2_transports(tmp_path: Path) -> None:
         side_effect=lambda *parts: str(tmp_path.joinpath(*parts))
     )
     hass.async_add_executor_job = AsyncMock(side_effect=lambda fn, *a: fn(*a))
-    adb = AdbTransport(hass, "192.0.2.30", 5555)
-    assert adb.connected is False
-    priv, pub = adb._key_paths()
-    assert priv.endswith("adbkey") and pub.endswith("adbkey.pub")
-
-    fake_dev = MagicMock()
-    fake_dev.available = True
-    fake_dev.connect = MagicMock()
-    fake_dev.close = MagicMock()
-    fake_dev.shell = MagicMock(return_value="ok\n")
-    adb._device = fake_dev
-    adb._connected = True
-    assert adb.connected is True
-    assert await adb.async_shell("id") == "ok\n"
-    await adb.async_send_key("3")
-    await adb.async_launch_app("pkg.tv")
-    await adb.async_disconnect()
-    assert adb.connected is False
+    remote = AndroidTvRemoteTransport(hass, "192.0.2.30", device_id="tv1")
+    assert remote.connected is False
 
     rt = AndroidTvRemoteTransport(hass, "192.0.2.31", device_id="tv-1")
     cert, key = rt._cert_paths()

@@ -25,7 +25,6 @@ from custom_components.smarthome_launcher.const import (
     CONF_HOST,
     DATA_MEDIA_HUB_MAP,
     DOMAIN,
-    TRANSPORT_ADB,
     TRANSPORT_COMPANION,
     TRANSPORT_MQTT,
     TRANSPORT_REMOTE_V2,
@@ -359,17 +358,14 @@ async def test_browse_media_tree_sections_and_hub_bridge(hass: HomeAssistant) ->
 
 
 async def test_transport_hub_and_companion_media_command() -> None:
-    """Verify MQTT -> Companion -> Remote v2 -> ADB routing for media commands."""
+    """Verify MQTT -> Companion -> Remote v2 routing for media commands (zero HA ADB)."""
     mqtt = MagicMock(
         connected=True, async_media_command=AsyncMock(side_effect=CannotConnect("down"))
     )
     comp = MagicMock(token="tok", async_media_command=AsyncMock())
     remote = MagicMock(connected=True, async_launch_app=AsyncMock())
-    adb = MagicMock(
-        async_shell=AsyncMock(return_value=""), async_launch_app=AsyncMock()
-    )
 
-    hub = TransportHub(mqtt=mqtt, companion=comp, remote_v2=remote, adb=adb)
+    hub = TransportHub(mqtt=mqtt, companion=comp, remote_v2=remote)
     assert await hub.async_media_command("seek", position=10.0) == TRANSPORT_COMPANION
     comp.async_media_command.assert_awaited_once_with("seek", position=10.0)
 
@@ -383,15 +379,10 @@ async def test_transport_hub_and_companion_media_command() -> None:
     remote.async_launch_app.assert_awaited_once_with("https://example.invalid/v.mp4")
 
     remote.async_launch_app = AsyncMock(side_effect=CannotConnect("rv2 down"))
-    assert (
+    with pytest.raises(CannotConnect):
         await hub.async_media_command(
             "play_media", media_type="video", media_id="https://example.invalid/a b"
         )
-        == TRANSPORT_ADB
-    )
-    adb.async_shell.assert_awaited_once_with(
-        "am start -a android.intent.action.VIEW -d 'https://example.invalid/a b'"
-    )
     with pytest.raises(CannotConnect):
         await hub.async_media_command("seek", position=5.0)
 

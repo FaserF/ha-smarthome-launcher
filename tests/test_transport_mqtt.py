@@ -19,7 +19,7 @@ from custom_components.smarthome_launcher.transport_mqtt import MqttTransport
 
 def test_transport_priority_is_mqtt_first_adb_last() -> None:
     assert TRANSPORT_PRIORITY[0] == TRANSPORT_MQTT
-    assert TRANSPORT_PRIORITY[-1] == TRANSPORT_ADB
+    assert TRANSPORT_ADB not in TRANSPORT_PRIORITY
 
 
 def test_update_store_item_uses_semver_comparison() -> None:
@@ -64,12 +64,8 @@ async def test_mqtt_transport_events_and_no_adb_when_connected() -> None:
     assert snap["updates"][0]["latest_version"] == "0.5.10"
     assert any(ev == "update_item" for ev, _ in events)
 
-    # TransportHub skips ADB when MQTT is connected (saves battery)
-    adb = MagicMock()
-    adb.connected = False
-    adb.async_connect = AsyncMock(return_value=True)
+    # TransportHub uses native MQTT only (zero external HA ADB)
     tr.async_connect = AsyncMock(return_value=True)  # type: ignore[method-assign]
-    hub = TransportHub(mqtt=tr, adb=adb)
+    hub = TransportHub(mqtt=tr)
     await hub.async_start()
     assert hub.active_transport == TRANSPORT_MQTT
-    adb.async_connect.assert_not_awaited()

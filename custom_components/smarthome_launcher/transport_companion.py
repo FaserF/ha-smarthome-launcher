@@ -296,6 +296,60 @@ class CompanionClient:
         )
         return data if isinstance(data, dict) else {}
 
+    async def async_download_file(self, device_path: str) -> bytes:
+        """Download raw bytes from the device via Companion `/api/v1/files`."""
+        url = f"{self._base_url}/api/v1/files"
+        try:
+            async with self._session.get(
+                url,
+                params={"path": device_path},
+                headers=self._headers(),
+                timeout=aiohttp.ClientTimeout(total=60),
+            ) as resp:
+                if resp.status in (401, 403):
+                    raise InvalidAuth("Companion token rejected")
+                if resp.status >= 400:
+                    raise CannotConnect(f"File download failed: HTTP {resp.status}")
+                return await resp.read()
+        except InvalidAuth:
+            raise
+        except (TimeoutError, aiohttp.ClientError) as err:
+            raise CannotConnect(f"File download failed: {err}") from err
+
+    async def async_upload_file(self, device_path: str, payload: bytes) -> dict[str, Any]:
+        """Upload raw bytes to the device via Companion `/api/v1/files`."""
+        headers = self._headers()
+        headers["Content-Type"] = "application/octet-stream"
+        url = f"{self._base_url}/api/v1/files"
+        try:
+            async with self._session.post(
+                url,
+                params={"path": device_path},
+                data=payload,
+                headers=headers,
+                timeout=aiohttp.ClientTimeout(total=60),
+            ) as resp:
+                if resp.status in (401, 403):
+                    raise InvalidAuth("Companion token rejected")
+                if resp.status >= 400:
+                    raise CannotConnect(f"File upload failed: HTTP {resp.status}")
+                data = await resp.json(content_type=None)
+                return data if isinstance(data, dict) else {"ok": True}
+        except InvalidAuth:
+            raise
+        except (TimeoutError, aiohttp.ClientError) as err:
+            raise CannotConnect(f"File upload failed: {err}") from err
+
+    async def async_learn_sendevent(self, duration_s: int = 8) -> dict[str, Any]:
+        """Request an on-device `getevent` capture burst via Companion self-ADB."""
+        data = await self._request(
+            "POST",
+            "/api/v1/learn_sendevent",
+            json_body={"duration_s": max(2, min(int(duration_s), 15))},
+            timeout=30,
+        )
+        return data if isinstance(data, dict) else {}
+
     async def async_get_settings_snapshot(self) -> dict[str, Any]:
         """Fetch secret-redacted launcher settings snapshot."""
         data = await self._request("GET", "/api/v1/settings/snapshot")
