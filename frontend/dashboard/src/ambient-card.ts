@@ -416,11 +416,14 @@ export class SmartHomeLauncherAmbientCard extends LitElement {
   }
 
   protected render() {
+    const forcedLocale = this._cfg.force_locale || this._settings.force_locale;
     const locale =
-      this._cfg.locale ||
-      this.hass?.language ||
-      (typeof navigator !== "undefined" ? navigator.language : "") ||
-      "de";
+      forcedLocale === "de" || forcedLocale === "en"
+        ? forcedLocale
+        : this._cfg.locale ||
+          this.hass?.language ||
+          (typeof navigator !== "undefined" ? navigator.language : "") ||
+          "en";
     const isDe = isGermanLocale(locale);
     const use12h = (this._cfg.time_format ?? this._settings.time_format) === "12h";
     const snap =
@@ -431,20 +434,25 @@ export class SmartHomeLauncherAmbientCard extends LitElement {
     const showWeather = this._settings.show_weather ?? this._payload?.settings?.show_weather ?? true;
     const showSmarthome = this._settings.show_energy ?? this._payload?.settings?.show_smarthome ?? true;
     const showMedia = this._settings.show_media ?? this._payload?.settings?.show_media ?? true;
-    const energySaver = this._settings.energy_saver ?? this._payload?.settings?.energy_saver ?? true;
+    const wallpaperMotion = this._cfg.wallpaper_motion ?? this._settings.wallpaper_motion ?? true;
 
     const pool = this._pool();
     const activeWp = pool[this._bgIdx % pool.length];
     const elapsedMin = (Date.now() - this._sessionStartedMs) / 60_000;
     const docHidden = typeof document !== "undefined" && document.hidden;
     const liveOk = isLiveVideoAllowed(activeWp, this._settings.wallpaper_type === "live", this._isLiveTimedOut(), this._failedVideoUrls, docHidden);
-    const kb = !energySaver && !liveOk && (this._payload?.settings?.ken_burns ?? true) && snap.scenario !== "night-clock";
+    const reducedMotion = typeof window !== "undefined" && Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches);
+    const kb = wallpaperMotion && !liveOk && !reducedMotion && snap.scenario !== "night-clock";
     const mediaBgUrl = snap.media?.backdrop || snap.media?.picture;
     const useMediaBg = snap.scenario === "media" && Boolean(mediaBgUrl);
     const stage = this._serverSnapshot?.spotlight_stage;
-    const insights = stage?.items?.length
+    const rawInsights = stage?.items?.length
       ? stage.items
       : buildInsightCards(snap, this._payload, isDe, this._cfg.commute_label);
+    const insights = rawInsights.filter((c) => {
+      const cat = (c.category ?? "").toUpperCase();
+      return !cat.includes("COMMUTE") && !cat.includes("PENDEL") && !cat.includes("TRANSIT");
+    });
     const hasPinned = Boolean(stage?.has_pinned_alert);
     const pinnedCard = hasPinned ? (stage?.primary_card ?? insights[0]) : undefined;
     const rotatingPool = pinnedCard ? insights.filter((c) => c.id !== pinnedCard.id && c.title !== pinnedCard.title) : insights;
@@ -456,7 +464,6 @@ export class SmartHomeLauncherAmbientCard extends LitElement {
     const stagePills = stage?.status_pills?.length ? stage.status_pills : [...pinned, ...secondary].slice(0, 3);
 
     const dimOpacity = computeIdleDimOpacity(this._dimOpacity(), elapsedMin, snap.scenario === "night-clock");
-    const reducedMotion = typeof window !== "undefined" && Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches);
     const spatial = resolveEffectiveSpatialState({
       configuredMode: this._cfg.spatial_depth_mode ?? this._settings.spatial_depth_mode ?? this._payload?.settings?.spatial_depth_mode,
       bridge: this._spatialBridge,

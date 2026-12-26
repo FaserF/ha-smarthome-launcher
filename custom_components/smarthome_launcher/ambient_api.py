@@ -41,8 +41,12 @@ from .const import (
     CONF_BRIEFING_TRANSIT_ENTITIES,
     CONF_BRIEFING_WARNING_ENTITY,
     CONF_BRIEFING_WEATHER_ENTITY,
+    CONF_COMMUTE_DELAY_MINUTES_ENTITY,
+    CONF_COMMUTE_DEPARTURES_ENTITY,
+    CONF_COMMUTE_TARGET_LABEL,
     CONF_CUSTOM_WALLPAPER_URLS,
     CONF_DEVICE_ID,
+    CONF_FORCE_LOCALE,
     CONF_IDLE_DIM_LEVEL,
     CONF_LINKED_MEDIA_PLAYERS,
     CONF_LIVE_WALLPAPER_TIMEOUT_MINUTES,
@@ -52,15 +56,18 @@ from .const import (
     CONF_WALLPAPER_CATEGORY,
     CONF_WALLPAPER_INTERVAL_SECONDS,
     CONF_WALLPAPER_MODE,
+    CONF_WALLPAPER_MOTION,
     CONF_WALLPAPER_TYPE,
     DATA_AMBIENT_VIEW_REGISTERED,
     DATA_COORDINATOR_MAP,
     DEFAULT_AMBIENT_DASHBOARD_PATH,
+    DEFAULT_FORCE_LOCALE,
     DEFAULT_IDLE_DIM_LEVEL,
     DEFAULT_LIVE_WALLPAPER_TIMEOUT_MINUTES,
     DEFAULT_WALLPAPER_CATEGORY,
     DEFAULT_WALLPAPER_INTERVAL_SECONDS,
     DEFAULT_WALLPAPER_MODE,
+    DEFAULT_WALLPAPER_MOTION,
     DEFAULT_WALLPAPER_TYPE,
     DOMAIN,
 )
@@ -157,15 +164,6 @@ def _collect_insights(
                 "icon": "⚠️",
                 "title": warning,
                 "subtitle": location,
-            }
-        )
-    if commute and (commute["delayed"] or commute["cancelled"]):
-        insights.append(
-            {
-                "category": "COMMUTE",
-                "icon": "🚆",
-                "title": commute["formatted"],
-                "subtitle": "Transit alert",
             }
         )
     for cal_eid in calendars[:4]:
@@ -266,9 +264,60 @@ async def async_build_ambient_snapshot(
         ]
     )
 
+    raw_force_loc = (
+        ambient_settings.get("force_locale")
+        if ambient_settings.get("force_locale") in ("de", "en")
+        else (
+            card_cfg.get("force_locale")
+            or opts.get(CONF_FORCE_LOCALE)
+            or DEFAULT_FORCE_LOCALE
+        )
+    )
+    force_locale = (
+        str(raw_force_loc).strip().lower()
+        if str(raw_force_loc).strip().lower() in ("auto", "de", "en")
+        else DEFAULT_FORCE_LOCALE
+    )
+    effective_locale = (
+        force_locale
+        if force_locale in ("de", "en")
+        else str(getattr(hass.config, "language", "en") or "en")
+    )
+    is_de = effective_locale.lower().startswith("de")
+    wallpaper_motion = bool(
+        card_cfg.get(
+            "wallpaper_motion",
+            ambient_settings.get(
+                "wallpaper_motion",
+                opts.get(CONF_WALLPAPER_MOTION, DEFAULT_WALLPAPER_MOTION),
+            ),
+        )
+    )
+
     warning = resolve_warning(hass, warning_eid)
     weather = resolve_weather(
         hass, weather_eid, rain_eid, warning, card_cfg.get("location_label")
+    )
+    commute_target = card_cfg.get("commute_target_label") or opts.get(
+        CONF_COMMUTE_TARGET_LABEL
+    )
+    commute_delay_min_eid = card_cfg.get("commute_delay_minutes_entity") or opts.get(
+        CONF_COMMUTE_DELAY_MINUTES_ENTITY
+    )
+    commute_dep_eid = (
+        card_cfg.get("commute_departures_entity")
+        or opts.get(CONF_COMMUTE_DEPARTURES_ENTITY)
+        or (
+            card_transit[0]
+            if isinstance(card_transit, list)
+            and card_transit
+            and card_transit[0] != commute_eid
+            else (
+                transit_opts[0]
+                if transit_opts and transit_opts[0] != commute_eid
+                else None
+            )
+        )
     )
     commute = resolve_commute(
         hass,
@@ -276,6 +325,10 @@ async def async_build_ambient_snapshot(
         card_cfg.get("commute_delay_entity"),
         card_cfg.get("commute_cancel_entity"),
         card_cfg.get("commute_label"),
+        target_label=commute_target,
+        delay_minutes_eid=commute_delay_min_eid,
+        departures_eid=commute_dep_eid,
+        is_de=is_de,
     )
     energy = resolve_energy(hass, power_eid, excluded_lights)
     media = resolve_active_media(hass, media_entities, now)
@@ -293,7 +346,6 @@ async def async_build_ambient_snapshot(
     )
 
     insights = _collect_insights(hass, warning, weather["location"], commute, calendars)
-    is_de = str(getattr(hass.config, "language", "en") or "en").lower().startswith("de")
     show_alerts = bool(card_cfg.get("show_alerts", True))
     alerts = collect_smarthome_alerts(hass, german=is_de) if show_alerts else []
     for al in alerts[:2]:
@@ -382,6 +434,8 @@ async def async_build_ambient_snapshot(
         "ambient_dashboard_path": str(
             opts.get(CONF_AMBIENT_DASHBOARD_PATH, DEFAULT_AMBIENT_DASHBOARD_PATH)
         ),
+        "force_locale": force_locale,
+        "wallpaper_motion": wallpaper_motion,
     }
     active_notices = get_active_notices(
         hass, living_room_privacy=bool(settings.get("living_room_chat_privacy", True))

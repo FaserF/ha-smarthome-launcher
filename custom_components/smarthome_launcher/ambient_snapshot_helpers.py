@@ -209,37 +209,106 @@ def resolve_weather(
     }
 
 
+def _parse_int_minutes(raw: Any) -> int | None:
+    """Parse an integer minute value from numeric or string state/attribute."""
+    if raw is None or isinstance(raw, bool):
+        return None
+    if isinstance(raw, (int, float)):
+        return int(round(float(raw)))
+    text = str(raw).strip().replace(",", ".")
+    if not text:
+        return None
+    try:
+        return int(round(float(text)))
+    except ValueError:
+        return None
+
+
+def _extract_delay_minutes(
+    hass: HomeAssistant,
+    commute_eid: str | None,
+    delay_minutes_eid: str | None,
+    departures_eid: str | None,
+) -> int:
+    """Extract numeric delay in minutes from dedicated sensor or departures attrs."""
+    if delay_minutes_eid:
+        parsed = _parse_int_minutes(read_state_value(hass, delay_minutes_eid))
+        if parsed is not None:
+            return max(0, parsed)
+    for eid in (commute_eid, departures_eid):
+        if not eid:
+            continue
+        st = hass.states.get(eid)
+        if st is None:
+            continue
+        attrs = st.attributes
+        for key in ("delay_minutes", "delayDeparture", "delay"):
+            parsed = _parse_int_minutes(attrs.get(key))
+            if parsed is not None:
+                return max(0, parsed)
+        deps = attrs.get("next_departures")
+        if isinstance(deps, list) and deps and isinstance(deps[0], dict):
+            first = deps[0]
+            for key in ("delay", "delayDeparture", "dep_delay"):
+                parsed = _parse_int_minutes(first.get(key))
+                if parsed is not None:
+                    return max(0, parsed)
+    return 0
+
+
 def resolve_commute(
     hass: HomeAssistant,
     commute_eid: str | None,
     delay_eid: str | None,
     cancel_eid: str | None,
     label: str | None,
+    *,
+    target_label: str | None = None,
+    delay_minutes_eid: str | None = None,
+    departures_eid: str | None = None,
+    is_de: bool = False,
 ) -> dict[str, Any] | None:
-    """Resolve commute status block for the Ambient Snapshot."""
+    """Resolve commute status formatted as `→ <target>: X min (+Y)` (delay > 2m only)."""
     val = read_state_value(hass, commute_eid)
-    delayed = (read_state_value(hass, delay_eid) or "").lower() in ("on", "true", "yes")
+    delayed_flag = (read_state_value(hass, delay_eid) or "").lower() in (
+        "on",
+        "true",
+        "yes",
+    )
     cancelled = (read_state_value(hass, cancel_eid) or "").lower() in (
         "on",
         "true",
         "yes",
     )
+    delay_minutes = _extract_delay_minutes(
+        hass, commute_eid, delay_minutes_eid, departures_eid
+    )
+    delayed = delayed_flag or delay_minutes > 2
     if val is None and not delayed and not cancelled:
         return None
     st = hass.states.get(commute_eid) if commute_eid else None
     unit = str(st.attributes.get("unit_of_measurement") or "").strip() if st else ""
-    prefix = (label or "Pendeln").strip()
-    formatted = f"{prefix} {val}{f' {unit}' if unit else ''}".strip() if val else prefix
+    target = (target_label or label or ("Pendeln" if is_de else "Commute")).strip()
+    minutes = _parse_int_minutes(val)
+    if minutes is not None:
+        base = f"→ {target}: {minutes} min"
+    elif val:
+        base = f"→ {target}: {val}{f' {unit}' if unit else ''}".strip()
+    else:
+        base = f"→ {target}"
     if cancelled:
-        formatted = f"{formatted} · Ausfall"
-    elif delayed:
-        formatted = f"{formatted} · Versp."
+        formatted = f"{base} · {'Ausfall' if is_de else 'Cancelled'}"
+    elif delay_minutes > 2:
+        formatted = f"{base} (+{delay_minutes})"
+    else:
+        formatted = base
     return {
         "value": val or ("Cancelled" if cancelled else "Delayed"),
         "unit": unit,
         "formatted": formatted,
         "delayed": delayed,
         "cancelled": cancelled,
+        "delay_minutes": delay_minutes,
     }
 
 

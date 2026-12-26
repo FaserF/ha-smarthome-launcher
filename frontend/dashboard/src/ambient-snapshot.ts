@@ -19,6 +19,9 @@ export interface AmbientCardConfig {
   locale?: string;
   location_label?: string;
   commute_label?: string;
+  commute_target_label?: string;
+  force_locale?: "auto" | "de" | "en";
+  wallpaper_motion?: boolean;
   mode?: string;
   weather_entity?: string;
   rain_entity?: string;
@@ -26,6 +29,8 @@ export interface AmbientCardConfig {
   warning_entity?: string;
   commute_entity?: string;
   commute_delay_entity?: string;
+  commute_delay_minutes_entity?: string;
+  commute_departures_entity?: string;
   commute_cancel_entity?: string;
   power_entity?: string;
   energy_entity?: string;
@@ -66,7 +71,7 @@ export interface AmbientSnapshot {
   rain?: { value: string; unit: string };
   warning?: string;
   hasWarning: boolean;
-  commute?: { value: string; unit: string; formatted: string; delayed: boolean; cancelled: boolean };
+  commute?: { value: string; unit: string; formatted: string; delayed: boolean; cancelled: boolean; delayMinutes: number };
   energy?: { value: string; unit: string; watts: number | null };
   media: MediaInfo | null;
   calendar?: { title: string; startTime?: string };
@@ -247,6 +252,40 @@ export function mergeWallpaperPool(
   return merged.length > 0 ? merged : FALLBACK_WALLPAPERS;
 }
 
+function parseIntMinutes(raw: unknown): number | undefined {
+  if (raw === undefined || raw === null || typeof raw === "boolean") return undefined;
+  const num = typeof raw === "number" ? raw : Number(String(raw).trim().replace(",", "."));
+  return Number.isFinite(num) ? Math.round(num) : undefined;
+}
+
+function extractDelayMinutes(
+  hass: HassLike | undefined,
+  commuteEntity: string | undefined,
+  delayMinutesEntity: string | undefined,
+  departuresEntity: string | undefined
+): number {
+  const fromDedicated = parseIntMinutes(readStateValue(hass, delayMinutesEntity));
+  if (fromDedicated !== undefined) return Math.max(0, fromDedicated);
+  for (const eid of [commuteEntity, departuresEntity]) {
+    if (!eid || !hass?.states) continue;
+    const attrs = hass.states[eid]?.attributes;
+    if (!attrs) continue;
+    for (const k of ["delay_minutes", "delayDeparture", "delay"]) {
+      const parsed = parseIntMinutes(attrs[k]);
+      if (parsed !== undefined) return Math.max(0, parsed);
+    }
+    const deps = attrs.next_departures;
+    if (Array.isArray(deps) && deps.length > 0 && deps[0] && typeof deps[0] === "object") {
+      const first = deps[0] as Record<string, unknown>;
+      for (const k of ["delay", "delayDeparture", "dep_delay"]) {
+        const parsed = parseIntMinutes(first[k]);
+        if (parsed !== undefined) return Math.max(0, parsed);
+      }
+    }
+  }
+  return 0;
+}
+
 export function buildAmbientSnapshot(
   cfg: AmbientCardConfig,
   hass: HassLike | undefined,
@@ -314,34 +353,35 @@ export function buildAmbientSnapshot(
   const commuteUnit = commuteEntity
     ? String(hass?.states[commuteEntity]?.attributes?.unit_of_measurement ?? "").trim()
     : "";
-  const delayed = isFlagOn(hass, cfg.commute_delay_entity);
+  const delayMinutes = extractDelayMinutes(
+    hass,
+    commuteEntity,
+    cfg.commute_delay_minutes_entity,
+    cfg.commute_departures_entity
+  );
+  const delayed = isFlagOn(hass, cfg.commute_delay_entity) || delayMinutes > 2;
   const cancelled = isFlagOn(hass, cfg.commute_cancel_entity);
-  const commutePrefix = cfg.commute_label?.trim() || (isDe ? "Pendeln" : "Commute");
+  const targetLabel = (cfg.commute_target_label ?? cfg.commute_label ?? "").trim() || (isDe ? "Pendeln" : "Commute");
   let commute: AmbientSnapshot["commute"];
   if (commuteVal !== undefined || delayed || cancelled) {
-    const base = commuteVal
-      ? /^-?\d+([.,]\d+)?$/.test(commuteVal)
-        ? Number(commuteVal.replace(",", ".")) <= 0
-          ? isDe ? `${commutePrefix} jetzt!` : `${commutePrefix} now!`
-          : isDe
-            ? `${commutePrefix} in ${Math.round(Number(commuteVal.replace(",", ".")))} ${commuteUnit && commuteUnit.toLowerCase() !== "min" ? commuteUnit : "Min."}`
-            : `${commutePrefix} in ${Math.round(Number(commuteVal.replace(",", ".")))} ${commuteUnit || "min"}`
-        : `${commutePrefix} ${commuteVal}`
-      : cancelled
-        ? isDe ? `${commutePrefix}: Ausfall` : `${commutePrefix}: Cancelled`
-        : isDe ? `${commutePrefix}: Verspätung` : `${commutePrefix}: Delayed`;
-    const suffix =
-      commuteVal && cancelled
-        ? isDe ? " · Ausfall" : " · Cancelled"
-        : commuteVal && delayed
-          ? isDe ? " · Versp." : " · Delayed"
-          : "";
+    const minutes = parseIntMinutes(commuteVal);
+    const base = minutes !== undefined
+      ? `→ ${targetLabel}: ${minutes} min`
+      : commuteVal
+        ? `→ ${targetLabel}: ${commuteVal}${commuteUnit ? ` ${commuteUnit}` : ""}`
+        : `→ ${targetLabel}`;
+    const formatted = cancelled
+      ? `${base} · ${isDe ? "Ausfall" : "Cancelled"}`
+      : delayMinutes > 2
+        ? `${base} (+${delayMinutes})`
+        : base;
     commute = {
       value: commuteVal ?? (cancelled ? "Cancelled" : "Delayed"),
       unit: commuteUnit,
-      formatted: `${base}${suffix}`,
+      formatted,
       delayed,
       cancelled,
+      delayMinutes,
     };
   }
 
@@ -389,20 +429,6 @@ export function buildInsightCards(
         : "Active weather warning · Scan QR for details",
       accent_hex: "oklch(0.66 0.21 25)",
       qr_url: "https://www.wettergefahren.de/",
-    });
-  }
-  if (snap.commute && (snap.commute.delayed || snap.commute.cancelled)) {
-    const label = commuteLabel?.trim() || (isDe ? "ÖPNV" : "Transit");
-    items.push({
-      category: snap.commute.cancelled
-        ? isDe ? `${label} AUSFALL` : `${label} CANCELLED`
-        : isDe ? `${label} VERSPÄTUNG` : `${label} DELAYED`,
-      icon: "🚆",
-      title: snap.commute.formatted,
-      subtitle: isDe
-        ? "Störung gemeldet · Alternativen prüfen"
-        : "Disruption reported · Check alternate routes",
-      accent_hex: "oklch(0.77 0.16 70)",
     });
   }
   for (const raw of payload?.insights ?? []) {

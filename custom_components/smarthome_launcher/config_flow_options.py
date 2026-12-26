@@ -42,6 +42,7 @@ from .const import (
     CONF_BRIEFING_WARNING_ENTITY,
     CONF_BRIEFING_WEATHER_ENTITY,
     CONF_CUSTOM_WALLPAPER_URLS,
+    CONF_FORCE_LOCALE,
     CONF_IDLE_DIM_LEVEL,
     CONF_LINKED_MEDIA_PLAYERS,
     CONF_LIVE_WALLPAPER_TIMEOUT_MINUTES,
@@ -55,12 +56,14 @@ from .const import (
     CONF_WALLPAPER_CATEGORY,
     CONF_WALLPAPER_INTERVAL_SECONDS,
     CONF_WALLPAPER_MODE,
+    CONF_WALLPAPER_MOTION,
     CONF_WALLPAPER_TYPE,
     DEFAULT_ALLOW_PRIVILEGED_ACTIONS,
     DEFAULT_AMBIENT_DASHBOARD_PATH,
     DEFAULT_AMBILIGHT_MIN_INTERVAL,
     DEFAULT_AMBILIGHT_MODE,
     DEFAULT_AUDIO_FORMAT,
+    DEFAULT_FORCE_LOCALE,
     DEFAULT_IDLE_DIM_LEVEL,
     DEFAULT_LIVE_WALLPAPER_TIMEOUT_MINUTES,
     DEFAULT_PANEL_ENABLED,
@@ -68,7 +71,9 @@ from .const import (
     DEFAULT_WALLPAPER_CATEGORY,
     DEFAULT_WALLPAPER_INTERVAL_SECONDS,
     DEFAULT_WALLPAPER_MODE,
+    DEFAULT_WALLPAPER_MOTION,
     DEFAULT_WALLPAPER_TYPE,
+    VALID_FORCE_LOCALES,
     WALLPAPER_CATEGORIES,
     WALLPAPER_MODES,
     WALLPAPER_TYPES,
@@ -269,6 +274,21 @@ class SmartHomeLauncherOptionsFlow(OptionsFlow):
                         min=0.0, max=0.95, step=0.05, mode=NumberSelectorMode.SLIDER
                     )
                 ),
+                vol.Optional(
+                    CONF_FORCE_LOCALE,
+                    default=str(opts.get(CONF_FORCE_LOCALE, DEFAULT_FORCE_LOCALE)),
+                ): SelectSelector(
+                    SelectSelectorConfig(
+                        options=list(VALID_FORCE_LOCALES),
+                        mode=SelectSelectorMode.DROPDOWN,
+                    )
+                ),
+                vol.Optional(
+                    CONF_WALLPAPER_MOTION,
+                    default=bool(
+                        opts.get(CONF_WALLPAPER_MOTION, DEFAULT_WALLPAPER_MOTION)
+                    ),
+                ): BooleanSelector(),
                 vol.Optional(
                     CONF_PIXABAY_API_KEY,
                     default=str(opts.get(CONF_PIXABAY_API_KEY, "")),

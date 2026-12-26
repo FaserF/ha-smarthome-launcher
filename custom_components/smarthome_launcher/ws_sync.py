@@ -39,9 +39,12 @@ DEFAULT_AMBIENT_SETTINGS: dict[str, Any] = {
     "living_room_chat_privacy": True,
     "dim_level": 0.35,
     "spatial_depth_mode": "subtle",
+    "force_locale": "auto",
+    "wallpaper_motion": True,
 }
 
 _VALID_SPATIAL_MODES = frozenset({"off", "subtle", "cinema"})
+_VALID_FORCE_LOCALES = frozenset({"auto", "de", "en"})
 
 _BOOL_KEYS = frozenset(
     {
@@ -60,6 +63,7 @@ _BOOL_KEYS = frozenset(
         "show_media_picks",
         "show_fleet_pill",
         "living_room_chat_privacy",
+        "wallpaper_motion",
     }
 )
 
@@ -97,6 +101,12 @@ def sanitize_ambient_settings(raw: dict[str, Any] | None) -> dict[str, Any]:
             norm = "cinema"
         merged["spatial_depth_mode"] = (
             norm if norm in _VALID_SPATIAL_MODES else "subtle"
+        )
+    raw_locale = raw.get("force_locale")
+    if isinstance(raw_locale, str):
+        norm_loc = raw_locale.strip().lower()
+        merged["force_locale"] = (
+            norm_loc if norm_loc in _VALID_FORCE_LOCALES else "auto"
         )
     return merged
 

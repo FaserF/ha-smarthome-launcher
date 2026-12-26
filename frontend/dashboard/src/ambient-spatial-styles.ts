@@ -74,27 +74,12 @@ export const ambientSpatialStyles = css`
     text-shadow: 0 2px 8px oklch(0 0 0 / 0.42), 0 10px 26px oklch(0 0 0 / 0.56);
   }
 
-  /* Layer 2: Floating glass cards & KPI pills with dual shadow, top specular rim & gentle 24s sway */
-  .stage[data-spatial="subtle"] .content,
-  .stage[data-spatial="cinema"] .content {
-    transform-style: preserve-3d;
-  }
+  /* Layer 2: Crisp, flat floating glass cards & KPI pills (no 3D card wobble) */
   .stage[data-spatial="subtle"] .card,
   .stage[data-spatial="cinema"] .card {
     position: relative;
     overflow: hidden;
     box-shadow: var(--sp-shadow-card);
-    transform-style: preserve-3d;
-    will-change: transform;
-    animation: sp-card-sway var(--faserf-spatial-sway-duration, 24s) ease-in-out infinite;
-  }
-  .stage[data-spatial="subtle"] .card:nth-child(2n),
-  .stage[data-spatial="cinema"] .card:nth-child(2n) {
-    animation-delay: -8s;
-  }
-  .stage[data-spatial="subtle"] .card:nth-child(3n),
-  .stage[data-spatial="cinema"] .card:nth-child(3n) {
-    animation-delay: -16s;
   }
   .stage[data-spatial="subtle"] .card::before,
   .stage[data-spatial="cinema"] .card::before,
@@ -104,7 +89,7 @@ export const ambientSpatialStyles = css`
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    background: linear-gradient(165deg, oklch(1 0 0 / 0.14) 0%, oklch(1 0 0 / 0.03) 26%, transparent 52%);
+    background: linear-gradient(165deg, oklch(1 0 0 / 0.12) 0%, oklch(1 0 0 / 0.02) 26%, transparent 52%);
     pointer-events: none;
   }
   .stage[data-spatial="subtle"] .kpi,
@@ -113,43 +98,21 @@ export const ambientSpatialStyles = css`
   .stage[data-spatial="cinema"] .chip,
   .stage[data-spatial="subtle"] .pill,
   .stage[data-spatial="cinema"] .pill {
-    box-shadow: 0 2px 6px oklch(0 0 0 / 0.2), 0 10px 24px oklch(0 0 0 / 0.3), inset 0 1px 0 oklch(1 0 0 / 0.16);
+    box-shadow: 0 2px 6px oklch(0 0 0 / 0.18), 0 8px 20px oklch(0 0 0 / 0.24), inset 0 1px 0 oklch(1 0 0 / 0.12);
   }
 
-  /* Layer 3: Media-Hero spatial stage + angled 3D poster with tinted underglow */
+  /* Layer 3: Media-Hero stage (level, crisp, subtle depth shadow) */
   .stage[data-spatial="subtle"] .media-hero,
   .stage[data-spatial="cinema"] .media-hero {
     position: relative;
     box-shadow: var(--sp-shadow-hero);
-    transform-style: preserve-3d;
-    will-change: transform;
-    animation: sp-hero-sway var(--faserf-spatial-sway-duration, 24s) ease-in-out infinite;
   }
   .stage[data-spatial="subtle"] .media-art,
   .stage[data-spatial="cinema"] .media-art {
-    transform: rotateY(var(--sp-cover)) translateZ(16px);
     box-shadow:
       0 8px 20px oklch(0 0 0 / 0.45),
       0 22px 48px oklch(0 0 0 / 0.62),
       0 12px 32px oklch(0.68 0.16 285 / calc(0.28 * var(--sp-amp)));
-    transition: transform 1.2s ease-in-out;
-  }
-
-  @keyframes sp-card-sway {
-    0%, 100% {
-      transform: perspective(var(--faserf-spatial-perspective, 1200px)) rotateX(calc(var(--sp-sway) * 0.45)) rotateY(calc(var(--sp-sway) * -0.75)) translate3d(0, 0, 10px);
-    }
-    50% {
-      transform: perspective(var(--faserf-spatial-perspective, 1200px)) rotateX(calc(var(--sp-sway) * -0.45)) rotateY(calc(var(--sp-sway) * 0.75)) translate3d(0, -3px, 16px);
-    }
-  }
-  @keyframes sp-hero-sway {
-    0%, 100% {
-      transform: perspective(var(--faserf-spatial-perspective, 1200px)) rotateX(calc(var(--sp-sway) * 0.5)) rotateY(calc(var(--sp-sway) * -0.85)) translate3d(0, 0, 18px);
-    }
-    50% {
-      transform: perspective(var(--faserf-spatial-perspective, 1200px)) rotateX(calc(var(--sp-sway) * -0.4)) rotateY(calc(var(--sp-sway) * 0.85)) translate3d(0, -4px, 24px);
-    }
   }
 
   @media (prefers-reduced-motion: reduce) {

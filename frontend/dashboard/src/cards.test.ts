@@ -247,7 +247,8 @@ describe("ambient-snapshot", () => {
 
     const insights = buildInsightCards(snap, { ok: true, kpis: ["🤖 2 Agenten", "⚡ dup"] }, true, "S-Bahn");
     expect(insights.some((i) => i.title === "STURM")).toBe(true);
-    expect(insights.some((i) => i.category.includes("S-Bahn"))).toBe(true);
+    // Commute is intentionally shown only in the bottom KPI pill bar (never duplicated as an insight card).
+    expect(insights.some((i) => i.category.includes("S-Bahn"))).toBe(false);
 
     const kpis = buildKpis(snap, { ok: true, kpis: ["🤖 2 Agenten", "⚡ dup"] }, {
       showSmarthome: true,
@@ -256,7 +257,47 @@ describe("ambient-snapshot", () => {
     });
     expect(kpis.pinned).toContain("⚡ 840 W");
     expect(kpis.pinned).toContain("💡 1 Licht");
+    expect(kpis.pinned).toContain("🚆 → Pendeln: 07:42");
     expect(kpis.secondary).toEqual(["🤖 2 Agenten"]);
+  });
+
+  it("formats commute target with delay > 2m only and omits duplicate cards", () => {
+    const hass = makeHass({
+      states: {
+        "sensor.leave_now": { entity_id: "sensor.leave_now", state: "12", attributes: { unit_of_measurement: "min" } },
+        "sensor.departures": { entity_id: "sensor.departures", state: "08:15", attributes: { next_departures: [{ delay: 2 }] } },
+      },
+    });
+    const onTime = buildAmbientSnapshot(
+      {
+        locale: "en",
+        commute_entity: "sensor.leave_now",
+        commute_departures_entity: "sensor.departures",
+        commute_target_label: "City",
+      },
+      hass,
+      new Date("2026-12-24T12:00:00Z")
+    );
+    expect(onTime.commute?.formatted).toBe("→ City: 12 min");
+    expect(onTime.commute?.delayMinutes).toBe(2);
+
+    hass.states["sensor.departures"].attributes = { next_departures: [{ delay: 5 }] };
+    const delayed = buildAmbientSnapshot(
+      {
+        locale: "en",
+        commute_entity: "sensor.leave_now",
+        commute_departures_entity: "sensor.departures",
+        commute_target_label: "City",
+      },
+      hass,
+      new Date("2026-12-24T12:00:00Z")
+    );
+    expect(delayed.commute?.formatted).toBe("→ City: 12 min (+5)");
+    expect(delayed.commute?.delayed).toBe(true);
+    const cards = buildInsightCards(delayed, undefined, false, "City");
+    expect(cards.some((c) => c.category.toUpperCase().includes("CITY") || c.category.toUpperCase().includes("COMMUTE"))).toBe(false);
+    const kpis = buildKpis(delayed, undefined, { showSmarthome: false, showMedia: false, isDe: false });
+    expect(kpis.pinned).toContain("🚆 → City: 12 min (+5)");
   });
 
   it("supports legacy precipitation_entity and energy_entity aliases and helper priority", () => {

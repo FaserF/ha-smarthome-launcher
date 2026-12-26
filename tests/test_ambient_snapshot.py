@@ -302,3 +302,85 @@ def test_collect_smarthome_alerts_detects_security_and_appliances(
     assert "Kitchen Window" in alerts[1]["title"]
     assert alerts[2]["severity"] == "info"
     assert "Washer" in alerts[2]["title"]
+
+
+async def test_commute_dedup_delay_threshold_and_force_locale(
+    hass: HomeAssistant,
+) -> None:
+    """Commute appears only in bottom KPI pills with (+Y) strictly for delay > 2m."""
+    from custom_components.smarthome_launcher.ambient_snapshot_helpers import (
+        resolve_commute,
+    )
+
+    hass.states.async_set(
+        "sensor.leave_now",
+        "12",
+        {"unit_of_measurement": "min"},
+    )
+    hass.states.async_set(
+        "sensor.departures",
+        "08:15",
+        {"next_departures": [{"delay": 2}]},
+    )
+    hass.states.async_set("binary_sensor.delay_flag", "off")
+    on_time = resolve_commute(
+        hass,
+        "sensor.leave_now",
+        "binary_sensor.delay_flag",
+        None,
+        None,
+        target_label="City",
+        departures_eid="sensor.departures",
+        is_de=True,
+    )
+    assert on_time is not None
+    assert on_time["formatted"] == "→ City: 12 min"
+    assert on_time["delay_minutes"] == 2
+
+    hass.states.async_set(
+        "sensor.departures",
+        "08:15",
+        {"next_departures": [{"delay": 5}]},
+    )
+    delayed = resolve_commute(
+        hass,
+        "sensor.leave_now",
+        "binary_sensor.delay_flag",
+        None,
+        None,
+        target_label="City",
+        departures_eid="sensor.departures",
+        is_de=True,
+    )
+    assert delayed is not None
+    assert delayed["formatted"] == "→ City: 12 min (+5)"
+    assert delayed["delayed"] is True
+
+    _setup_device_entry(hass)
+    store: Store[dict] = Store(hass, 1, LOVELACE_SCREENSAVER_KEY)
+    await store.async_save(
+        {
+            "config": {
+                "views": [
+                    {
+                        "path": "ambient",
+                        "cards": [
+                            {
+                                "type": "custom:smarthome-launcher-ambient-card",
+                                "commute_entity": "sensor.leave_now",
+                                "commute_departures_entity": "sensor.departures",
+                                "commute_target_label": "City",
+                                "force_locale": "de",
+                            }
+                        ],
+                    }
+                ]
+            }
+        }
+    )
+    snap = await async_build_ambient_snapshot(hass, device_id="tv-living")
+    assert snap["settings"]["force_locale"] == "de"
+    assert snap["settings"]["wallpaper_motion"] is True
+    assert all(i["category"] != "COMMUTE" for i in snap["insights"])
+    assert any("→ City: 12 min (+5)" in k for k in snap["kpis"])
+

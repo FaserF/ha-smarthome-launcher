@@ -53,6 +53,8 @@ export interface AmbientSettings {
   live_wallpaper_timeout_minutes?: number;
   time_format?: "24h" | "12h";
   spatial_depth_mode?: "off" | "subtle" | "cinema";
+  force_locale?: "auto" | "de" | "en";
+  wallpaper_motion?: boolean;
 }
 
 export interface AmbientWallpaper {
@@ -149,6 +151,7 @@ export interface AmbientServerSnapshot {
     formatted: string;
     delayed: boolean;
     cancelled: boolean;
+    delay_minutes?: number;
   } | null;
   energy?: {
     value: string | null;

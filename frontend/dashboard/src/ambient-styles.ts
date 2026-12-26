@@ -110,11 +110,12 @@ export const ambientCardStyles = css`
     font-weight: 700;
     text-transform: uppercase;
     color: rgba(226, 232, 240, 0.85);
-    background: rgba(15, 23, 42, 0.26);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(15, 23, 42, 0.17);
+    border: 1px solid rgba(255, 255, 255, 0.11);
     border-radius: 999px;
     padding: 0.22rem 0.7rem;
     backdrop-filter: blur(10px);
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
   }
   .offline-pill {
     display: inline-flex;
@@ -192,13 +193,14 @@ export const ambientCardStyles = css`
     margin-top: 0.55rem;
   }
   .chip {
-    background: rgba(15, 23, 42, 0.26);
+    background: rgba(15, 23, 42, 0.17);
     backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.11);
     padding: 0.3rem 0.72rem;
     border-radius: 10px;
     font-size: 0.94rem;
     color: var(--ambient-fg);
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
   }
   .warn {
     background: rgba(185, 28, 28, 0.76);
@@ -214,15 +216,16 @@ export const ambientCardStyles = css`
     margin: auto 0 0.25rem;
   }
   .pill {
-    background: rgba(11, 17, 32, 0.26);
+    background: rgba(11, 17, 32, 0.18);
     backdrop-filter: blur(14px);
-    border: 1px solid rgba(56, 189, 248, 0.30);
+    border: 1px solid rgba(56, 189, 248, 0.26);
     border-radius: 14px;
     padding: 0.7rem 1.25rem;
     font-size: clamp(1rem, 1.45vw, 1.22rem);
     font-weight: 600;
     color: var(--ambient-fg);
     max-width: 48vw;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
   }
   .pill.media { border-color: rgba(167, 139, 250, 0.55); }
   .pill.energy { border-color: rgba(52, 211, 153, 0.5); }
@@ -246,12 +249,12 @@ export const ambientCardStyles = css`
   .card {
     position: relative;
     overflow: hidden;
-    background: linear-gradient(155deg, rgba(15, 23, 42, 0.36), rgba(11, 17, 32, 0.24));
-    backdrop-filter: blur(16px) saturate(1.25);
-    border: 1px solid rgba(255, 255, 255, 0.13);
+    background: linear-gradient(155deg, rgba(15, 23, 42, 0.22), rgba(11, 17, 32, 0.16));
+    backdrop-filter: blur(14px) saturate(1.2);
+    border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 20px;
     padding: 1.05rem 1.35rem;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.10);
   }
   .card.urgent { background: linear-gradient(155deg, rgba(69, 10, 10, 0.42), rgba(28, 12, 18, 0.30)); border-color: rgba(248, 113, 113, 0.45); }
   .snap-thumb { width: 92px; height: 68px; border-radius: 10px; object-fit: cover; flex-shrink: 0; border: 1px solid rgba(255, 255, 255, 0.18); }
@@ -295,7 +298,7 @@ export const ambientCardStyles = css`
     letter-spacing: 0.08em;
     font-weight: 800;
     text-transform: uppercase;
-    font-family: ui-monospace, monospace;
+    font-family: inherit;
   }
   .ctitle {
     font-size: clamp(1.12rem, 1.65vw, 1.5rem);
@@ -320,8 +323,8 @@ export const ambientCardStyles = css`
     align-items: center;
     gap: 2.4rem;
     margin: auto 0;
-    background: rgba(11, 17, 32, 0.56);
-    backdrop-filter: blur(22px);
+    background: rgba(11, 17, 32, 0.34);
+    backdrop-filter: blur(18px);
     border: 1.2px solid rgba(167, 139, 250, 0.48);
     border-radius: 26px;
     padding: 2rem 2.4rem;
@@ -462,19 +465,20 @@ export const ambientCardStyles = css`
     align-items: center;
   }
   .kpi {
-    background: rgba(11, 17, 32, 0.24);
+    background: rgba(11, 17, 32, 0.16);
     backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.11);
     border-radius: 11px;
     padding: 0.4rem 0.85rem;
     font-size: 0.98rem;
     font-weight: 600;
     color: var(--ambient-fg);
     white-space: nowrap;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
   }
   .kpi.pinned {
-    border-color: rgba(56, 189, 248, 0.30);
-    background: rgba(11, 17, 32, 0.30);
+    border-color: rgba(56, 189, 248, 0.26);
+    background: rgba(11, 17, 32, 0.20);
   }
   .credit {
     font-size: 0.8rem;
