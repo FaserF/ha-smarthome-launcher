@@ -227,8 +227,12 @@ async def test_update_entity_attributes_and_install_error(hass: HomeAssistant) -
     entity = SmartHomeLauncherAppUpdateEntity(coord, "smarttube")
     attrs = entity.extra_state_attributes
     assert attrs == {
+        "managed_by": "smarthome_launcher",
         "store_id": "smarttube",
         "source": "github",
+        "provider_id": "",
+        "category": "",
+        "category_label": "",
         "package_name": "com.teamsmart.videomanager.tv",
         "phase": "ready",
         "status_message": "Update ready",

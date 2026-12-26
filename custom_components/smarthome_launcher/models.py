@@ -57,6 +57,23 @@ class UpdateStoreItem:
     install_method: str | None = None
     last_error: str | None = None
     last_checked: str | None = None
+    provider_id: str = ""
+    category: str = ""
+    category_label: str = ""
+    origin: str = "local"
+    icon_url: str | None = None
+    skipped_version: str | None = None
+
+    def is_ha_origin(self) -> bool:
+        """Return True for any item originating from Home Assistant (loop guard)."""
+        return (
+            self.origin.lower() == "homeassistant"
+            or self.provider_id.lower() == "update-source-homeassistant"
+            or self.category.lower() in ("home_assistant", "fleet_ha")
+            or self.source.lower() in EXCLUDED_UPDATE_SOURCES
+            or self.source.lower() in ("ha", "homeassistant", "home_assistant")
+            or self.item_id.startswith(("ha_fleet:", "update."))
+        )
 
     @classmethod
     def from_dict(cls, raw: dict[str, Any]) -> UpdateStoreItem | None:
@@ -67,7 +84,17 @@ class UpdateStoreItem:
         source = (
             str(raw.get("source") or raw.get("provider") or "builtin").strip().lower()
         )
-        if source in EXCLUDED_UPDATE_SOURCES or item_id.startswith("ha_fleet:"):
+        provider_id = str(raw.get("provider_id") or "").strip().lower()
+        category = str(raw.get("category") or "").strip().lower()
+        origin = str(raw.get("origin") or "local").strip().lower()
+        if (
+            source in EXCLUDED_UPDATE_SOURCES
+            or source in ("ha", "homeassistant", "home_assistant")
+            or origin == "homeassistant"
+            or provider_id == "update-source-homeassistant"
+            or category in ("home_assistant", "fleet_ha")
+            or item_id.startswith(("ha_fleet:", "update."))
+        ):
             return None
         installed = bool(raw.get("installed", True))
         enabled = bool(raw.get("enabled", True))
@@ -125,6 +152,12 @@ class UpdateStoreItem:
             install_method=_opt_str(raw.get("install_method")),
             last_error=_opt_str(raw.get("last_error") or raw.get("error")),
             last_checked=_opt_str(raw.get("last_checked") or raw.get("updated_at")),
+            provider_id=provider_id,
+            category=category,
+            category_label=str(raw.get("category_label") or "").strip(),
+            origin=origin,
+            icon_url=_opt_str(raw.get("icon_url")),
+            skipped_version=_opt_str(raw.get("skipped_version")),
         )
 
 

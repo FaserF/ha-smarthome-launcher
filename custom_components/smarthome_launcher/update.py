@@ -57,7 +57,9 @@ async def async_setup_entry(
     @callback
     def _sync_dynamic_updates(items: dict[str, UpdateStoreItem]) -> None:
         new_entities: list[SmartHomeLauncherAppUpdateEntity] = []
-        for item_id in items:
+        for item_id, item in items.items():
+            if item.is_ha_origin():
+                continue
             if item_id not in created:
                 entity = SmartHomeLauncherAppUpdateEntity(coordinator, item_id)
                 created[item_id] = entity
@@ -182,8 +184,12 @@ class SmartHomeLauncherAppUpdateEntity(
         item = self._item
         if item is None:
             return {
+                "managed_by": "smarthome_launcher",
                 "store_id": self._item_id,
                 "source": self._restored_attrs.get("source"),
+                "provider_id": self._restored_attrs.get("provider_id"),
+                "category": self._restored_attrs.get("category"),
+                "category_label": self._restored_attrs.get("category_label"),
                 "package_name": self._restored_attrs.get("package_name"),
                 "phase": self._restored_attrs.get("phase"),
                 "status_message": self._restored_attrs.get("status_message"),
@@ -193,8 +199,12 @@ class SmartHomeLauncherAppUpdateEntity(
                 "cached": True,
             }
         return {
+            "managed_by": "smarthome_launcher",
             "store_id": item.item_id,
             "source": item.source,
+            "provider_id": item.provider_id,
+            "category": item.category,
+            "category_label": item.category_label,
             "package_name": item.package_name,
             "phase": item.phase,
             "status_message": item.status_message,
