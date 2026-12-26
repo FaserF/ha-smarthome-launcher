@@ -37,8 +37,14 @@ async def async_setup_entry(
         ScreensaverScenarioSelectEntity(coord),
         AmbilightModeSelectEntity(coord),
     ]
-    if bool(getattr(coord.data, "tcl_tv_supported", False)) or "tcl_tv" in (
-        getattr(coord.data, "capabilities", None) or ()
+    dclass = str(
+        getattr(coord.data, "device_class", None)
+        or (getattr(entry, "data", {}) or {}).get("device_class", "")
+    ).lower()
+    if (
+        bool(getattr(coord.data, "tcl_tv_supported", False))
+        or "tcl_tv" in (getattr(coord.data, "capabilities", None) or ())
+        or dclass == "android_tv"
     ):
         entities.append(TclAudioOutputSelectEntity(coord))
     async_add_entities(entities)

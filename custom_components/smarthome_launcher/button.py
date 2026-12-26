@@ -183,8 +183,14 @@ async def async_setup_entry(
     if coord is None:
         return
     descs = list(BUTTON_DESCRIPTIONS)
-    if bool(getattr(coord.data, "tcl_tv_supported", False)) or "tcl_tv" in (
-        getattr(coord.data, "capabilities", None) or ()
+    dclass = str(
+        getattr(coord.data, "device_class", None)
+        or (getattr(entry, "data", {}) or {}).get("device_class", "")
+    ).lower()
+    if (
+        bool(getattr(coord.data, "tcl_tv_supported", False))
+        or "tcl_tv" in (getattr(coord.data, "capabilities", None) or ())
+        or dclass == "android_tv"
     ):
         descs.extend(TCL_BUTTON_DESCRIPTIONS)
     if _has_windows_remote(coord):
